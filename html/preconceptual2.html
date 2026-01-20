@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Pre-Conceptual Schema Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            background-color: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .schema-area {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .node {
+            display: inline-block;
+            padding: 8px 12px;
+            border: 1px solid #666;
+            margin: 5px;
+            cursor: pointer;
+            background-color: #e0e0e0;
+        }
+
+        .node:hover {
+            background-color: #d0d0d0;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #aaa;
+            background-color: #f9f9f9;
+        }
+
+        .demo-selector {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #367c39;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Interactive Pre-Conceptual Schema Tool</h1>
+        <p>
+            This tool is designed to help you interactively explore pre-conceptual schemas based on the work of
+            Carlos Mario Zapata J., Gloria Lucía Giraldo G., and Santiago Londoño V. These schemas are executable,
+            allowing you to understand and model systems in a dynamic way.
+        </p>
+
+        <div class="demo-selector">
+            <label for="demo-select">Choose a Demo Schema:</label>
+            <select id="demo-select">
+                <option value="demo1">Game Design Schema (From Prototype)</option>
+                <option value="demo2">Another Example Schema</option>
+            </select>
+            <button onclick="loadDemo()">Load Demo</button>
+        </div>
+
+        <div class="schema-area" id="schema-area">
+            <!-- Schema nodes will be loaded here -->
+        </div>
+
+        <div class="explanation" id="explanation">
+            <!-- Explanation of the selected node will appear here -->
+            Click on a node in the schema to see its explanation.
+        </div>
+    </div>
+
+    <script>
+        // Sample Schemas (Extend as needed)
+        const schemas = {
+            demo1: {
+                name: "Game Design Schema",
+                nodes: [
+                    { id: "conditionalRules", label: "Conditional Rules", description: "Conditions that trigger game rules." },
+                    { id: "conditionalInterfaces", label: "Conditional Interfaces", description: "Conditions affecting user interfaces." },
+                    { id: "triggerEvent", label: "Trigger Event", description: "Events that initiate actions in the game." },
+                    { id: "specifiesSpace", label: "Specifies Space", description: "Defines the game environment." },
+                    { id: "createsEvent", label: "Creates Event", description: "Generates a game event." },
+                    { id: "createsPlot", label: "Creates Plot", description: "Develops the storyline." },
+                    { id: "describesChallenge", label: "Describes Challenge", description: "Outlines a game challenge." },
+                    { id: "definesFlow", label: "Defines Flow", description: "Sets the game progression." },
+                    { id: "buildsRule", label: "Builds Rule", description: "Creates a game rule." },
+                    { id: "balancesRule", label: "Balances Rule", description: "Adjusts the game balance." },
+                    { id: "editsRule", label: "Edits Rule", description: "Modifies a game rule." },
+                    { id: "determinesGraphicElement", label: "Determines Graphic Element", description: "Defines a visual element." },
+                    { id: "implementsInterface", label: "Implements Interface", description: "Adds a user interface component." },
+                    { id: "editsGraphicElement", label: "Edits Graphic Element", description: "Modifies a visual element." },
+                    { id: "generatesWorkProduct", label: "Generates Work Product", description: "Creates a game asset or document." }
+                ],
+                relations: [
+                    { from: "conditionalRules", to: "specifiesSpace" },
+                    { from: "triggerEvent", to: "specifiesSpace" },
+                    { from: "specifiesSpace", to: "createsEvent" },
+                    { from: "createsEvent", to: "createsPlot" },
+                    { from: "createsPlot", to: "describesChallenge" },
+                    { from: "describesChallenge", to: "definesFlow" },
+                    { from: "definesFlow", to: "buildsRule" },
+                    { from: "buildsRule", to: "balancesRule" },
+                    { from: "balancesRule", to: "editsRule" },
+                    { from: "conditionalInterfaces", to: "determinesGraphicElement" },
+                    { from: "triggerEvent", to: "determinesGraphicElement" },
+                    { from: "determinesGraphicElement", to: "implementsInterface" },
+                    { from: "implementsInterface", to: "editsGraphicElement" },
+                    { from: "balancesRule", to: "generatesWorkProduct" },
+                    { from: "implementsInterface", to: "generatesWorkProduct" }
+                ]
+            },
+            demo2: {
+                name: "Another Example Schema",
+                nodes: [
+                    { id: "nodeA", label: "Node A", description: "Description for Node A." },
+                    { id: "nodeB", label: "Node B", description: "Description for Node B." },
+                    { id: "nodeC", label: "Node C", description: "Description for Node C." }
+                ],
+                relations: [
+                    { from: "nodeA", to: "nodeB" },
+                    { from: "nodeB", to: "nodeC" }
+                ]
+            }
+        };
+
+        let currentSchema = null;
+
+        function loadDemo() {
+            const selectedDemo = document.getElementById("demo-select").value;
+            currentSchema = schemas[selectedDemo];
+            if (currentSchema) {
+                renderSchema();
+            }
+        }
+
+        function renderSchema() {
+            const schemaArea = document.getElementById("schema-area");
+            schemaArea.innerHTML = ""; // Clear previous schema
+
+            currentSchema.nodes.forEach(node => {
+                const nodeElement = document.createElement("div");
+                nodeElement.classList.add("node");
+                nodeElement.textContent = node.label;
+                nodeElement.title = node.description;
+                nodeElement.onclick = () => showExplanation(node);
+                schemaArea.appendChild(nodeElement);
+            });
+
+            // TODO: Implement visual representation of relations (e.g., arrows) using SVG or similar.
+            // For simplicity, this example focuses on node display and explanation.
+            // You can use a library like jsPlumb for drawing connections.
+        }
+
+        function showExplanation(node) {
+            const explanationArea = document.getElementById("explanation");
+            explanationArea.innerHTML = `<strong>${node.label}:</strong> ${node.description}`;
+        }
+
+        // Initially load the first demo
+        window.onload = loadDemo;
+    </script>
+</body>
+
+</html>

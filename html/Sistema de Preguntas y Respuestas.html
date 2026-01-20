@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌳 Árbol Q&A - Sistema de Preguntas y Respuestas</title>
+  <style>
+    :root {
+      --bg-primary: #1a1a2e;
+      --bg-secondary: #16213e;
+      --bg-tertiary: #0f3460;
+      --text-primary: #eaeaea;
+      --text-secondary: #a0a0a0;
+      --accent: #e94560;
+      --accent-hover: #ff6b6b;
+      --success: #4ecca3;
+      --warning: #feca57;
+      --border: #2a2a4a;
+      --shadow: rgba(0,0,0,0.3);
+      --node-question: #3a86ff;
+      --node-answer: #8338ec;
+      --radius: 8px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f5f5f5;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e8e8e8;
+      --text-primary: #1a1a2e;
+      --text-secondary: #666666;
+      --border: #d0d0d0;
+      --shadow: rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .btn:hover { background: var(--accent); border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn.active { background: var(--success); border-color: var(--success); }
+    .btn-success { background: var(--success); border-color: var(--success); }
+    .btn-success:hover { background: #3db892; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #1a1a2e; }
+    .btn-warning:hover { background: #f0b844; }
+
+    .search-bar {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .search-input:focus { outline: none; border-color: var(--accent); }
+    .search-input::placeholder { color: var(--text-secondary); }
+
+    .breadcrumb {
+      background: var(--bg-tertiary);
+      padding: 8px 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb-item {
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .breadcrumb-item:hover { color: var(--accent); }
+
+    .main-content { display: flex; height: calc(100vh - 140px); }
+    .tree-panel { flex: 1; overflow-y: auto; padding: 20px; }
+
+    .node { margin-left: 24px; position: relative; }
+    .node.root { margin-left: 0; }
+
+    .node:not(.root)::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .node:not(.root):last-child::before { height: 24px; }
+
+    .node:not(.root)::after {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 22px;
+      width: 16px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .node-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 12px;
+      transition: var(--transition);
+    }
+
+    .node-card:hover { border-color: var(--accent); }
+    .node-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(233, 69, 96, 0.2); }
+    .node-card.editing { border-color: var(--success); box-shadow: 0 0 0 2px rgba(78, 204, 163, 0.2); }
+    .node-card.question { border-left: 4px solid var(--node-question); }
+    .node-card.answer { border-left: 4px solid var(--node-answer); }
+
+    .node-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .node-type {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .node-type.question { background: rgba(58, 134, 255, 0.2); color: var(--node-question); }
+    .node-type.answer { background: rgba(131, 56, 236, 0.2); color: var(--node-answer); }
+
+    .node-id { font-size: 0.75rem; color: var(--text-secondary); font-family: monospace; }
+
+    .node-content {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 24px;
+    }
+
+    .node-content.empty { color: var(--text-secondary); font-style: italic; }
+
+    .node-content-input {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--success);
+      border-radius: var(--radius);
+      padding: 10px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    .node-content-input:focus { outline: none; }
+
+    .node-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .node-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tag { background: var(--bg-tertiary); padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; }
+
+    .node-actions { display: flex; gap: 4px; }
+
+    .node-action-btn {
+      background: var(--bg-tertiary);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .node-action-btn:hover { background: var(--accent); }
+    .node-action-btn.save-btn { background: var(--success); }
+    .node-action-btn.save-btn:hover { background: #3db892; }
+    .node-action-btn.cancel-btn { background: var(--text-secondary); }
+
+    .add-node-section { margin-left: 24px; margin-bottom: 12px; }
+    .node.root > .add-node-section { margin-left: 0; }
+
+    .add-node-btn {
+      background: transparent;
+      border: 2px dashed var(--border);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      color: var(--text-secondary);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font-size: 0.85rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-node-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(233, 69, 96, 0.05);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 700px;
+      max-height: 85vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.9);
+      transition: var(--transition);
+    }
+
+    .modal-overlay.active .modal { transform: scale(1); }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title { font-size: 1.1rem; font-weight: 600; }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.5rem;
+      line-height: 1;
+      transition: var(--transition);
+    }
+
+    .modal-close:hover { color: var(--accent); }
+
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .quick-switcher .modal { max-width: 600px; }
+
+    .quick-switcher-input {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+    }
+
+    .quick-switcher-input:focus { outline: none; border-color: var(--accent); }
+
+    .quick-results { margin-top: 16px; max-height: 400px; overflow-y: auto; }
+
+    .quick-result-item {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 4px;
+    }
+
+    .quick-result-item:hover,
+    .quick-result-item.selected { background: var(--bg-tertiary); }
+
+    .quick-result-item.selected { border-left: 3px solid var(--accent); }
+
+    .quick-result-title { font-weight: 500; margin-bottom: 4px; }
+    .quick-result-title mark { background: rgba(233, 69, 96, 0.3); color: inherit; padding: 0 2px; border-radius: 2px; }
+    .quick-result-meta { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-secondary); }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .form-textarea { min-height: 120px; resize: vertical; }
+    .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--accent); }
+
+    .capacidad-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .capacidad-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .capacidad-name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .capacidad-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; }
+    .capacidad-status.active { background: rgba(78, 204, 163, 0.2); color: var(--success); }
+    .capacidad-desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .capacidad-markers { font-family: monospace; font-size: 0.8rem; color: var(--accent); background: var(--bg-secondary); padding: 8px; border-radius: 4px; }
+
+    .status-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .status-item { display: flex; align-items: center; gap: 6px; }
+    .status-indicator { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+    .status-indicator.pending { background: var(--warning); animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .theme-toggle {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .theme-option { padding: 4px 8px; border-radius: 16px; font-size: 0.8rem; transition: var(--transition); }
+    .theme-option.active { background: var(--accent); }
+
+    .preview-content {
+      background: var(--bg-tertiary);
+      padding: 16px;
+      border-radius: var(--radius);
+      white-space: pre-wrap;
+      font-family: inherit;
+    }
+
+    /* Estilos para contenido procesado */
+    .transclusion {
+      background: rgba(233, 69, 96, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .capacidad-result {
+      background: rgba(78, 204, 163, 0.1);
+      border-left: 3px solid var(--success);
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    .capacidad-error {
+      background: rgba(233, 69, 96, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      margin: 8px 0;
+      color: var(--accent);
+    }
+
+    .unmatched-marker {
+      background: rgba(254, 202, 87, 0.2);
+      color: var(--warning);
+      padding: 2px 4px;
+      border-radius: 2px;
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+    .empty-state-icon { font-size: 4rem; margin-bottom: 16px; }
+    .empty-state-title { font-size: 1.2rem; margin-bottom: 8px; color: var(--text-primary); }
+
+    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+
+    .toast {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 12px var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.3s ease;
+    }
+
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--accent); }
+    .toast.warning { border-left: 4px solid var(--warning); }
+
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    .help-text { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+
+    .syntax-help {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+    }
+
+    .syntax-help code {
+      background: var(--bg-secondary);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+
+    /* Estilos para importar/exportar BD */
+    .db-info-card {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .db-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .db-info-row:last-child { border-bottom: none; }
+
+    .db-info-label { color: var(--text-secondary); }
+    .db-info-value { font-weight: 600; }
+
+    .import-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-bottom: 16px;
+    }
+
+    .import-zone:hover,
+    .import-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(233, 69, 96, 0.05);
+    }
+
+    .import-zone-icon { font-size: 3rem; margin-bottom: 12px; }
+    .import-zone-text { color: var(--text-secondary); }
+
+    .import-preview {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 16px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .import-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+    }
+
+    .import-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-width: 200px;
+      z-index: 101;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .dropdown:hover .dropdown-content,
+    .dropdown.active .dropdown-content {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      background: none;
+      width: 100%;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    @media (max-width: 768px) {
+      .header { padding: 10px 12px; }
+      .header-title { font-size: 1.1rem; }
+      .btn { padding: 6px 12px; font-size: 0.8rem; }
+      .tree-panel { padding: 12px; }
+      .node { margin-left: 16px; }
+      .modal { width: 95%; margin: 10px; }
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-title">
+      <span>🌳</span>
+      <span>Árbol Q&A</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" id="btnAddQuestion">
+        <span>➕</span> Nueva Pregunta
+      </button>
+      <button class="btn" id="btnCapacidades">
+        <span>⚙️</span> Capacidades
+      </button>
+      <button class="btn" id="btnPreview">
+        <span>👁️</span> Preview
+      </button>
+      
+      <!-- Dropdown para Base de Datos -->
+      <div class="dropdown" id="dbDropdown">
+        <button class="btn" id="btnDatabase">
+          <span>💾</span> Base de Datos <span style="font-size: 0.7rem;">▼</span>
+        </button>
+        <div class="dropdown-content">
+          <button class="dropdown-item" id="btnExportDB">
+            <span>📤</span> Exportar BD (JSON)
+          </button>
+          <button class="dropdown-item" id="btnImportDB">
+            <span>📥</span> Importar BD (JSON)
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="btnExportMD">
+            <span>📝</span> Exportar Markdown
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="btnClearDB" style="color: var(--accent);">
+            <span>🗑️</span> Limpiar BD
+          </button>
+        </div>
+      </div>
+
+      <div class="theme-toggle" id="themeToggle">
+        <span class="theme-option active" data-theme="dark">🌙</span>
+        <span class="theme-option" data-theme="light">☀️</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="search-bar">
+    <input type="text" class="search-input" id="searchInput" 
+           placeholder="🔍 Buscar... (Ctrl+O búsqueda rápida)">
+    <button class="btn" id="btnAdvancedSearch">Avanzada</button>
+  </div>
+
+  <nav class="breadcrumb" id="breadcrumb">
+    <span class="breadcrumb-item" data-id="root">🏠 Raíz</span>
+  </nav>
+
+  <main class="main-content">
+    <div class="tree-panel" id="treePanel">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">🌱</div>
+        <div class="empty-state-title">Tu árbol está vacío</div>
+        <p>Haz clic en "Nueva Pregunta" para comenzar</p>
+      </div>
+      <div id="treeContainer"></div>
+    </div>
+  </main>
+
+  <footer class="status-bar">
+    <div class="status-item">
+      <span class="status-indicator" id="syncIndicator"></span>
+      <span id="syncStatus">Sincronizado</span>
+    </div>
+    <div class="status-item">
+      <span id="nodeCount">0 nodos</span>
+      <span>•</span>
+      <span id="lastSaved">-</span>
+    </div>
+    <div class="status-item">
+      Ir a ID: <input type="text" id="goToId" style="width: 60px; padding: 4px 8px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 4px; color: var(--text-primary); font-size: 0.8rem;">
+    </div>
+  </footer>
+
+  <!-- Input oculto para importar archivos -->
+  <input type="file" id="fileImport" accept=".json" style="display: none;">
+
+  <!-- Quick Switcher -->
+  <div class="modal-overlay quick-switcher" id="quickSwitcher">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">🔍 Búsqueda Rápida</span>
+        <button class="modal-close" data-close="quickSwitcher">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="quick-switcher-input" id="quickSearchInput" placeholder="Escribe para buscar...">
+        <div class="quick-results" id="quickResults">
+          <p style="color: var(--text-secondary); text-align: center; padding: 20px;">
+            ⬆️⬇️ Navegar • Enter abrir • Esc cerrar
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced Search -->
+  <div class="modal-overlay" id="advancedSearchModal">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <span class="modal-title">🔎 Búsqueda Avanzada</span>
+        <button class="modal-close" data-close="advancedSearchModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <input type="text" class="form-input" id="advancedQuery" placeholder='arquitectura AND software'>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+          <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <label><input type="checkbox" id="filterQuestions" checked> Preguntas</label>
+            <label><input type="checkbox" id="filterAnswers" checked> Respuestas</label>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Desde</label>
+            <input type="date" class="form-input" id="filterDateFrom">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hasta</label>
+            <input type="date" class="form-input" id="filterDateTo">
+          </div>
+        </div>
+        <div id="advancedResults" style="max-height: 400px; overflow-y: auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <span id="searchStats" style="flex: 1; color: var(--text-secondary);"></span>
+        <button class="btn" data-close="advancedSearchModal">Cerrar</button>
+        <button class="btn btn-primary" id="btnExecuteSearch">Buscar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capacidades Modal -->
+  <div class="modal-overlay" id="capacidadesModal">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <span class="modal-title">⚙️ Gestión de Capacidades</span>
+        <button class="modal-close" data-close="capacidadesModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <button class="btn btn-primary" id="btnNewCapacidad" style="margin-bottom: 16px;">
+          ➕ Nueva Capacidad
+        </button>
+        <div class="syntax-help">
+          <strong>📝 Sintaxis de uso:</strong><br>
+          <code>![[c_nombre_inicio]]</code> contenido <code>![[c_nombre_fin]]</code>
+        </div>
+        <div id="capacidadesList" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capacidad Editor -->
+  <div class="modal-overlay" id="capacidadEditorModal">
+    <div class="modal" style="max-width: 700px;">
+      <div class="modal-header">
+        <span class="modal-title" id="capacidadEditorTitle">✨ Nueva Capacidad</span>
+        <button class="modal-close" data-close="capacidadEditorModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-input" id="capNombre" placeholder="contar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción</label>
+          <input type="text" class="form-input" id="capDescripcion" placeholder="Cuenta palabras del contenido">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label class="form-label">Marcador inicio</label>
+            <input type="text" class="form-input" id="capInicio" placeholder="c_contar_inicio">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Marcador fin</label>
+            <input type="text" class="form-input" id="capFin" placeholder="c_contar_fin">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Código JavaScript</label>
+          <textarea class="form-textarea" id="capCodigo" rows="8" style="font-family: monospace;"
+                    placeholder="// Variables: contenido, contexto
+// Retorna: string
+
+return contenido.toUpperCase();"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">🧪 Área de pruebas</label>
+          <textarea class="form-textarea" id="capTest" rows="3" placeholder="Texto para probar..."></textarea>
+          <button class="btn" id="btnTestCapacidad" style="margin-top: 8px;">▶️ Probar</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Resultado</label>
+          <div class="preview-content" id="capTestResult">-</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="capacidadEditorModal">Cancelar</button>
+        <button class="btn btn-primary" id="btnSaveCapacidad">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Markdown Modal -->
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">📝 Exportar a Markdown</span>
+        <button class="modal-close" data-close="exportModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Formato</label>
+          <label><input type="radio" name="exportFormat" value="single" checked> Todo en un archivo</label><br>
+          <label><input type="radio" name="exportFormat" value="multiple"> Un archivo por nodo</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Opciones</label>
+          <label><input type="checkbox" id="exportResolve" checked> Resolver transclusiones</label><br>
+          <label><input type="checkbox" id="exportCapacidades" checked> Ejecutar capacidades</label><br>
+          <label><input type="checkbox" id="exportMeta" checked> Incluir metadatos</label><br>
+          <label><input type="checkbox" id="exportIndex" checked> Generar índice</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="exportModal">Cancelar</button>
+        <button class="btn btn-primary" id="btnDoExport">📥 Exportar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Database Modal -->
+  <div class="modal-overlay" id="exportDBModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">📤 Exportar Base de Datos</span>
+        <button class="modal-close" data-close="exportDBModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="db-info-card">
+          <h4 style="margin-bottom: 12px;">📊 Resumen de datos a exportar</h4>
+          <div class="db-info-row">
+            <span class="db-info-label">Total de nodos:</span>
+            <span class="db-info-value" id="exportNodosCount">0</span>
+          </div>
+          <div class="db-info-row">
+            <span class="db-info-label">Preguntas:</span>
+            <span class="db-info-value" id="exportPreguntasCount">0</span>
+          </div>
+          <div class="db-info-row">
+            <span class="db-info-label">Respuestas:</span>
+            <span class="db-info-value" id="exportRespuestasCount">0</span>
+          </div>
+          <div class="db-info-row">
+            <span class="db-info-label">Capacidades:</span>
+            <span class="db-info-value" id="exportCapacidadesCount">0</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Opciones de exportación</label>
+          <label><input type="checkbox" id="exportIncludeNodos" checked> Incluir nodos</label><br>
+          <label><input type="checkbox" id="exportIncludeCaps" checked> Incluir capacidades</label><br>
+          <label><input type="checkbox" id="exportIncludeConfig" checked> Incluir configuración</label>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Nombre del archivo</label>
+          <input type="text" class="form-input" id="exportFileName" value="arbol_qa_backup">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="exportDBModal">Cancelar</button>
+        <button class="btn btn-success" id="btnDoExportDB">📤 Exportar JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Database Modal -->
+  <div class="modal-overlay" id="importDBModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <span class="modal-title">📥 Importar Base de Datos</span>
+        <button class="modal-close" data-close="importDBModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="import-zone" id="importZone">
+          <div class="import-zone-icon">📁</div>
+          <div class="import-zone-text">
+            <strong>Arrastra un archivo JSON aquí</strong><br>
+            o haz clic para seleccionar
+          </div>
+        </div>
+        
+        <div id="importPreviewSection" style="display: none;">
+          <h4 style="margin-bottom: 12px;">📋 Vista previa del archivo</h4>
+          <div class="db-info-card">
+            <div class="db-info-row">
+              <span class="db-info-label">Archivo:</span>
+              <span class="db-info-value" id="importFileName">-</span>
+            </div>
+            <div class="db-info-row">
+              <span class="db-info-label">Versión:</span>
+              <span class="db-info-value" id="importVersion">-</span>
+            </div>
+            <div class="db-info-row">
+              <span class="db-info-label">Fecha exportación:</span>
+              <span class="db-info-value" id="importDate">-</span>
+            </div>
+            <div class="db-info-row">
+              <span class="db-info-label">Nodos a importar:</span>
+              <span class="db-info-value" id="importNodosCount">0</span>
+            </div>
+            <div class="db-info-row">
+              <span class="db-info-label">Capacidades a importar:</span>
+              <span class="db-info-value" id="importCapsCount">0</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Modo de importación</label>
+            <div class="import-option">
+              <input type="radio" name="importMode" value="replace" id="importReplace">
+              <label for="importReplace">
+                <strong>🔄 Reemplazar todo</strong><br>
+                <small style="color: var(--text-secondary);">Elimina los datos actuales y los reemplaza con los importados</small>
+              </label>
+            </div>
+            <div class="import-option">
+              <input type="radio" name="importMode" value="merge" id="importMerge" checked>
+              <label for="importMerge">
+                <strong>🔗 Combinar (merge)</strong><br>
+                <small style="color: var(--text-secondary);">Agrega los nuevos datos, actualiza los existentes por ID</small>
+              </label>
+            </div>
+            <div class="import-option">
+              <input type="radio" name="importMode" value="append" id="importAppend">
+              <label for="importAppend">
+                <strong>➕ Agregar como nuevos</strong><br>
+                <small style="color: var(--text-secondary);">Genera nuevos IDs para todos los elementos importados</small>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="importDBModal">Cancelar</button>
+        <button class="btn btn-warning" id="btnDoImportDB" disabled>📥 Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Database Confirmation Modal -->
+  <div class="modal-overlay" id="clearDBModal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <span class="modal-title">⚠️ Confirmar Limpieza</span>
+        <button class="modal-close" data-close="clearDBModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align: center; padding: 20px;">
+          <div style="font-size: 4rem; margin-bottom: 16px;">🗑️</div>
+          <h3 style="color: var(--accent); margin-bottom: 12px;">¿Estás seguro?</h3>
+          <p style="color: var(--text-secondary);">
+            Esta acción eliminará <strong>todos los nodos</strong> y <strong>todas las capacidades</strong> de la base de datos.
+          </p>
+          <p style="color: var(--warning); margin-top: 12px;">
+            ⚠️ Esta acción no se puede deshacer
+          </p>
+        </div>
+        <div class="form-group" style="margin-top: 20px;">
+          <label class="form-label">Escribe "ELIMINAR" para confirmar:</label>
+          <input type="text" class="form-input" id="clearConfirmInput" placeholder="ELIMINAR">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="clearDBModal">Cancelar</button>
+        <button class="btn" style="background: var(--accent);" id="btnDoClearDB" disabled>🗑️ Eliminar Todo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ==================== CONFIGURACIÓN ====================
+    const DB_CONFIG = {
+      nombre: "ArbolQA_DB",
+      version: 1,
+      stores: {
+        nodos: { keyPath: "id", indices: ["tipo", "padre_id", "creado"] },
+        capacidades: { keyPath: "id", indices: ["nombre", "activa"] },
+        configuracion: { keyPath: "clave" }
+      }
+    };
+
+    const EXPORT_VERSION = "1.0";
+
+    // ==================== ESTADO GLOBAL ====================
+    let db = null;
+    let nodos = new Map();
+    let capacidades = new Map();
+    let nodoSeleccionado = null;
+    let nodoEditando = null;
+    let modoPreview = false;
+    let cambiosPendientes = false;
+    let indiceInvertido = new Map();
+    let quickResultIndex = -1;
+    let importData = null; // Datos pendientes de importar
+
+    // ==================== UTILIDADES ====================
+    function generarId() {
+      return crypto.randomUUID().slice(0, 8);
+    }
+
+    function generarIdCorto() {
+      return String(nodos.size + 1).padStart(3, '0');
+    }
+
+    function obtenerTimestamp() {
+      const ahora = new Date();
+      const offset = -ahora.getTimezoneOffset();
+      const signo = offset >= 0 ? '+' : '-';
+      const horas = String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0');
+      const minutos = String(Math.abs(offset) % 60).padStart(2, '0');
+      return `${ahora.toLocaleDateString('es-ES')} ${ahora.toLocaleTimeString('es-ES')} (UTC${signo}${horas}:${minutos})`;
+    }
+
+    function mostrarToast(mensaje, tipo = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${tipo}`;
+      const iconos = { success: '✅', error: '❌', warning: '⚠️' };
+      toast.innerHTML = `<span>${iconos[tipo] || '✅'}</span><span>${mensaje}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+      };
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // ==================== INDEXEDDB ====================
+    async function inicializarDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_CONFIG.nombre, DB_CONFIG.version);
+        
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          db = request.result;
+          resolve(db);
+        };
+        
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          for (const [storeName, config] of Object.entries(DB_CONFIG.stores)) {
+            if (!database.objectStoreNames.contains(storeName)) {
+              const store = database.createObjectStore(storeName, { keyPath: config.keyPath });
+              config.indices?.forEach(idx => store.createIndex(idx, idx, { unique: false }));
+            }
+          }
+        };
+      });
+    }
+
+    async function guardarEnDB(storeName, data) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const request = store.put(data);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function obtenerTodosDeDB(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const request = store.getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function eliminarDeDB(storeName, id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const request = store.delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function limpiarStore(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const request = store.clear();
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function cargarDatos() {
+      try {
+        const nodosArr = await obtenerTodosDeDB('nodos');
+        nodos.clear();
+        nodosArr.forEach(n => nodos.set(n.id, n));
+        
+        const capsArr = await obtenerTodosDeDB('capacidades');
+        capacidades.clear();
+        capsArr.forEach(c => capacidades.set(c.id, c));
+        
+        construirIndice();
+        renderizarArbol();
+        actualizarEstado();
+        
+        if (capacidades.size === 0) {
+          await cargarCapacidadesPredefinidas();
+        }
+      } catch (error) {
+        console.error('Error cargando datos:', error);
+        mostrarToast('Error cargando datos', 'error');
+      }
+    }
+
+    async function guardarNodo(nodo) {
+      nodo.modificado = obtenerTimestamp();
+      nodos.set(nodo.id, nodo);
+      await guardarEnDB('nodos', nodo);
+      cambiosPendientes = false;
+      actualizarIndice(nodo);
+      actualizarEstado();
+    }
+
+    // ==================== EXPORTAR BASE DE DATOS ====================
+    function abrirExportDBModal() {
+      const preguntas = [...nodos.values()].filter(n => n.tipo === 'pregunta');
+      const respuestas = [...nodos.values()].filter(n => n.tipo === 'respuesta');
+      
+      document.getElementById('exportNodosCount').textContent = nodos.size;
+      document.getElementById('exportPreguntasCount').textContent = preguntas.length;
+      document.getElementById('exportRespuestasCount').textContent = respuestas.length;
+      document.getElementById('exportCapacidadesCount').textContent = capacidades.size;
+      
+      const fecha = new Date().toISOString().slice(0, 10);
+      document.getElementById('exportFileName').value = `arbol_qa_backup_${fecha}`;
+      
+      document.getElementById('exportDBModal').classList.add('active');
+    }
+
+    async function exportarBaseDatos() {
+      try {
+        const incluirNodos = document.getElementById('exportIncludeNodos').checked;
+        const incluirCaps = document.getElementById('exportIncludeCaps').checked;
+        const incluirConfig = document.getElementById('exportIncludeConfig').checked;
+        const fileName = document.getElementById('exportFileName').value.trim() || 'arbol_qa_backup';
+        
+        const exportData = {
+          version: EXPORT_VERSION,
+          exportDate: new Date().toISOString(),
+          exportTimestamp: obtenerTimestamp(),
+          metadata: {
+            totalNodos: nodos.size,
+            totalCapacidades: capacidades.size,
+            preguntas: [...nodos.values()].filter(n => n.tipo === 'pregunta').length,
+            respuestas: [...nodos.values()].filter(n => n.tipo === 'respuesta').length
+          }
+        };
+        
+        if (incluirNodos) {
+          exportData.nodos = [...nodos.values()];
+        }
+        
+        if (incluirCaps) {
+          exportData.capacidades = [...capacidades.values()];
+        }
+        
+        if (incluirConfig) {
+          exportData.configuracion = {
+            tema: localStorage.getItem('arbolqa_theme') || 'dark'
+          };
+        }
+        
+        const jsonStr = JSON.stringify(exportData, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${fileName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        closeModal('exportDBModal');
+        mostrarToast(`Base de datos exportada: ${fileName}.json`, 'success');
+        
+      } catch (error) {
+        console.error('Error exportando:', error);
+        mostrarToast('Error al exportar la base de datos', 'error');
+      }
+    }
+
+    // ==================== IMPORTAR BASE DE DATOS ====================
+    function abrirImportDBModal() {
+      importData = null;
+      document.getElementById('importPreviewSection').style.display = 'none';
+      document.getElementById('btnDoImportDB').disabled = true;
+      document.getElementById('importDBModal').classList.add('active');
+    }
+
+    function configurarZonaImportacion() {
+      const importZone = document.getElementById('importZone');
+      const fileInput = document.getElementById('fileImport');
+      
+      // Click para seleccionar archivo
+      importZone.addEventListener('click', () => fileInput.click());
+      
+      // Drag and drop
+      importZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        importZone.classList.add('dragover');
+      });
+      
+      importZone.addEventListener('dragleave', () => {
+        importZone.classList.remove('dragover');
+      });
+      
+      importZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        importZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) procesarArchivoImportacion(file);
+      });
+      
+      // Input file change
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) procesarArchivoImportacion(file);
+        e.target.value = ''; // Reset para permitir seleccionar el mismo archivo
+      });
+    }
+
+    async function procesarArchivoImportacion(file) {
+      if (!file.name.endsWith('.json')) {
+        mostrarToast('Por favor selecciona un archivo JSON', 'error');
+        return;
+      }
+      
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        
+        // Validar estructura básica
+        if (!data.version) {
+          mostrarToast('Archivo no válido: falta versión', 'error');
+          return;
+        }
+        
+        importData = data;
+        
+        // Mostrar vista previa
+        document.getElementById('importFileName').textContent = file.name;
+        document.getElementById('importVersion').textContent = data.version;
+        document.getElementById('importDate').textContent = data.exportTimestamp || data.exportDate || '-';
+        document.getElementById('importNodosCount').textContent = data.nodos?.length || 0;
+        document.getElementById('importCapsCount').textContent = data.capacidades?.length || 0;
+        
+        document.getElementById('importPreviewSection').style.display = 'block';
+        document.getElementById('btnDoImportDB').disabled = false;
+        
+        mostrarToast('Archivo cargado correctamente', 'success');
+        
+      } catch (error) {
+        console.error('Error procesando archivo:', error);
+        mostrarToast('Error al leer el archivo JSON', 'error');
+      }
+    }
+
+    async function importarBaseDatos() {
+      if (!importData) {
+        mostrarToast('No hay datos para importar', 'error');
+        return;
+      }
+      
+      const modo = document.querySelector('input[name="importMode"]:checked').value;
+      
+      try {
+        cambiosPendientes = true;
+        actualizarEstado();
+        
+        if (modo === 'replace') {
+          // Limpiar todo y reemplazar
+          await limpiarStore('nodos');
+          await limpiarStore('capacidades');
+          nodos.clear();
+          capacidades.clear();
+          
+          // Importar nodos
+          if (importData.nodos) {
+            for (const nodo of importData.nodos) {
+              nodos.set(nodo.id, nodo);
+              await guardarEnDB('nodos', nodo);
+            }
+          }
+          
+          // Importar capacidades
+          if (importData.capacidades) {
+            for (const cap of importData.capacidades) {
+              capacidades.set(cap.id, cap);
+              await guardarEnDB('capacidades', cap);
+            }
+          }
+          
+        } else if (modo === 'merge') {
+          // Combinar: actualizar existentes, agregar nuevos
+          if (importData.nodos) {
+            for (const nodo of importData.nodos) {
+              nodos.set(nodo.id, nodo);
+              await guardarEnDB('nodos', nodo);
+            }
+          }
+          
+          if (importData.capacidades) {
+            for (const cap of importData.capacidades) {
+              capacidades.set(cap.id, cap);
+              await guardarEnDB('capacidades', cap);
+            }
+          }
+          
+        } else if (modo === 'append') {
+          // Agregar como nuevos con IDs diferentes
+          const idMap = new Map(); // Mapeo de ID viejo a nuevo
+          
+          if (importData.nodos) {
+            // Primera pasada: crear nuevos IDs
+            for (const nodo of importData.nodos) {
+              const nuevoId = generarId();
+              idMap.set(nodo.id, nuevoId);
+            }
+            
+            // Segunda pasada: actualizar referencias y guardar
+            for (const nodo of importData.nodos) {
+              const nuevoNodo = {
+                ...nodo,
+                id: idMap.get(nodo.id),
+                idCorto: generarIdCorto(),
+                padre_id: nodo.padre_id ? idMap.get(nodo.padre_id) : null,
+                creado: obtenerTimestamp(),
+                modificado: obtenerTimestamp()
+              };
+              nodos.set(nuevoNodo.id, nuevoNodo);
+              await guardarEnDB('nodos', nuevoNodo);
+            }
+          }
+          
+          if (importData.capacidades) {
+            for (const cap of importData.capacidades) {
+              const nuevaCap = {
+                ...cap,
+                id: generarId(),
+                creado: obtenerTimestamp()
+              };
+              capacidades.set(nuevaCap.id, nuevaCap);
+              await guardarEnDB('capacidades', nuevaCap);
+            }
+          }
+        }
+        
+        // Restaurar configuración si existe
+        if (importData.configuracion?.tema) {
+          toggleTheme(importData.configuracion.tema);
+        }
+        
+        cambiosPendientes = false;
+        construirIndice();
+        renderizarArbol();
+        actualizarEstado();
+        
+        closeModal('importDBModal');
+        importData = null;
+        
+        const nodosImportados = importData?.nodos?.length || 0;
+        const capsImportadas = importData?.capacidades?.length || 0;
+        mostrarToast(`Importación completada: ${nodos.size} nodos, ${capacidades.size} capacidades`, 'success');
+        
+      } catch (error) {
+        console.error('Error importando:', error);
+        mostrarToast('Error al importar la base de datos', 'error');
+        cambiosPendientes = false;
+        actualizarEstado();
+      }
+    }
+
+    // ==================== LIMPIAR BASE DE DATOS ====================
+    function abrirClearDBModal() {
+      document.getElementById('clearConfirmInput').value = '';
+      document.getElementById('btnDoClearDB').disabled = true;
+      document.getElementById('clearDBModal').classList.add('active');
+    }
+
+    async function limpiarBaseDatos() {
+      try {
+        await limpiarStore('nodos');
+        await limpiarStore('capacidades');
+        
+        nodos.clear();
+        capacidades.clear();
+        nodoSeleccionado = null;
+        nodoEditando = null;
+        
+        // Recargar capacidades predefinidas
+        await cargarCapacidadesPredefinidas();
+        
+        construirIndice();
+        renderizarArbol();
+        actualizarBreadcrumb();
+        actualizarEstado();
+        
+        closeModal('clearDBModal');
+        mostrarToast('Base de datos limpiada', 'success');
+        
+      } catch (error) {
+        console.error('Error limpiando BD:', error);
+        mostrarToast('Error al limpiar la base de datos', 'error');
+      }
+    }
+
+    // ==================== CAPACIDADES PREDEFINIDAS ====================
+    async function cargarCapacidadesPredefinidas() {
+      const predefinidas = [
+        {
+          id: generarId(),
+          nombre: "contar",
+          descripcion: "Cuenta palabras, caracteres y líneas",
+          marcadorInicio: "c_contar_inicio",
+          marcadorFin: "c_contar_fin",
+          funcion: `const texto = contenido.trim();
+const palabras = texto ? texto.split(/\\s+/).filter(p => p).length : 0;
+const caracteres = texto.length;
+const lineas = texto ? texto.split('\\n').length : 0;
+return '📊 Palabras: ' + palabras + ' | Caracteres: ' + caracteres + ' | Líneas: ' + lineas + '\\n\\n' + contenido;`,
+          activa: true,
+          creado: obtenerTimestamp()
+        },
+        {
+          id: generarId(),
+          nombre: "ordenar",
+          descripcion: "Ordena líneas alfabéticamente",
+          marcadorInicio: "c_ordenar_inicio",
+          marcadorFin: "c_ordenar_fin",
+          funcion: `const lineas = contenido.trim().split('\\n').filter(l => l.trim());
+const ordenadas = lineas.sort((a, b) => a.localeCompare(b, 'es'));
+return ordenadas.map((l, i) => (i + 1) + '. ' + l.trim()).join('\\n');`,
+          activa: true,
+          creado: obtenerTimestamp()
+        },
+        {
+          id: generarId(),
+          nombre: "mayusculas",
+          descripcion: "Convierte texto a mayúsculas",
+          marcadorInicio: "c_upper_inicio",
+          marcadorFin: "c_upper_fin",
+          funcion: `return contenido.toUpperCase();`,
+          activa: true,
+          creado: obtenerTimestamp()
+        },
+        {
+          id: generarId(),
+          nombre: "checklist",
+          descripcion: "Convierte líneas en checklist markdown",
+          marcadorInicio: "c_check_inicio",
+          marcadorFin: "c_check_fin",
+          funcion: `const items = contenido.trim().split('\\n').filter(l => l.trim());
+return items.map(item => '- [ ] ' + item.trim()).join('\\n');`,
+          activa: true,
+          creado: obtenerTimestamp()
+        },
+        {
+          id: generarId(),
+          nombre: "tabla",
+          descripcion: "Convierte CSV a tabla markdown",
+          marcadorInicio: "c_tabla_inicio",
+          marcadorFin: "c_tabla_fin",
+          funcion: `const lineas = contenido.trim().split('\\n');
+if (lineas.length === 0) return contenido;
+const filas = lineas.map(l => l.split(',').map(c => c.trim()));
+if (filas[0].length === 0) return contenido;
+const anchos = filas[0].map((_, i) => Math.max(...filas.map(f => (f[i] || '').length)));
+const header = '| ' + filas[0].map((c, i) => c.padEnd(anchos[i])).join(' | ') + ' |';
+const sep = '|' + anchos.map(a => '-'.repeat(a + 2)).join('|') + '|';
+const cuerpo = filas.slice(1).map(f => '| ' + f.map((c, i) => (c || '').padEnd(anchos[i])).join(' | ') + ' |').join('\\n');
+return header + '\\n' + sep + '\\n' + cuerpo;`,
+          activa: true,
+          creado: obtenerTimestamp()
+        }
+      ];
+      
+      for (const cap of predefinidas) {
+        capacidades.set(cap.id, cap);
+        await guardarEnDB('capacidades', cap);
+      }
+    }
+
+    // ==================== MOTOR DE CAPACIDADES ====================
+    function obtenerMarcadoresCapacidades() {
+      const marcadores = new Set();
+      for (const [id, cap] of capacidades) {
+        marcadores.add(cap.marcadorInicio);
+        marcadores.add(cap.marcadorFin);
+      }
+      return marcadores;
+    }
+
+    function procesarCapacidades(texto, contexto = {}) {
+      if (!texto) return '';
+      
+      let resultado = texto;
+      let cambios = true;
+      let iteraciones = 0;
+      const maxIteraciones = 10;
+      
+      while (cambios && iteraciones < maxIteraciones) {
+        cambios = false;
+        iteraciones++;
+        
+        for (const [id, cap] of capacidades) {
+          if (!cap.activa) continue;
+          
+          const regex = new RegExp(
+            `!\\[\\[${escapeRegex(cap.marcadorInicio)}\\]\\]([\\s\\S]*?)!\\[\\[${escapeRegex(cap.marcadorFin)}\\]\\]`,
+            'g'
+          );
+          
+          const nuevoResultado = resultado.replace(regex, (match, contenido) => {
+            cambios = true;
+            try {
+              const fn = new Function('contenido', 'contexto', cap.funcion);
+              const res = fn(contenido, contexto);
+              return `<div class="capacidad-result"><strong>⚙️ ${cap.nombre}:</strong>\n${res}</div>`;
+            } catch (error) {
+              return `<div class="capacidad-error">⚠️ Error en "${cap.nombre}": ${error.message}</div>`;
+            }
+          });
+          
+          resultado = nuevoResultado;
+        }
+      }
+      
+      const marcadores = obtenerMarcadoresCapacidades();
+      for (const marcador of marcadores) {
+        const regex = new RegExp(`!\\[\\[${escapeRegex(marcador)}\\]\\]`, 'g');
+        resultado = resultado.replace(regex, (match) => {
+          return `<span class="unmatched-marker" title="Marcador sin pareja">${match}</span>`;
+        });
+      }
+      
+      return resultado;
+    }
+
+    // ==================== TRANSCLUSIONES ====================
+    function resolverTransclusiones(texto) {
+      if (!texto) return '';
+      
+      const marcadores = obtenerMarcadoresCapacidades();
+      
+      let resultado = texto.replace(/!\[\[([^\]#]+)\]\]/g, (match, contenido) => {
+        const contenidoTrim = contenido.trim();
+        
+        if (marcadores.has(contenidoTrim)) {
+          return match;
+        }
+        
+        if (contenidoTrim.startsWith('c_')) {
+          return match;
+        }
+        
+        const nodo = [...nodos.values()].find(n => {
+          if (!n.contenido) return false;
+          const primerLinea = n.contenido.split('\n')[0].toLowerCase();
+          return primerLinea.includes(contenidoTrim.toLowerCase());
+        });
+        
+        if (nodo) {
+          return `<div class="transclusion">📎 <strong>Transclusión:</strong> ${escapeHtml(nodo.contenido.slice(0, 200))}${nodo.contenido.length > 200 ? '...' : ''}</div>`;
+        }
+        
+        return match;
+      });
+      
+      resultado = resultado.replace(/!\[\[#([^\]]+)\]\]/g, (match, tag) => {
+        const nodosConTag = [...nodos.values()].filter(n => 
+          n.tags && n.tags.includes(tag.trim())
+        );
+        
+        if (nodosConTag.length > 0) {
+          return nodosConTag.map(n => 
+            `<div class="transclusion">🏷️ #${tag}: ${escapeHtml(n.contenido.slice(0, 100))}${n.contenido.length > 100 ? '...' : ''}</div>`
+          ).join('\n');
+        }
+        
+        return match;
+      });
+      
+      return resultado;
+    }
+
+    function procesarContenidoCompleto(texto, contexto = {}) {
+      if (!texto) return '<span class="empty">Sin contenido</span>';
+      
+      let resultado = procesarCapacidades(texto, contexto);
+      resultado = resolverTransclusiones(resultado);
+      
+      return resultado;
+    }
+
+    // ==================== ÍNDICE DE BÚSQUEDA ====================
+    function construirIndice() {
+      indiceInvertido.clear();
+      for (const [id, nodo] of nodos) {
+        const tokens = tokenizar(nodo.contenido);
+        for (const token of tokens) {
+          if (!indiceInvertido.has(token)) {
+            indiceInvertido.set(token, new Set());
+          }
+          indiceInvertido.get(token).add(id);
+        }
+        if (nodo.tags) {
+          for (const tag of nodo.tags) {
+            const tagKey = `#${tag.toLowerCase()}`;
+            if (!indiceInvertido.has(tagKey)) {
+              indiceInvertido.set(tagKey, new Set());
+            }
+            indiceInvertido.get(tagKey).add(id);
+          }
+        }
+      }
+    }
+
+    function actualizarIndice(nodo) {
+      const tokens = tokenizar(nodo.contenido);
+      for (const token of tokens) {
+        if (!indiceInvertido.has(token)) {
+          indiceInvertido.set(token, new Set());
+        }
+        indiceInvertido.get(token).add(nodo.id);
+      }
+    }
+
+    function tokenizar(texto) {
+      if (!texto) return [];
+      return texto
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .split(/\W+/)
+        .filter(t => t.length > 2);
+    }
+
+    function buscar(query, opciones = {}) {
+      if (!query.trim()) return { resultados: [], tiempo: 0, total: 0 };
+      
+      const inicio = performance.now();
+      const terminos = tokenizar(query);
+      let resultadoIds = new Set();
+      
+      for (const termino of terminos) {
+        if (indiceInvertido.has(termino)) {
+          for (const id of indiceInvertido.get(termino)) {
+            resultadoIds.add(id);
+          }
+        }
+        for (const [palabra, ids] of indiceInvertido) {
+          if (palabra.includes(termino)) {
+            for (const id of ids) {
+              resultadoIds.add(id);
+            }
+          }
+        }
+      }
+      
+      let resultados = [...resultadoIds].map(id => nodos.get(id)).filter(Boolean);
+      
+      if (opciones.tipo) {
+        resultados = resultados.filter(n => n.tipo === opciones.tipo);
+      }
+      if (opciones.desde) {
+        resultados = resultados.filter(n => new Date(n.creado) >= new Date(opciones.desde));
+      }
+      if (opciones.hasta) {
+        resultados = resultados.filter(n => new Date(n.creado) <= new Date(opciones.hasta));
+      }
+      
+      resultados = resultados.map(nodo => {
+        let score = 0;
+        const contenidoLower = (nodo.contenido || '').toLowerCase();
+        for (const termino of terminos) {
+          const matches = (contenidoLower.match(new RegExp(termino, 'g')) || []).length;
+          score += matches * 10;
+          if (contenidoLower.startsWith(termino)) score += 20;
+        }
+        return { ...nodo, relevancia: score };
+      });
+      
+      resultados.sort((a, b) => b.relevancia - a.relevancia);
+      return { resultados, tiempo: performance.now() - inicio, total: resultados.length };
+    }
+
+    function resaltarCoincidencias(texto, query) {
+      if (!texto || !query) return escapeHtml(texto || '');
+      const terminos = query.toLowerCase().split(/\s+/).filter(t => t.length > 1);
+      let resultado = escapeHtml(texto);
+      for (const termino of terminos) {
+        const regex = new RegExp(`(${escapeRegex(termino)})`, 'gi');
+        resultado = resultado.replace(regex, '<mark>$1</mark>');
+      }
+      return resultado;
+    }
+
+    // ==================== RENDERIZADO ====================
+    function renderizarArbol() {
+      const container = document.getElementById('treeContainer');
+      const emptyState = document.getElementById('emptyState');
+      const raices = [...nodos.values()].filter(n => !n.padre_id);
+      
+      if (raices.length === 0) {
+        emptyState.style.display = 'block';
+        container.innerHTML = '';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      container.innerHTML = '';
+      raices.forEach(nodo => container.appendChild(renderizarNodo(nodo, 0, true)));
+    }
+
+    function renderizarNodo(nodo, nivel = 0, esRaiz = false) {
+      const wrapper = document.createElement('div');
+      wrapper.className = `node ${esRaiz ? 'root' : ''}`;
+      wrapper.dataset.id = nodo.id;
+      wrapper.dataset.nivel = nivel;
+      
+      const card = document.createElement('div');
+      const estaEditando = nodoEditando === nodo.id;
+      card.className = `node-card ${nodo.tipo} ${nodoSeleccionado === nodo.id ? 'selected' : ''} ${estaEditando ? 'editing' : ''}`;
+      card.dataset.nodoid = nodo.id;
+      
+      const header = document.createElement('div');
+      header.className = 'node-header';
+      header.innerHTML = `
+        <div>
+          <span class="node-type ${nodo.tipo}">${nodo.tipo === 'pregunta' ? '📝 Pregunta' : '💡 Respuesta'}</span>
+          <span class="node-id">#${nodo.idCorto || nodo.id.slice(0,3)}</span>
+        </div>
+        <div class="node-actions">
+          ${estaEditando ? `
+            <button class="node-action-btn save-btn" data-action="save" data-id="${nodo.id}" title="Guardar (Ctrl+Enter)">💾</button>
+            <button class="node-action-btn cancel-btn" data-action="cancel" data-id="${nodo.id}" title="Cancelar (Esc)">✕</button>
+          ` : `
+            <button class="node-action-btn" data-action="edit" data-id="${nodo.id}" title="Editar">✏️</button>
+            <button class="node-action-btn" data-action="delete" data-id="${nodo.id}" title="Eliminar">🗑️</button>
+            <button class="node-action-btn" data-action="copy" data-id="${nodo.id}" title="Copiar ID">📋</button>
+          `}
+        </div>
+      `;
+      card.appendChild(header);
+      
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'node-content';
+      contentDiv.id = `content-${nodo.id}`;
+      
+      if (estaEditando) {
+        const textarea = document.createElement('textarea');
+        textarea.className = 'node-content-input';
+        textarea.id = `textarea-${nodo.id}`;
+        textarea.value = nodo.contenido || '';
+        textarea.placeholder = nodo.tipo === 'pregunta' 
+          ? '¿Cómo diseñar una arquitectura de software como código?' 
+          : 'Escribe tu respuesta aquí...';
+        
+        textarea.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            cancelarEdicion(nodo.id);
+          } else if (e.key === 'Enter' && e.ctrlKey) {
+            e.preventDefault();
+            guardarEdicion(nodo.id);
+          }
+        });
+        
+        contentDiv.appendChild(textarea);
+        
+        const helpText = document.createElement('div');
+        helpText.className = 'help-text';
+        helpText.innerHTML = '💡 Ctrl+Enter guardar | Esc cancelar | Capacidades: <code>![[c_nombre_inicio]]</code>...<code>![[c_nombre_fin]]</code>';
+        contentDiv.appendChild(helpText);
+      } else {
+        if (modoPreview && nodo.contenido) {
+          contentDiv.innerHTML = procesarContenidoCompleto(nodo.contenido, { nodo, arbol: nodos });
+        } else if (nodo.contenido) {
+          contentDiv.textContent = nodo.contenido;
+        } else {
+          contentDiv.innerHTML = '<span class="empty">Haz clic en ✏️ para editar...</span>';
+          contentDiv.classList.add('empty');
+        }
+      }
+      
+      card.appendChild(contentDiv);
+      
+      const meta = document.createElement('div');
+      meta.className = 'node-meta';
+      meta.innerHTML = `
+        <div class="node-tags">${(nodo.tags || []).map(t => `<span class="tag">#${t}</span>`).join('')}</div>
+        <span>${nodo.creado?.split(' ')[0] || ''}</span>
+      `;
+      card.appendChild(meta);
+      
+      wrapper.appendChild(card);
+      
+      if (!estaEditando) {
+        const addSection = document.createElement('div');
+        addSection.className = 'add-node-section';
+        const tipoHijo = nodo.tipo === 'pregunta' ? 'respuesta' : 'pregunta';
+        const addBtn = document.createElement('button');
+        addBtn.className = 'add-node-btn';
+        addBtn.innerHTML = `<span>${tipoHijo === 'respuesta' ? '💡' : '📝'}</span> Añadir ${tipoHijo}`;
+        addBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          agregarHijo(nodo.id, tipoHijo);
+        });
+        addSection.appendChild(addBtn);
+        wrapper.appendChild(addSection);
+      }
+      
+      const hijos = [...nodos.values()].filter(n => n.padre_id === nodo.id);
+      hijos.forEach(hijo => wrapper.appendChild(renderizarNodo(hijo, nivel + 1, false)));
+      
+      return wrapper;
+    }
+
+    function actualizarBreadcrumb() {
+      const breadcrumb = document.getElementById('breadcrumb');
+      breadcrumb.innerHTML = '<span class="breadcrumb-item" data-id="root">🏠 Raíz</span>';
+      
+      if (nodoSeleccionado) {
+        const ruta = obtenerRuta(nodoSeleccionado);
+        ruta.forEach(nodo => {
+          breadcrumb.innerHTML += `
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-item" data-id="${nodo.id}">
+              ${nodo.tipo === 'pregunta' ? '📝' : '💡'} #${nodo.idCorto || nodo.id.slice(0,3)}
+            </span>
+          `;
+        });
+      }
+    }
+
+    function obtenerRuta(nodoId) {
+      const ruta = [];
+      let actual = nodos.get(nodoId);
+      while (actual) {
+        ruta.unshift(actual);
+        actual = actual.padre_id ? nodos.get(actual.padre_id) : null;
+      }
+      return ruta;
+    }
+
+    function actualizarEstado() {
+      document.getElementById('nodeCount').textContent = `${nodos.size} nodos`;
+      document.getElementById('lastSaved').textContent = `Guardado: ${new Date().toLocaleTimeString('es-ES')}`;
+      document.getElementById('syncIndicator').className = `status-indicator ${cambiosPendientes ? 'pending' : ''}`;
+      document.getElementById('syncStatus').textContent = cambiosPendientes ? 'Guardando...' : 'Sincronizado';
+    }
+
+    // ==================== ACCIONES DE NODOS ====================
+    async function agregarPreguntaRaiz() {
+      const id = generarId();
+      const nodo = {
+        id,
+        idCorto: generarIdCorto(),
+        tipo: 'pregunta',
+        contenido: '',
+        tags: [],
+        creado: obtenerTimestamp(),
+        modificado: obtenerTimestamp(),
+        padre_id: null
+      };
+      
+      await guardarNodo(nodo);
+      nodoEditando = id;
+      renderizarArbol();
+      
+      setTimeout(() => {
+        const textarea = document.getElementById(`textarea-${id}`);
+        if (textarea) textarea.focus();
+      }, 50);
+      
+      mostrarToast('Pregunta creada');
+    }
+
+    async function agregarHijo(padreId, tipo) {
+      const id = generarId();
+      const nodo = {
+        id,
+        idCorto: generarIdCorto(),
+        tipo,
+        contenido: '',
+        tags: [],
+        creado: obtenerTimestamp(),
+        modificado: obtenerTimestamp(),
+        padre_id: padreId
+      };
+      
+      await guardarNodo(nodo);
+      nodoEditando = id;
+      renderizarArbol();
+      
+      setTimeout(() => {
+        const textarea = document.getElementById(`textarea-${id}`);
+        if (textarea) {
+          textarea.focus();
+          textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 50);
+      
+      mostrarToast(`${tipo === 'pregunta' ? 'Pregunta' : 'Respuesta'} creada`);
+    }
+
+    function iniciarEdicion(id) {
+      if (nodoEditando && nodoEditando !== id) {
+        cancelarEdicion(nodoEditando);
+      }
+      
+      nodoEditando = id;
+      seleccionarNodo(id);
+      renderizarArbol();
+      
+      setTimeout(() => {
+        const textarea = document.getElementById(`textarea-${id}`);
+        if (textarea) {
+          textarea.focus();
+          textarea.selectionStart = textarea.value.length;
+          textarea.selectionEnd = textarea.value.length;
+        }
+      }, 50);
+    }
+
+    async function guardarEdicion(id) {
+      const textarea = document.getElementById(`textarea-${id}`);
+      if (!textarea) return;
+      
+      const nodo = nodos.get(id);
+      if (!nodo) return;
+      
+      nodo.contenido = textarea.value;
+      nodo.tags = extraerTags(textarea.value);
+      
+      await guardarNodo(nodo);
+      nodoEditando = null;
+      renderizarArbol();
+      mostrarToast('Guardado correctamente');
+    }
+
+    function cancelarEdicion(id) {
+      nodoEditando = null;
+      renderizarArbol();
+    }
+
+    function extraerTags(texto) {
+      if (!texto) return [];
+      const regex = /#[\w-]+/g;
+      const matches = texto.match(regex) || [];
+      return [...new Set(matches.map(t => t.slice(1)))];
+    }
+
+    async function eliminarNodo(id) {
+      if (!confirm('¿Eliminar este nodo y todos sus hijos?')) return;
+      
+      const eliminarRecursivo = async (nodoId) => {
+        const hijos = [...nodos.values()].filter(n => n.padre_id === nodoId);
+        for (const hijo of hijos) {
+          await eliminarRecursivo(hijo.id);
+        }
+        nodos.delete(nodoId);
+        await eliminarDeDB('nodos', nodoId);
+      };
+      
+      await eliminarRecursivo(id);
+      
+      if (nodoSeleccionado === id) nodoSeleccionado = null;
+      if (nodoEditando === id) nodoEditando = null;
+      
+      construirIndice();
+      renderizarArbol();
+      actualizarBreadcrumb();
+      actualizarEstado();
+      mostrarToast('Nodo eliminado');
+    }
+
+    function seleccionarNodo(id) {
+      nodoSeleccionado = id;
+      actualizarBreadcrumb();
+    }
+
+    function copiarId(id) {
+      const nodo = nodos.get(id);
+      navigator.clipboard.writeText(`#${nodo?.idCorto || id.slice(0,3)}`);
+      mostrarToast('ID copiado');
+    }
+
+    function irARaiz() {
+      nodoSeleccionado = null;
+      nodoEditando = null;
+      actualizarBreadcrumb();
+      renderizarArbol();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== EVENT DELEGATION ====================
+    document.getElementById('treeContainer').addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        const action = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id;
+        
+        switch (action) {
+          case 'edit': iniciarEdicion(id); break;
+          case 'save': guardarEdicion(id); break;
+          case 'cancel': cancelarEdicion(id); break;
+          case 'delete': eliminarNodo(id); break;
+          case 'copy': copiarId(id); break;
+        }
+        return;
+      }
+      
+      const card = e.target.closest('.node-card');
+      if (card && !e.target.closest('textarea') && !e.target.closest('button')) {
+        const id = card.dataset.nodoid;
+        if (id && nodoEditando !== id) {
+          seleccionarNodo(id);
+          renderizarArbol();
+        }
+      }
+    });
+
+    // ==================== BÚSQUEDA ====================
+    function abrirQuickSwitcher() {
+      document.getElementById('quickSwitcher').classList.add('active');
+      const input = document.getElementById('quickSearchInput');
+      input.value = '';
+      input.focus();
+      document.getElementById('quickResults').innerHTML = `
+        <p style="color: var(--text-secondary); text-align: center; padding: 20px;">
+          ⬆️⬇️ Navegar • Enter abrir • Esc cerrar
+        </p>
+      `;
+      quickResultIndex = -1;
+    }
+
+    function cerrarQuickSwitcher() {
+      document.getElementById('quickSwitcher').classList.remove('active');
+    }
+
+    function ejecutarBusquedaRapida(query) {
+      const { resultados, tiempo, total } = buscar(query);
+      const container = document.getElementById('quickResults');
+      
+      if (resultados.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-secondary); text-align: center; padding: 20px;">Sin resultados</p>`;
+        return;
+      }
+      
+      container.innerHTML = resultados.slice(0, 10).map((nodo, idx) => `
+        <div class="quick-result-item ${idx === quickResultIndex ? 'selected' : ''}" data-id="${nodo.id}">
+          <div class="quick-result-title">
+            ${nodo.tipo === 'pregunta' ? '📝' : '💡'} 
+            ${resaltarCoincidencias((nodo.contenido || '').slice(0, 80), query)}${(nodo.contenido || '').length > 80 ? '...' : ''}
+          </div>
+          <div class="quick-result-meta">
+            #${nodo.idCorto || nodo.id.slice(0,3)} • ${nodo.tipo}
+          </div>
+        </div>
+      `).join('') + `<p style="color: var(--text-secondary); font-size: 0.8rem; padding: 8px;">📊 ${total} resultados en ${tiempo.toFixed(1)}ms</p>`;
+      
+      quickResultIndex = -1;
+    }
+
+    function seleccionarDesdeQuickSwitcher(id) {
+      cerrarQuickSwitcher();
+      nodoEditando = null;
+      seleccionarNodo(id);
+      renderizarArbol();
+      setTimeout(() => {
+        const card = document.querySelector(`[data-nodoid="${id}"]`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+
+    function navegarResultadosQuick(direccion) {
+      const items = document.querySelectorAll('.quick-result-item');
+      if (items.length === 0) return;
+      items.forEach(item => item.classList.remove('selected'));
+      quickResultIndex = direccion === 'down' 
+        ? Math.min(quickResultIndex + 1, items.length - 1)
+        : Math.max(quickResultIndex - 1, 0);
+      if (quickResultIndex >= 0) {
+        items[quickResultIndex]?.classList.add('selected');
+        items[quickResultIndex]?.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function executeAdvancedSearch() {
+      const query = document.getElementById('advancedQuery').value;
+      const opciones = {
+        tipo: null,
+        desde: document.getElementById('filterDateFrom').value || null,
+        hasta: document.getElementById('filterDateTo').value || null
+      };
+      
+      const fq = document.getElementById('filterQuestions').checked;
+      const fa = document.getElementById('filterAnswers').checked;
+      if (fq && !fa) opciones.tipo = 'pregunta';
+      else if (!fq && fa) opciones.tipo = 'respuesta';
+      
+      const { resultados, tiempo, total } = buscar(query, opciones);
+      document.getElementById('searchStats').textContent = `📊 ${total} resultados en ${tiempo.toFixed(1)}ms`;
+      
+      const container = document.getElementById('advancedResults');
+      if (resultados.length === 0) {
+        container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-secondary);">Sin resultados</p>';
+        return;
+      }
+      
+      container.innerHTML = resultados.map(nodo => `
+        <div class="node-card ${nodo.tipo}" style="margin-bottom: 12px; cursor: pointer;" data-search-result="${nodo.id}">
+          <div class="node-header">
+            <span class="node-type ${nodo.tipo}">${nodo.tipo === 'pregunta' ? '📝' : '💡'} #${nodo.idCorto || nodo.id.slice(0,3)}</span>
+          </div>
+          <div class="node-content">${resaltarCoincidencias((nodo.contenido || '').slice(0, 200), query)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== CAPACIDADES UI ====================
+    function mostrarCapacidades() {
+      document.getElementById('capacidadesModal').classList.add('active');
+      renderizarListaCapacidades();
+    }
+
+    function renderizarListaCapacidades() {
+      const container = document.getElementById('capacidadesList');
+      container.innerHTML = [...capacidades.values()].map(cap => `
+        <div class="capacidad-card">
+          <div class="capacidad-header">
+            <span class="capacidad-name">⚙️ ${escapeHtml(cap.nombre)}</span>
+            <span class="capacidad-status ${cap.activa ? 'active' : ''}">${cap.activa ? '✅ Activa' : '⏸️'}</span>
+          </div>
+          <div class="capacidad-desc">${escapeHtml(cap.descripcion)}</div>
+          <div class="capacidad-markers">
+            <code>![[${cap.marcadorInicio}]]</code> contenido <code>![[${cap.marcadorFin}]]</code>
+          </div>
+          <div style="margin-top: 12px; display: flex; gap: 8px;">
+            <button class="btn" data-cap-action="edit" data-cap-id="${cap.id}">✏️ Editar</button>
+            <button class="btn" data-cap-action="toggle" data-cap-id="${cap.id}">${cap.activa ? '⏸️' : '▶️'}</button>
+            <button class="btn" data-cap-action="delete" data-cap-id="${cap.id}">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showCapacidadEditor(capId = null) {
+      const modal = document.getElementById('capacidadEditorModal');
+      const cap = capId ? capacidades.get(capId) : null;
+      
+      document.getElementById('capacidadEditorTitle').textContent = cap ? '✏️  Editar Capacidad' : '✨ Nueva Capacidad';
+      document.getElementById('capNombre').value = cap?.nombre || '';
+      document.getElementById('capDescripcion').value = cap?.descripcion || '';
+      document.getElementById('capInicio').value = cap?.marcadorInicio || '';
+      document.getElementById('capFin').value = cap?.marcadorFin || '';
+      document.getElementById('capCodigo').value = cap?.funcion || '';
+      document.getElementById('capTest').value = '';
+      document.getElementById('capTestResult').textContent = '-';
+      
+      modal.dataset.editId = capId || '';
+      modal.classList.add('active');
+    }
+
+    async function toggleCapacidad(id) {
+      const cap = capacidades.get(id);
+      if (cap) {
+        cap.activa = !cap.activa;
+        await guardarEnDB('capacidades', cap);
+        renderizarListaCapacidades();
+        mostrarToast(cap.activa ? 'Capacidad activada' : 'Capacidad desactivada');
+      }
+    }
+
+    async function eliminarCapacidad(id) {
+      if (!confirm('¿Eliminar esta capacidad?')) return;
+      capacidades.delete(id);
+      await eliminarDeDB('capacidades', id);
+      renderizarListaCapacidades();
+      mostrarToast('Capacidad eliminada');
+    }
+
+    function testCapacidad() {
+      const codigo = document.getElementById('capCodigo').value;
+      const contenido = document.getElementById('capTest').value;
+      
+      try {
+        const fn = new Function('contenido', 'contexto', codigo);
+        const resultado = fn(contenido, {});
+        document.getElementById('capTestResult').textContent = resultado;
+      } catch (error) {
+        document.getElementById('capTestResult').textContent = `⚠️ Error: ${error.message}`;
+      }
+    }
+
+    async function saveCapacidad() {
+      const modal = document.getElementById('capacidadEditorModal');
+      const editId = modal.dataset.editId;
+      const nombre = document.getElementById('capNombre').value.trim();
+      const funcion = document.getElementById('capCodigo').value.trim();
+      
+      if (!nombre || !funcion) {
+        mostrarToast('Nombre y código son requeridos', 'error');
+        return;
+      }
+      
+      const cap = {
+        id: editId || generarId(),
+        nombre,
+        descripcion: document.getElementById('capDescripcion').value.trim(),
+        marcadorInicio: document.getElementById('capInicio').value.trim() || `c_${nombre}_inicio`,
+        marcadorFin: document.getElementById('capFin').value.trim() || `c_${nombre}_fin`,
+        funcion,
+        activa: editId ? capacidades.get(editId)?.activa ?? true : true,
+        creado: obtenerTimestamp()
+      };
+      
+      capacidades.set(cap.id, cap);
+      await guardarEnDB('capacidades', cap);
+      
+      closeModal('capacidadEditorModal');
+      renderizarListaCapacidades();
+      mostrarToast('Capacidad guardada');
+    }
+
+    document.getElementById('capacidadesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cap-action]');
+      if (!btn) return;
+      const action = btn.dataset.capAction;
+      const id = btn.dataset.capId;
+      switch (action) {
+        case 'edit': showCapacidadEditor(id); break;
+        case 'toggle': toggleCapacidad(id); break;
+        case 'delete': eliminarCapacidad(id); break;
+      }
+    });
+
+    // ==================== PREVIEW ====================
+    function togglePreview() {
+      modoPreview = !modoPreview;
+      const btn = document.getElementById('btnPreview');
+      btn.innerHTML = modoPreview ? '<span>✏️</span> Editar' : '<span>👁️</span> Preview';
+      btn.classList.toggle('active', modoPreview);
+      renderizarArbol();
+      mostrarToast(modoPreview ? 'Modo Preview activado - las capacidades se ejecutan' : 'Modo edición');
+    }
+
+    // ==================== EXPORTACIÓN MARKDOWN ====================
+    async function exportToMarkdown() {
+      const resolverTrans = document.getElementById('exportResolve').checked;
+      const ejecutarCaps = document.getElementById('exportCapacidades').checked;
+      const incluirMeta = document.getElementById('exportMeta').checked;
+      const generarIndice = document.getElementById('exportIndex').checked;
+      
+      let contenido = '';
+      
+      if (generarIndice) {
+        const preguntas = [...nodos.values()].filter(n => n.tipo === 'pregunta');
+        const respuestas = [...nodos.values()].filter(n => n.tipo === 'respuesta');
+        contenido += `# 📚 Árbol de Preguntas y Respuestas\n\n`;
+        contenido += `| Métrica | Valor |\n|---------|-------|\n`;
+        contenido += `| Total | ${nodos.size} |\n| Preguntas | ${preguntas.length} |\n| Respuestas | ${respuestas.length} |\n\n---\n\n`;
+      }
+      
+      const procesarNodoExport = (nodo, nivel = 0) => {
+        let texto = nodo.contenido || '';
+        
+        if (ejecutarCaps) {
+          texto = procesarCapacidades(texto, { nodo }).replace(/<[^>]+>/g, '');
+        }
+        if (resolverTrans) {
+          texto = resolverTransclusiones(texto).replace(/<[^>]+>/g, '');
+        }
+        
+        const indent = '  '.repeat(nivel);
+        const icono = nodo.tipo === 'pregunta' ? '📝' : '💡';
+        let md = `\n${indent}### ${icono} ${nodo.tipo} #${nodo.idCorto || nodo.id.slice(0,3)}\n\n`;
+        
+        if (incluirMeta) {
+          md += `${indent}> 📅 ${nodo.creado}\n`;
+          if (nodo.tags?.length) md += `${indent}> 🏷️ ${nodo.tags.map(t => `#${t}`).join(' ')}\n`;
+          md += `\n`;
+        }
+        
+        md += `${indent}${texto}\n`;
+        
+        const hijos = [...nodos.values()].filter(n => n.padre_id === nodo.id);
+        hijos.forEach(hijo => md += procesarNodoExport(hijo, nivel + 1));
+        
+        return md;
+      };
+      
+      const raices = [...nodos.values()].filter(n => !n.padre_id);
+      raices.forEach(raiz => {
+        contenido += procesarNodoExport(raiz);
+        contenido += '\n---\n';
+      });
+      
+      const blob = new Blob([contenido], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `arbol_qa_${new Date().toISOString().slice(0,10)}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      closeModal('exportModal');
+      mostrarToast('Exportación Markdown completada');
+    }
+
+    // ==================== MODALES ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+      });
+    });
+
+    // ==================== TEMA ====================
+    function toggleTheme(theme) {
+      document.body.dataset.theme = theme;
+      localStorage.setItem('arbolqa_theme', theme);
+      document.querySelectorAll('.theme-option').forEach(el => {
+        el.classList.toggle('active', el.dataset.theme === theme);
+      });
+    }
+
+    // ==================== DROPDOWN BASE DE DATOS ====================
+    document.getElementById('btnDatabase').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('dbDropdown').classList.toggle('active');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#dbDropdown')) {
+        document.getElementById('dbDropdown').classList.remove('active');
+      }
+    });
+
+    // ==================== INICIALIZACIÓN ====================
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await inicializarDB();
+        await cargarDatos();
+        configurarZonaImportacion();
+        toggleTheme(localStorage.getItem('arbolqa_theme') || 'dark');
+        mostrarToast('Sistema listo');
+      } catch (error) {
+        console.error('Error:', error);
+        mostrarToast('Error al inicializar', 'error');
+      }
+    });
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('btnAddQuestion').addEventListener('click', agregarPreguntaRaiz);
+    document.getElementById('btnCapacidades').addEventListener('click', mostrarCapacidades);
+    document.getElementById('btnPreview').addEventListener('click', togglePreview);
+    
+    // Base de datos
+    document.getElementById('btnExportDB').addEventListener('click', () => {
+      document.getElementById('dbDropdown').classList.remove('active');
+      abrirExportDBModal();
+    });
+    document.getElementById('btnImportDB').addEventListener('click', () => {
+      document.getElementById('dbDropdown').classList.remove('active');
+      abrirImportDBModal();
+    });
+    document.getElementById('btnExportMD').addEventListener('click', () => {
+      document.getElementById('dbDropdown').classList.remove('active');
+      document.getElementById('exportModal').classList.add('active');
+    });
+    document.getElementById('btnClearDB').addEventListener('click', () => {
+      document.getElementById('dbDropdown').classList.remove('active');
+      abrirClearDBModal();
+    });
+    
+    document.getElementById('btnDoExportDB').addEventListener('click', exportarBaseDatos);
+    document.getElementById('btnDoImportDB').addEventListener('click', importarBaseDatos);
+    document.getElementById('btnDoExport').addEventListener('click', exportToMarkdown);
+    
+    // Confirmación para limpiar BD
+    document.getElementById('clearConfirmInput').addEventListener('input', (e) => {
+      document.getElementById('btnDoClearDB').disabled = e.target.value !== 'ELIMINAR';
+    });
+    document.getElementById('btnDoClearDB').addEventListener('click', limpiarBaseDatos);
+
+    document.getElementById('btnAdvancedSearch').addEventListener('click', () => {
+      document.getElementById('advancedSearchModal').classList.add('active');
+      document.getElementById('advancedQuery').focus();
+    });
+    document.getElementById('btnExecuteSearch').addEventListener('click', executeAdvancedSearch);
+    document.getElementById('btnNewCapacidad').addEventListener('click', () => showCapacidadEditor());
+    document.getElementById('btnTestCapacidad').addEventListener('click', testCapacidad);
+    document.getElementById('btnSaveCapacidad').addEventListener('click', saveCapacidad);
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      if (e.target.classList.contains('theme-option')) toggleTheme(e.target.dataset.theme);
+    });
+
+    document.getElementById('searchInput').addEventListener('click', abrirQuickSwitcher);
+
+    document.getElementById('quickSearchInput').addEventListener('input', debounce((e) => ejecutarBusquedaRapida(e.target.value), 150));
+    document.getElementById('quickSearchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarQuickSwitcher();
+      else if (e.key === 'ArrowDown') { e.preventDefault(); navegarResultadosQuick('down'); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); navegarResultadosQuick('up'); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        const selected = document.querySelector('.quick-result-item.selected');
+        if (selected) seleccionarDesdeQuickSwitcher(selected.dataset.id);
+      }
+    });
+
+    document.getElementById('quickResults').addEventListener('click', (e) => {
+      const item = e.target.closest('.quick-result-item');
+      if (item) seleccionarDesdeQuickSwitcher(item.dataset.id);
+    });
+
+    document.getElementById('advancedResults').addEventListener('click', (e) => {
+      const item = e.target.closest('[data-search-result]');
+      if (item) {
+        closeModal('advancedSearchModal');
+        seleccionarDesdeQuickSwitcher(item.dataset.searchResult);
+      }
+    });
+
+    document.getElementById('breadcrumb').addEventListener('click', (e) => {
+      const item = e.target.closest('.breadcrumb-item');
+      if (item) {
+        const id = item.dataset.id;
+        if (id === 'root') irARaiz();
+        else { seleccionarNodo(id); renderizarArbol(); }
+      }
+    });
+
+    document.getElementById('goToId').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const id = e.target.value.trim().replace('#', '');
+        const nodo = [...nodos.values()].find(n => 
+          n.id.startsWith(id) || n.idCorto === id || n.idCorto === id.padStart(3, '0')
+        );
+        if (nodo) { seleccionarDesdeQuickSwitcher(nodo.id); e.target.value = ''; }
+        else mostrarToast('Nodo no encontrado', 'error');
+      }
+    });
+
+    // ==================== ATAJOS DE TECLADO ====================
+    document.addEventListener('keydown', (e) => {
+      const isTyping = e.target.matches('input, textarea');
+      
+      // Ctrl+O: Búsqueda rápida
+      if (e.ctrlKey && e.key === 'o') { 
+        e.preventDefault(); 
+        abrirQuickSwitcher(); 
+      }
+      
+      // Ctrl+Shift+F: Búsqueda avanzada
+      if (e.ctrlKey && e.shiftKey && e.key === 'F') {
+        e.preventDefault();
+        document.getElementById('advancedSearchModal').classList.add('active');
+        document.getElementById('advancedQuery').focus();
+      }
+      
+      // Ctrl+Shift+E: Exportar BD
+      if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+        e.preventDefault();
+        abrirExportDBModal();
+      }
+      
+      // Ctrl+Shift+I: Importar BD
+      if (e.ctrlKey && e.shiftKey && e.key === 'I') {
+        e.preventDefault();
+        abrirImportDBModal();
+      }
+      
+      // Escape: Cerrar modales o cancelar edición
+      if (e.key === 'Escape') {
+        const activeModals = document.querySelectorAll('.modal-overlay.active');
+        if (activeModals.length > 0) {
+          activeModals.forEach(m => m.classList.remove('active'));
+        } else if (nodoEditando) {
+          cancelarEdicion(nodoEditando);
+        }
+      }
+      
+      // Ctrl+N: Nueva pregunta (cuando no está escribiendo)
+      if (e.ctrlKey && e.key === 'n' && !isTyping) { 
+        e.preventDefault(); 
+        agregarPreguntaRaiz(); 
+      }
+      
+      // Ctrl+P: Toggle Preview
+      if (e.ctrlKey && e.key === 'p' && !isTyping) {
+        e.preventDefault();
+        togglePreview();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1673 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "name": "Arquitecto de Software - Base de Conocimiento",
+    "description": "Sistema experto para arquitectura Java 21 + Spring Boot",
+    "author": "Expert System",
+    "lastUpdated": "2024"
+  },
+
+  "phaseOrder": {
+    "1. Patrón Arquitectónico": 1,
+    "2. Persistencia": 2,
+    "3. Core DDD": 3,
+    "4. Commands CQRS": 4,
+    "5. Queries CQRS": 5,
+    "6. Validación": 6,
+    "7. Configuración": 7,
+    "8. Gestión de Secretos": 8,
+    "9. Virtual Threads": 9,
+    "10. Manejo de Errores": 10,
+    "11. Manejo de Excepciones": 11,
+    "12. Auditoría": 12,
+    "13. Logging": 13,
+    "14. Propagación de Contexto": 14,
+    "15. Observabilidad": 15,
+    "16. Cache": 16,
+    "17. Autenticación": 17,
+    "18. Autorización": 18,
+    "19. Seguridad de Aplicación": 19,
+    "20. Resiliencia": 20,
+    "21. Mensajería": 21,
+    "22. Testing": 22,
+    "23. Containerización": 23,
+    "24. CI/CD": 24,
+    "25. Documentación": 25
+  },
+
+  "phases": [
+    {
+      "id": "discovery",
+      "name": "🔍 Fase 0: Descubrimiento",
+      "description": "Entender el contexto y tipo de sistema",
+      "questions": [
+        {
+          "id": "Q001",
+          "title": "Tipo de Aplicación",
+          "context": "DADO QUE necesito definir la arquitectura base del sistema",
+          "description": "CUANDO elijo el tipo de aplicación, ENTONCES el sistema inferirá los patrones arquitectónicos apropiados.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "API REST Backend (servicios web)",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar arquitectura Hexagonal (Ports & Adapters)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar Spring Web MVC con @RestController", "priority": "high", "tags": ["required"] },
+                { "phase": "25. Documentación", "item": "Configurar OpenAPI 3.0 con SpringDoc", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Aplicación web fullstack (backend + frontend)",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar arquitectura MVC con Thymeleaf o separación frontend", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar CSRF protection", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Implementar Content Security Policy (CSP)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Sistema de procesamiento batch",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar Spring Batch con Job Repository", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar Steps con ItemReader, ItemProcessor, ItemWriter", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Métricas de jobs: duración, items procesados, errores", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Sistema de mensajería/eventos",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Configurar broker de mensajes (Kafka/RabbitMQ)", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar Event-Driven Architecture", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar Outbox Pattern para consistencia", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Microservicios",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Definir Bounded Contexts como servicios independientes", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Configurar tracing distribuido con OpenTelemetry", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar Service Discovery", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Configurar API Gateway", "priority": "high", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Monolito modular",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar Spring Modulith para modularización", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Definir módulos con boundaries claros", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Configurar ArchUnit para validar boundaries entre módulos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "G",
+              "label": "Backend para aplicación móvil",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Diseñar API optimizada para mobile (payload ligero)", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Implementar OAuth2 con refresh tokens", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar cache agresivo con ETags", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q002",
+          "title": "Escala esperada del sistema",
+          "context": "DADO QUE el sistema tendrá cierta carga de usuarios y transacciones",
+          "description": "CUANDO defino la escala, ENTONCES el sistema recomendará estrategias de escalabilidad apropiadas.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Baja (< 100 usuarios concurrentes, < 1K req/min)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar HikariCP con pool size 10", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Media (100-1000 usuarios, 1K-10K req/min)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Implementar cache local con Caffeine", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar HikariCP con pool size 20-30", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Habilitar Virtual Threads para mejor throughput", "priority": "high", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Alta (1000-10000 usuarios, 10K-100K req/min)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Implementar cache distribuido con Redis", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar read replicas para queries", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Habilitar Virtual Threads obligatorio", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar rate limiting por cliente", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Muy alta (> 10000 usuarios, > 100K req/min)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Implementar cache multinivel (L1 local + L2 Redis)", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Considerar sharding de base de datos", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar CQRS con modelos de lectura separados", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Implementar sampling en tracing (10%)", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q003",
+          "title": "Criticidad del sistema",
+          "context": "DADO QUE el sistema tiene cierto nivel de criticidad para el negocio",
+          "description": "CUANDO defino la criticidad, ENTONCES el sistema ajustará los requisitos de disponibilidad y resiliencia.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Baja (sistema interno, tolera downtime)",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Implementar health checks básicos", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Media (importante pero no crítico, SLA 99.5%)",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Implementar Circuit Breaker para servicios externos", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Configurar retry con backoff exponencial", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Configurar alertas para errores > 1%", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Alta (crítico para negocio, SLA 99.9%)",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Implementar todos los patrones Resilience4j", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Configurar fallbacks para todos los servicios externos", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar múltiples réplicas (min 3)", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Implementar Blue-Green deployment", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Muy alta (misión crítica, SLA 99.99%)",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Implementar multi-región/zona", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Configurar Chaos Engineering (Chaos Monkey)", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar base de datos multi-master", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Implementar SLOs y Error Budgets", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q004",
+          "title": "Multi-tenancy",
+          "context": "DADO QUE el sistema puede servir a múltiples clientes/organizaciones",
+          "description": "CUANDO defino si es multi-tenant, ENTONCES el sistema recomendará estrategias de aislamiento de datos.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "No, es single-tenant",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "Sí, con base de datos compartida (discriminador)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Implementar TenantContext con ThreadLocal/ScopedValue", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar Hibernate Filters para tenant automático", "priority": "high", "tags": ["required"] },
+                { "phase": "14. Propagación de Contexto", "item": "Propagar tenantId en MDC y entre threads", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Sí, con esquema por tenant",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Implementar MultiTenantConnectionProvider", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar CurrentTenantIdentifierResolver", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Automatizar creación de esquemas para nuevos tenants", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Sí, con base de datos por tenant",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Implementar routing dinámico de DataSource", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Gestionar pool de conexiones por tenant", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Externalizar configuración de conexiones por tenant", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q005",
+          "title": "Requisitos regulatorios",
+          "context": "DADO QUE el sistema puede estar sujeto a regulaciones específicas",
+          "description": "CUANDO identifico regulaciones aplicables, ENTONCES el sistema incluirá controles de compliance.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Ninguna regulación específica",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "GDPR (protección de datos personales)",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Implementar registro de acceso a datos personales", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Implementar derecho al olvido (data erasure)", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Implementar exportación de datos personales (portabilidad)", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Logging", "item": "NO loggear datos personales (PII)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "PCI-DSS (datos de tarjetas de pago)",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Encriptar datos de tarjeta en reposo (AES-256)", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Nunca almacenar CVV", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Auditar todos los accesos a datos de tarjeta", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Implementar tokenización de tarjetas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "HIPAA (datos de salud)",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Encriptar PHI en reposo y tránsito", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Implementar audit trail completo (quién, qué, cuándo)", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Implementar autenticación fuerte (MFA)", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Implementar controles de acceso basados en roles médicos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "SOX (controles financieros)",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Implementar audit trail inmutable", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Registrar todas las transacciones financieras", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Implementar segregación de funciones", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "architecture",
+      "name": "📐 Fase 1: Arquitectura",
+      "description": "Definir el patrón arquitectónico y estructura",
+      "questions": [
+        {
+          "id": "Q006",
+          "title": "Patrón arquitectónico preferido",
+          "context": "DADO QUE necesito organizar el código de forma mantenible",
+          "description": "CUANDO selecciono un patrón, ENTONCES el sistema definirá la estructura de paquetes y dependencias.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Arquitectura Hexagonal (Ports & Adapters)",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear paquete 'domain' sin dependencias externas", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear paquete 'application' con casos de uso", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear paquete 'infrastructure' con adapters", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Definir Ports (interfaces) en dominio", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de dominio sin Spring context", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Clean Architecture",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'entities' (Enterprise Business Rules)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'usecases' (Application Business Rules)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'adapters' (Interface Adapters)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'frameworks' (Frameworks & Drivers)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Arquitectura en Capas tradicional",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'controller' (presentación)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'service' (lógica de negocio)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear capa 'repository' (acceso a datos)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Vertical Slice Architecture",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Organizar por feature/funcionalidad", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Cada slice contiene controller, service, repository", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear paquete 'shared' para código común", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q007",
+          "title": "Complejidad del dominio",
+          "context": "DADO QUE el dominio de negocio tiene cierta complejidad",
+          "description": "CUANDO evalúo la complejidad, ENTONCES el sistema recomendará el nivel de DDD apropiado.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Simple (CRUD básico, poca lógica)",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Usar entidades JPA simples", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "3. Core DDD", "item": "Services con lógica de negocio básica", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Moderada (reglas de negocio definidas)",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Implementar Entities con comportamiento", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Crear Value Objects para conceptos del dominio", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Domain Services para lógica cross-entity", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Alta (muchas reglas, invariantes complejas)",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Definir Aggregates con boundaries de consistencia", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Aggregate Roots como único punto de modificación", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Crear Domain Events para comunicación entre aggregates", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Specifications para reglas complejas", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Usar Factories para creación de aggregates complejos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Muy alta (dominio core del negocio, ventaja competitiva)",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Aplicar DDD táctico completo", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Definir Ubiquitous Language documentado", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Crear Context Map entre bounded contexts", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Anti-Corruption Layers", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Considerar Event Sourcing para audit trail completo", "priority": "medium", "tags": ["recommended"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "persistence",
+      "name": "💾 Fase 2: Persistencia",
+      "description": "Definir estrategia de acceso a datos",
+      "questions": [
+        {
+          "id": "Q008",
+          "title": "Tipo de base de datos principal",
+          "context": "DADO QUE necesito persistir datos del sistema",
+          "description": "CUANDO selecciono el tipo de BD, ENTONCES el sistema configurará el acceso apropiado.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "PostgreSQL",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar driver PostgreSQL", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Usar tipos nativos: JSONB, UUID, Arrays", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "2. Persistencia", "item": "Configurar pg_stat_statements para análisis", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "MySQL/MariaDB",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar driver MySQL", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Usar InnoDB como engine", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar utf8mb4 para soporte Unicode completo", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Oracle",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar driver Oracle JDBC", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar Oracle Dialect específico", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "SQL Server",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar driver MSSQL JDBC", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar SQL Server Dialect", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "MongoDB (NoSQL documental)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar Spring Data MongoDB", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Diseñar documentos desnormalizados", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar índices compuestos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Múltiples bases de datos (polyglot persistence)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar múltiples DataSources", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Implementar transacciones distribuidas o Saga pattern", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Definir qué datos van a cada BD", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q009",
+          "title": "Estrategia de acceso a datos",
+          "context": "DADO QUE necesito interactuar con la base de datos",
+          "description": "CUANDO selecciono la estrategia, ENTONCES el sistema configurará las dependencias y patrones.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Spring Data JPA (Hibernate)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar Spring Data JPA", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Implementar JpaRepository por Aggregate", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar auditoría con @EnableJpaAuditing", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Optimizar N+1 con @EntityGraph o JOIN FETCH", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Spring Data JDBC (sin ORM)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar Spring Data JDBC", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Implementar CrudRepository con Aggregates", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Escribir queries SQL explícitas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "jOOQ (type-safe SQL)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar jOOQ code generator", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Generar clases desde esquema de BD", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Escribir queries type-safe con DSL", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "MyBatis",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar MyBatis con Spring Boot", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Crear mappers XML o anotaciones", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "R2DBC (reactivo)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar Spring Data R2DBC", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Implementar ReactiveCrudRepository", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Usar Mono/Flux en toda la capa", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q010",
+          "title": "Gestión de migraciones de BD",
+          "context": "DADO QUE el esquema de BD evolucionará con el tiempo",
+          "description": "CUANDO selecciono la herramienta, ENTONCES el sistema configurará el versionado de esquema.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Flyway",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar Flyway con Spring Boot", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Crear migraciones en db/migration/V{version}__{description}.sql", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar baseline para BD existente (si aplica)", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Liquibase",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar Liquibase con Spring Boot", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Crear changelogs en YAML/XML/SQL", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar rollback para cada changeset", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Sin herramienta (scripts manuales)",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Documentar proceso de migración manual", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Crear scripts de rollback", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "cqrs",
+      "name": "⚡ Fase 3: CQRS",
+      "description": "Definir separación de comandos y consultas",
+      "questions": [
+        {
+          "id": "Q011",
+          "title": "Nivel de separación CQRS",
+          "context": "DADO QUE las operaciones de lectura y escritura pueden tener diferentes requisitos",
+          "description": "CUANDO defino el nivel de CQRS, ENTONCES el sistema configurará la separación apropiada.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Sin CQRS (mismo modelo para lectura/escritura)",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "Usar Services tradicionales", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "CQRS lógico (separación en código, misma BD)",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "Crear CommandBus/Dispatcher", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "Implementar Commands como records inmutables", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "Crear CommandHandlers con @Transactional", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Crear QueryBus/Dispatcher", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Implementar Queries como records", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Crear QueryHandlers con @Transactional(readOnly=true)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "CQRS físico (modelos separados, misma BD)",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "Crear modelo de escritura (Aggregates)", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Crear modelo de lectura (Views/Projections)", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Sincronizar modelos via Domain Events", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "CQRS completo (BD separadas para lectura/escritura)",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "Configurar DataSource de escritura", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Configurar DataSource de lectura (replica)", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Implementar eventual consistency", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Publicar eventos para sincronizar read model", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q012",
+          "title": "Validación de datos de entrada",
+          "context": "DADO QUE los datos de entrada deben ser validados",
+          "description": "CUANDO defino la estrategia de validación, ENTONCES el sistema configurará los mecanismos apropiados.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Bean Validation (Jakarta Validation)",
+              "infers": [
+                { "phase": "6. Validación", "item": "Configurar Hibernate Validator", "priority": "high", "tags": ["required"] },
+                { "phase": "6. Validación", "item": "Usar @Valid en Controllers y Commands", "priority": "high", "tags": ["required"] },
+                { "phase": "6. Validación", "item": "Crear mensajes de validación i18n", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Validación en dominio (Value Objects)",
+              "infers": [
+                { "phase": "6. Validación", "item": "Validar en constructores de Value Objects", "priority": "high", "tags": ["required"] },
+                { "phase": "6. Validación", "item": "Lanzar excepciones de dominio específicas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Validadores custom complejos",
+              "infers": [
+                { "phase": "6. Validación", "item": "Crear anotaciones @Constraint personalizadas", "priority": "high", "tags": ["required"] },
+                { "phase": "6. Validación", "item": "Implementar ConstraintValidator", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Specification pattern para reglas complejas",
+              "infers": [
+                { "phase": "6. Validación", "item": "Implementar interfaz Specification<T>", "priority": "high", "tags": ["required"] },
+                { "phase": "6. Validación", "item": "Combinar specifications con and(), or(), not()", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "config",
+      "name": "⚙️ Fase 4: Configuración",
+      "description": "Definir gestión de configuración y secretos",
+      "questions": [
+        {
+          "id": "Q013",
+          "title": "Ambientes de despliegue",
+          "context": "DADO QUE el sistema se desplegará en múltiples ambientes",
+          "description": "CUANDO defino los ambientes, ENTONCES el sistema creará los perfiles de configuración.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Local (desarrollo en máquina local)",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Crear application-local.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Configurar BD local (H2/Docker)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Dev (ambiente de desarrollo compartido)",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Crear application-dev.yml", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Staging/QA (pre-producción)",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Crear application-staging.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Configurar igual a producción (datos de prueba)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Production",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Crear application-prod.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Externalizar TODA la configuración sensible", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Logging", "item": "Configurar nivel WARN/ERROR (INFO selectivo)", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q014",
+          "title": "Gestión de secretos",
+          "context": "DADO QUE el sistema maneja credenciales y datos sensibles",
+          "description": "CUANDO defino la gestión de secretos, ENTONCES el sistema configurará el almacenamiento seguro.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Variables de entorno",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Usar ${ENV_VAR} en application.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Documentar todas las variables requeridas", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "NUNCA commitear valores en código", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "HashiCorp Vault",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Configurar Spring Cloud Vault", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Implementar renovación automática de tokens", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Configurar rotación de secretos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "AWS Secrets Manager",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Configurar AWS SDK", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Implementar SecretsManagerClient", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Configurar IAM roles apropiados", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Azure Key Vault",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Configurar Azure SDK", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Implementar SecretClient", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Kubernetes Secrets",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Montar secretos como variables o archivos", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Considerar Sealed Secrets o External Secrets Operator", "priority": "medium", "tags": ["recommended"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q015",
+          "title": "Feature Flags",
+          "context": "DADO QUE necesito activar/desactivar funcionalidades dinámicamente",
+          "description": "CUANDO defino la estrategia de feature flags, ENTONCES el sistema configurará el mecanismo apropiado.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "No necesito feature flags",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "Propiedades de configuración simples",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Crear @ConfigurationProperties para features", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Usar @ConditionalOnProperty en beans", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Togglz",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Configurar Togglz con Spring Boot", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Crear enum de FeatureFlags", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Configurar UI de administración", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "LaunchDarkly/Unleash (externo)",
+              "infers": [
+                { "phase": "7. Configuración", "item": "Integrar SDK del proveedor", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Configuración", "item": "Configurar evaluación por usuario/contexto", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "concurrency",
+      "name": "🧵 Fase 5: Concurrencia",
+      "description": "Configurar manejo de threads y concurrencia",
+      "questions": [
+        {
+          "id": "Q016",
+          "title": "Uso de Virtual Threads (Java 21+)",
+          "context": "DADO QUE Java 21 ofrece Virtual Threads para mejor escalabilidad",
+          "description": "CUANDO defino el uso de virtual threads, ENTONCES el sistema configurará los executors apropiados.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Sí, usar Virtual Threads",
+              "infers": [
+                { "phase": "9. Virtual Threads", "item": "Configurar Tomcat con Virtual Thread executor", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Reemplazar ThreadLocal por ScopedValue donde sea posible", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Auditar uso de synchronized (evitar pinning)", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Configurar AsyncTaskExecutor con VirtualThreads", "priority": "high", "tags": ["required"] },
+                { "phase": "14. Propagación de Contexto", "item": "Configurar Micrometer Context Propagation", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "No, usar Platform Threads tradicionales",
+              "infers": [
+                { "phase": "9. Virtual Threads", "item": "Configurar ThreadPoolTaskExecutor", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Dimensionar pool según carga esperada", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Programación reactiva (WebFlux)",
+              "infers": [
+                { "phase": "9. Virtual Threads", "item": "Configurar Spring WebFlux", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Usar Mono/Flux en toda la aplicación", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Configurar Netty como servidor", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "errorhandling",
+      "name": "🛡️ Fase 6: Errores y Excepciones",
+      "description": "Definir manejo de errores y excepciones",
+      "questions": [
+        {
+          "id": "Q017",
+          "title": "Formato de respuesta de errores",
+          "context": "DADO QUE los errores deben comunicarse de forma consistente a los clientes",
+          "description": "CUANDO defino el formato, ENTONCES el sistema implementará la estructura de errores.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "RFC 7807 (Problem Details for HTTP APIs)",
+              "infers": [
+                { "phase": "10. Manejo de Errores", "item": "Implementar ProblemDetail de Spring 6", "priority": "high", "tags": ["required"] },
+                { "phase": "10. Manejo de Errores", "item": "Configurar ErrorResponse con type, title, status, detail", "priority": "high", "tags": ["required"] },
+                { "phase": "10. Manejo de Errores", "item": "Agregar extensiones: errorCode, timestamp, traceId", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Formato personalizado",
+              "infers": [
+                { "phase": "10. Manejo de Errores", "item": "Crear record ErrorResponse personalizado", "priority": "high", "tags": ["required"] },
+                { "phase": "10. Manejo de Errores", "item": "Documentar estructura en OpenAPI", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q018",
+          "title": "Jerarquía de excepciones",
+          "context": "DADO QUE necesito diferenciar tipos de errores en el sistema",
+          "description": "CUANDO defino la jerarquía, ENTONCES el sistema creará las clases de excepciones apropiadas.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Excepciones de dominio (reglas de negocio)",
+              "infers": [
+                { "phase": "11. Manejo de Excepciones", "item": "Crear DomainException base", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Crear BusinessRuleViolationException", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Crear InvalidOperationException", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Excepciones de entidad no encontrada",
+              "infers": [
+                { "phase": "11. Manejo de Excepciones", "item": "Crear EntityNotFoundException", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Mapear a HTTP 404", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Excepciones de concurrencia",
+              "infers": [
+                { "phase": "11. Manejo de Excepciones", "item": "Crear ConcurrencyException (optimistic locking)", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Mapear a HTTP 409 Conflict", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Excepciones de validación",
+              "infers": [
+                { "phase": "11. Manejo de Excepciones", "item": "Crear ValidationException con lista de errores", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Mapear a HTTP 400 con fieldErrors", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Excepciones de autorización",
+              "infers": [
+                { "phase": "11. Manejo de Excepciones", "item": "Crear AccessDeniedException custom", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Mapear a HTTP 403", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "observability",
+      "name": "📊 Fase 7: Observabilidad",
+      "description": "Configurar logging, métricas y tracing",
+      "questions": [
+        {
+          "id": "Q019",
+          "title": "Estrategia de Logging",
+          "context": "DADO QUE necesito registrar eventos del sistema para debugging y auditoría",
+          "description": "CUANDO defino la estrategia de logging, ENTONCES el sistema configurará el framework y formato.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Logs estructurados en JSON (producción)",
+              "infers": [
+                { "phase": "13. Logging", "item": "Configurar Logback con JSON encoder", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Logging", "item": "Incluir campos: timestamp, level, logger, message, traceId", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Logs legibles para desarrollo",
+              "infers": [
+                { "phase": "13. Logging", "item": "Configurar formato de consola con colores", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Centralización en ELK/Loki",
+              "infers": [
+                { "phase": "13. Logging", "item": "Configurar Logstash appender o Loki4j", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Logging", "item": "Crear índices por servicio y ambiente", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Correlation ID en todos los logs",
+              "infers": [
+                { "phase": "14. Propagación de Contexto", "item": "Configurar MDC con traceId/correlationId", "priority": "high", "tags": ["required"] },
+                { "phase": "14. Propagación de Contexto", "item": "Propagar contexto en llamadas async", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q020",
+          "title": "Métricas del sistema",
+          "context": "DADO QUE necesito monitorear el rendimiento y salud del sistema",
+          "description": "CUANDO defino las métricas, ENTONCES el sistema configurará la instrumentación.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Métricas técnicas (latencia, errores, throughput)",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Configurar Micrometer con Prometheus registry", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Exponer /actuator/prometheus", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Métricas de HTTP: http_server_requests", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Métricas de JVM: memoria, GC, threads", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Métricas de base de datos",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Métricas de HikariCP: conexiones activas, pool size", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Métricas de queries lentas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Métricas de negocio",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Crear métricas custom con MeterRegistry", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Instrumentar casos de uso críticos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Dashboards en Grafana",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Crear dashboard técnico (RED metrics)", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Crear dashboard de negocio", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Configurar alertas críticas", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q021",
+          "title": "Tracing distribuido",
+          "context": "DADO QUE necesito rastrear requests a través del sistema",
+          "description": "CUANDO defino el tracing, ENTONCES el sistema configurará la instrumentación distribuida.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "No necesito tracing distribuido",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "OpenTelemetry (recomendado)",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Configurar OpenTelemetry SDK", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Instrumentar HTTP server/client automáticamente", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Instrumentar JDBC/JPA", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Exportar a Jaeger/Tempo/Zipkin", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Micrometer Tracing (Spring Boot 3)",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Configurar Micrometer Tracing", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Configurar bridge a Brave o OTel", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q022",
+          "title": "Health Checks",
+          "context": "DADO QUE necesito que el sistema reporte su estado de salud",
+          "description": "CUANDO defino los health checks, ENTONCES el sistema configurará los indicadores apropiados.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Liveness probe (¿el proceso está vivo?)",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Configurar /actuator/health/liveness", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Readiness probe (¿puede recibir tráfico?)",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Configurar /actuator/health/readiness", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Incluir verificación de dependencias críticas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Health indicators custom",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Crear HealthIndicator para servicios externos", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Crear HealthIndicator para colas/mensajería", "priority": "medium", "tags": ["recommended"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "audit",
+      "name": "📋 Fase 8: Auditoría",
+      "description": "Configurar auditoría de operaciones",
+      "questions": [
+        {
+          "id": "Q023",
+          "title": "Nivel de auditoría requerido",
+          "context": "DADO QUE necesito registrar quién hizo qué y cuándo",
+          "description": "CUANDO defino el nivel de auditoría, ENTONCES el sistema implementará los mecanismos apropiados.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Auditoría de entidades (creación/modificación)",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Configurar @EnableJpaAuditing", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Agregar @CreatedDate, @LastModifiedDate", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Agregar @CreatedBy, @LastModifiedBy", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Implementar AuditorAware<String>", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Audit trail completo (historial de cambios)",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Configurar Hibernate Envers o Javers", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Crear tablas de auditoría (_AUD)", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Registrar estado antes/después", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Auditoría de acciones de usuario",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Crear tabla AuditLog", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Registrar: userId, action, resource, timestamp, ip", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Implementar AuditService", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Auditoría con AOP (declarativa)",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Crear anotación @Auditable", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Implementar AuditAspect", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "cache",
+      "name": "🚀 Fase 9: Cache",
+      "description": "Configurar estrategia de caché",
+      "questions": [
+        {
+          "id": "Q024",
+          "title": "Tipo de caché necesario",
+          "context": "DADO QUE necesito mejorar el rendimiento con caché",
+          "description": "CUANDO defino el tipo de caché, ENTONCES el sistema configurará la implementación apropiada.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "No necesito caché",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "Cache local (Caffeine)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Configurar Caffeine como CacheManager", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Definir TTL por tipo de dato", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Configurar tamaño máximo", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Habilitar estadísticas de cache", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Cache distribuido (Redis)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Configurar Spring Data Redis", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Configurar RedisCacheManager", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Configurar serialización JSON", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar cache invalidation", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Cache multinivel (L1 local + L2 Redis)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Configurar cache L1 con Caffeine", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Configurar cache L2 con Redis", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar sincronización entre niveles", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "HTTP Cache (ETags, Cache-Control)",
+              "infers": [
+                { "phase": "16. Cache", "item": "Implementar ShallowEtagHeaderFilter", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Configurar Cache-Control headers", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "security",
+      "name": "🔐 Fase 10: Seguridad",
+      "description": "Configurar autenticación, autorización y seguridad",
+      "questions": [
+        {
+          "id": "Q025",
+          "title": "Mecanismo de autenticación",
+          "context": "DADO QUE necesito verificar la identidad de los usuarios",
+          "description": "CUANDO defino el mecanismo, ENTONCES el sistema configurará la autenticación apropiada.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "JWT (JSON Web Tokens)",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Configurar JWT validation con Spring Security", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Configurar JwtDecoder", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Extraer claims a Authentication", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "OAuth2/OIDC con Identity Provider externo",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Configurar Spring Security OAuth2 Resource Server", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Configurar issuer-uri del IdP", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Mapear claims a GrantedAuthority", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "API Keys",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Implementar ApiKeyAuthenticationFilter", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Almacenar API keys hasheadas", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Implementar rotación de API keys", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Basic Auth (solo desarrollo/interno)",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Configurar HTTP Basic Authentication", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "SOLO usar con HTTPS", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Sin autenticación (API pública)",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Configurar endpoints públicos", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar rate limiting por IP", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q026",
+          "title": "Modelo de autorización",
+          "context": "DADO QUE necesito controlar el acceso a recursos",
+          "description": "CUANDO defino el modelo, ENTONCES el sistema implementará los controles de acceso.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "RBAC (Role-Based Access Control)",
+              "infers": [
+                { "phase": "18. Autorización", "item": "Definir roles del sistema", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Usar @PreAuthorize(\"hasRole('...')\")", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Configurar RoleHierarchy si aplica", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "PBAC (Permission-Based Access Control)",
+              "infers": [
+                { "phase": "18. Autorización", "item": "Definir permisos granulares", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Usar @PreAuthorize(\"hasAuthority('...')\")", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Crear PermissionEvaluator custom", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "ABAC (Attribute-Based Access Control)",
+              "infers": [
+                { "phase": "18. Autorización", "item": "Implementar políticas basadas en atributos", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Crear custom AccessDecisionVoter", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "ACL (Access Control Lists)",
+              "infers": [
+                { "phase": "18. Autorización", "item": "Configurar Spring Security ACL", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Crear tablas de ACL", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Implementar permisos a nivel de objeto", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q027",
+          "title": "Protecciones de seguridad",
+          "context": "DADO QUE necesito proteger la aplicación contra ataques",
+          "description": "CUANDO defino las protecciones, ENTONCES el sistema implementará los controles de seguridad.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Headers de seguridad HTTP",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar Content-Security-Policy", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar Strict-Transport-Security", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar X-Content-Type-Options: nosniff", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar X-Frame-Options: DENY", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Protección CORS",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar CorsConfigurationSource", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Definir orígenes permitidos por ambiente", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Rate Limiting",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Implementar rate limiting con Bucket4j", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Configurar límites por IP/usuario/API key", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Validación y sanitización de entrada",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Validar todos los inputs con Bean Validation", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Sanitizar HTML si se permite entrada rich text", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Usar prepared statements siempre", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Encriptación de datos sensibles",
+              "infers": [
+                { "phase": "19. Seguridad de Aplicación", "item": "Encriptar campos sensibles en BD", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad de Aplicación", "item": "Usar @Convert con AttributeConverter encriptador", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Gestionar claves de encriptación de forma segura", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "resilience",
+      "name": "🔄 Fase 11: Resiliencia",
+      "description": "Configurar patrones de resiliencia",
+      "questions": [
+        {
+          "id": "Q028",
+          "title": "Patrones de resiliencia necesarios",
+          "context": "DADO QUE el sistema depende de servicios externos que pueden fallar",
+          "description": "CUANDO defino los patrones, ENTONCES el sistema implementará la tolerancia a fallos.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Circuit Breaker",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Configurar Resilience4j CircuitBreaker", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Definir thresholds: failureRateThreshold, slowCallRateThreshold", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar fallback methods", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Retry con backoff",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Configurar Resilience4j Retry", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Usar exponential backoff", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Definir excepciones retryables", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Timeout",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Configurar Resilience4j TimeLimiter", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Definir timeouts por operación", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Bulkhead (aislamiento)",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Configurar Resilience4j Bulkhead", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Aislar pools por servicio externo", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Rate Limiter (cliente)",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Configurar Resilience4j RateLimiter", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Respetar rate limits de APIs externas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Graceful shutdown",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Configurar graceful shutdown en Spring Boot", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Definir timeout de shutdown", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Completar requests en progreso antes de cerrar", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q029",
+          "title": "Mensajería asíncrona",
+          "context": "DADO QUE el sistema puede necesitar comunicación asíncrona",
+          "description": "CUANDO defino la mensajería, ENTONCES el sistema configurará el broker y patrones.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "No necesito mensajería",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "Apache Kafka",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Configurar Spring Kafka", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Configurar producers con idempotencia", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Configurar consumers con auto-commit deshabilitado", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar idempotencia en consumers", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "RabbitMQ",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Configurar Spring AMQP", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Configurar exchanges y queues", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar Dead Letter Queues", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "AWS SQS/SNS",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Configurar Spring Cloud AWS Messaging", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Configurar SQS queues", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Redis Pub/Sub o Streams",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Configurar Redis MessageListenerContainer", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q030",
+          "title": "Consistencia transaccional con mensajería",
+          "context": "DADO QUE necesito garantizar consistencia entre BD y mensajes",
+          "description": "CUANDO uso mensajería, ENTONCES el sistema implementará patrones de consistencia.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "No aplica (sin mensajería o eventual consistency aceptable)",
+              "infers": []
+            },
+            {
+              "key": "B",
+              "label": "Outbox Pattern",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Crear tabla Outbox para eventos", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Guardar evento en misma transacción que cambio", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar poller/CDC para publicar eventos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Saga Pattern",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Implementar Saga orchestrator o coreografía", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Definir compensating transactions", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "testing",
+      "name": "🧪 Fase 12: Testing",
+      "description": "Definir estrategia de testing",
+      "questions": [
+        {
+          "id": "Q031",
+          "title": "Tipos de tests a implementar",
+          "context": "DADO QUE necesito garantizar la calidad del software",
+          "description": "CUANDO defino los tipos de tests, ENTONCES el sistema configurará las herramientas y estructura.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Unit tests (dominio y lógica)",
+              "infers": [
+                { "phase": "22. Testing", "item": "Configurar JUnit 5 + Mockito", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Value Objects (inmutabilidad, equals)", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Entities y Aggregates (invariantes)", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Domain Services", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Cobertura mínima de dominio: 80%", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Integration tests (repositorios, APIs)",
+              "infers": [
+                { "phase": "22. Testing", "item": "Configurar Testcontainers para BD real", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de repositorios con @DataJpaTest", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de APIs con @WebMvcTest o @SpringBootTest", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Architecture tests (ArchUnit)",
+              "infers": [
+                { "phase": "22. Testing", "item": "Configurar ArchUnit", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Validar que domain no depende de infrastructure", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Validar naming conventions", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Prohibir dependencias cíclicas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Contract tests (APIs entre servicios)",
+              "infers": [
+                { "phase": "22. Testing", "item": "Configurar Spring Cloud Contract o Pact", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Generar stubs para consumers", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Performance tests",
+              "infers": [
+                { "phase": "22. Testing", "item": "Configurar Gatling o JMeter", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Definir escenarios de carga", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Establecer baselines de performance", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Mutation tests",
+              "infers": [
+                { "phase": "22. Testing", "item": "Configurar PIT Mutation Testing", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "22. Testing", "item": "Ejecutar en CI para código crítico", "priority": "medium", "tags": ["recommended"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "deployment",
+      "name": "📦 Fase 13: Deployment",
+      "description": "Configurar containerización y CI/CD",
+      "questions": [
+        {
+          "id": "Q032",
+          "title": "Plataforma de despliegue",
+          "context": "DADO QUE el sistema será desplegado en producción",
+          "description": "CUANDO defino la plataforma, ENTONCES el sistema generará los artefactos apropiados.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Kubernetes",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Crear Dockerfile multi-stage optimizado", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Crear Kubernetes manifests (Deployment, Service, ConfigMap)", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar liveness y readiness probes", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar resource limits (CPU, memory)", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar HorizontalPodAutoscaler", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Docker Compose (desarrollo/staging)",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Crear Dockerfile optimizado", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Crear docker-compose.yml con todos los servicios", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "AWS ECS/Fargate",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Crear Dockerfile optimizado", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Crear Task Definition", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar ALB health checks", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Cloud Run / App Engine",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Crear Dockerfile optimizado para cold starts", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Minimizar tiempo de arranque", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "VM tradicional (JAR/WAR)",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Crear fat JAR ejecutable", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Crear scripts de inicio/parada", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "GraalVM Native Image",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Configurar Spring AOT", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar native-image hints", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Crear Dockerfile con native image", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q033",
+          "title": "Pipeline de CI/CD",
+          "context": "DADO QUE necesito automatizar build y deployment",
+          "description": "CUANDO defino el pipeline, ENTONCES el sistema configurará las etapas apropiadas.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Build y tests automatizados",
+              "infers": [
+                { "phase": "24. CI/CD", "item": "Configurar pipeline de build (GitHub Actions/GitLab CI/Jenkins)", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Ejecutar unit tests en cada commit", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Ejecutar integration tests en cada PR", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Análisis estático de código",
+              "infers": [
+                { "phase": "24. CI/CD", "item": "Configurar SonarQube/SonarCloud", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Configurar quality gates", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Bloquear merge si no pasa quality gate", "priority": "high", "tags": ["required"] }
+			 ]
+            }
+          ]
+        }
+	 ]
+	}
+	]
+}

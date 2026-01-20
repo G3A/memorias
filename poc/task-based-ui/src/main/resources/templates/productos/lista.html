@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main-layout}">
+<head>
+    <title>Lista de Productos</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Lista de Productos</h2>
+
+    <div class="row">
+        <div class="col-md-4 mb-3" th:each="producto : ${productos}">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${producto.nombre}">Nombre del Producto</h5>
+                    <p class="card-text" th:text="${producto.descripcion}">Descripción</p>
+                    <p class="card-text">
+                        <strong>Precio: </strong>
+                        <span th:text="${producto.precio}">0.00</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

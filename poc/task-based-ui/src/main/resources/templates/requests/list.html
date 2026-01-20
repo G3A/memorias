@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Lista de Solicitudes</title>
+</head>
+<body>
+<div id="task-list" th:fragment="task-list" >
+    <h2>Task Dashboard</h2>
+
+    <!-- Botón para iniciar una nueva solicitud -->
+    <button hx-get="/requests/new" hx-target="#task-container">+ New Request</button>
+
+    <ul>
+        <li th:each="request : ${requests}">
+            <span th:text="${request.name}"></span> -
+            <span th:text="${request.state}"></span>
+            <button hx-get="/requests/${request.id}" hx-target="#task-details" hx-swap="outerHTML">View</button>
+        </li>
+    </ul>
+
+    <div id="task-container" hx-trigger="refreshTaskList from:body" hx-get="/requests" hx-swap="outerHTML">
+        <ul>
+            <li th:each="request : ${requests}">
+                <span th:text="${request.name}"></span> -
+                <span th:text="${request.state}"></span>
+                <button hx-get="/requests/${request.id}" hx-target="#task-details" hx-swap="outerHTML">View</button>
+            </li>
+        </ul>
+    </div>
+    <div id="task-details"></div>
+</div>
+</body>
+</html>

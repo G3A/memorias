@@ -1,0 +1,127 @@
+<HTML>
+<HEAD>
+<TITLE>Tinas</TITLE>
+</HEAD>
+<BODY>
+<CENTER>Programa TINAS <CENTER>
+<BR>
+<script> 
+function tinas()
+{//Base de hechos
+  var x = 0
+  var y = 0
+  if (document.ftinas.tina[0].checked)
+     {x = eval(document.ftinas.tina[0].value)
+      document.write("Llenar la tina de 3 gls (3,0)" + "<br>" ) 
+     }
+     else
+     {y = eval(document.ftinas.tina[1].value) 
+      document.write("Llenar la tina de 4 gls (0,4)" + "<br>" ) 
+     }
+//Maquina de inferencia
+for (i=1;i<=15;i++)
+        { if (y == 2)
+           { document.write("Solucion satisfactoria: Hay dos galones en la tina de 4" + "<br>" ) 
+             break
+           }
+//Base de conocimientos
+//Regla 1:
+         if (x == 0 && y == 0)
+           { x = 3
+             y = 0 
+             document.write("Llenar la tina de 3 gls (3,0)" + "<br>" ) 
+             continue
+           }
+//Regla 2:
+         if (x == 0 && y == 0)
+           { x = 0
+             y = 4
+             document.write("Llenar la tina de 4 gls (0,4)" + "<br>" ) 
+             continue
+           }
+//Regla 3:
+         if (x == 3 && y == 0)
+           { x = 0
+             y = 3
+             document.write("Vaciar la tina de 3 gls en la de 4 gls (0,3)" + "<br>" ) 
+             continue
+           }
+//Regla 4:
+         if (x == 0 && y == 4)
+           { x = 3
+             y = 1
+             document.write("Vaciar la tina de 4 gls en la de 3 gls (3,1)" + "<br>" ) 
+             continue
+           }
+//Regla 5:
+         if (x == 0 && y == 3)
+           { x = 3
+             y = 3
+             document.write("Llenar la tina de 3 gls (3,3)" + "<br>" ) 
+             continue
+           }
+//Regla 6:
+         if (x == 3 && y == 1)
+           { x = 0
+             y = 1
+             document.write("Botar el contenido de la tina de 3 gls (0,1)" + "<br>" ) 
+             continue
+           }
+//Regla 7:
+          if (x == 3 && y == 3)
+           { x = 2
+             y = 4
+             document.write("Vaciar la tina de 3 gls en la de 4 gls (2,4)" + "<br>" ) 
+             continue
+           }
+//Regla 8:
+          if (x == 0 && y == 1)
+           { x = 1
+             y = 0
+             document.write("Vaciar la tina de 4 gls en la de 3 gls (1,0)" + "<br>" ) 
+             continue
+           }
+//Regla 9:
+          if (x == 2 && y == 4)
+           { x = 2
+             y = 0
+             document.write("Botar el contenido de la tina de 4 gls (2,0)" + "<br>" ) 
+             continue
+           }
+//Regla 10:
+          if (x == 1 && y == 0)
+           { x = 1
+             y = 4
+             document.write("Llenar la tina de 4 gls (1,4)" + "<br>" ) 
+             continue
+           }
+//Regla 11:
+         if (x == 2 && y == 0)
+           { x = 0
+             y = 2
+             document.write("Vaciar la tina de 3 gls en la de 4 gls (0,2)" + "<br>" ) 
+             continue
+          }  
+//Regla 12:
+         if (x == 1 && y == 4)
+           { x = 3
+             y = 2
+             document.write("Vaciar la tina de 4 gls en la de 3 gls (3,2)" + "<br>" ) 
+             continue
+          }  
+
+  }
+}
+</script> 
+Cual de las tinas prefiere llenar?
+<br>
+<form name="ftinas">
+<input type="Radio" name="tina" value="3" checked> Tina de 3 gls
+<br>
+<input type="Radio" name="tina" value="4"> Tina de 4 gls
+<br>
+<input type="Button" name="" value=" Entrar " onclick="tinas()"> 
+<br>
+</form> 
+</BODY> 
+</HTML> 

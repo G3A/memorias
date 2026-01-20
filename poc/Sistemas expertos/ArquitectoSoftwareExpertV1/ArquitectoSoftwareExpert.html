@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Arquitecto de Software - Sistema Experto</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .progress-section h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .phase-list {
+            list-style: none;
+        }
+
+        .phase-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+        .phase-item:hover {
+            background: var(--bg-input);
+        }
+
+        .phase-item.active {
+            background: var(--primary);
+        }
+
+        .phase-item.completed {
+            color: var(--success);
+        }
+
+        .phase-item.pending {
+            color: var(--text-secondary);
+        }
+
+        .phase-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .phase-item.completed .phase-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .phase-item.active .phase-icon {
+            background: white;
+            color: var(--primary);
+        }
+
+        .phase-item.pending .phase-icon {
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+        }
+
+        /* Chat Area */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.system {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message-content {
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            line-height: 1.5;
+        }
+
+        .message.system .message-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .message.user .message-content {
+            background: var(--primary);
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .message-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+            padding: 0 0.5rem;
+        }
+
+        .question-title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--warning);
+        }
+
+        .question-context {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .bdd-tag {
+            display: inline-block;
+            background: var(--bg-input);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-bottom: 0.75rem;
+        }
+
+        /* Options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            background: var(--bg-input);
+            border: 2px solid transparent;
+            border-radius: 0.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .option-btn.selected {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .option-key {
+            width: 28px;
+            height: 28px;
+            background: var(--bg-dark);
+            border-radius: 0.375rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            flex-shrink: 0;
+        }
+
+        .option-btn.selected .option-key {
+            background: var(--success);
+        }
+
+        .multi-select-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 1.5rem 2rem;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .confirm-btn {
+            padding: 0.875rem 2rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .confirm-btn:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .skip-btn {
+            padding: 0.875rem 1.5rem;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .skip-btn:hover {
+            background: var(--bg-input);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            display: none;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .results-panel.active {
+            display: block;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .result-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .result-card li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--bg-input);
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+        }
+
+        .result-card li::before {
+            content: "☐";
+            color: var(--text-secondary);
+        }
+
+        .priority-high { border-left: 3px solid var(--danger); }
+        .priority-medium { border-left: 3px solid var(--warning); }
+        .priority-low { border-left: 3px solid var(--success); }
+
+        .tag {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
+        .tag-required { background: var(--danger); }
+        .tag-recommended { background: var(--warning); }
+        .tag-optional { background: var(--secondary); }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            padding: 1rem;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* Export Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            margin-bottom: 1rem;
+        }
+
+        .modal pre {
+            background: var(--bg-dark);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🧠 Arquitecto de Software</h1>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="expertSystem.restart()">
+                🔄 Reiniciar
+            </button>
+            <button class="btn btn-primary" onclick="expertSystem.exportResults()">
+                📥 Exportar
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <aside class="sidebar">
+            <div class="progress-section">
+                <h3>Progreso</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <ul class="phase-list" id="phaseList"></ul>
+            </div>
+        </aside>
+
+        <section class="chat-container">
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="input-container" id="inputContainer">
+                <div class="input-wrapper">
+                    <button class="skip-btn" onclick="expertSystem.skipQuestion()">
+                        Omitir →
+                    </button>
+                    <button class="confirm-btn" id="confirmBtn" onclick="expertSystem.confirmAnswer()" disabled>
+                        Confirmar ✓
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-panel" id="resultsPanel"></section>
+    </main>
+
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal">
+            <h2>📋 Exportar Arquitectura</h2>
+            <pre id="exportContent"></pre>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="expertSystem.closeModal()">Cerrar</button>
+                <button class="btn btn-primary" onclick="expertSystem.copyToClipboard()">📋 Copiar</button>
+                <button class="btn btn-primary" onclick="expertSystem.downloadMarkdown()">📥 Descargar .md</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================
+         * MOTOR DE INFERENCIA - SISTEMA EXPERTO
+         * Arquitecto de Software Java 21 + Spring Boot
+         * ============================================
+         */
+
+        class ExpertSystem {
+            constructor() {
+                this.knowledgeBase = null;
+                this.facts = {};
+                this.inferredComponents = new Map();
+                this.currentPhaseIndex = 0;
+                this.currentQuestionIndex = 0;
+                this.selectedOptions = new Set();
+                this.questionHistory = [];
+                this.phases = [];
+            }
+
+            /**
+             * Inicializa el sistema cargando la base de conocimiento
+             */
+            async init() {
+                try {
+                    this.showLoading("Cargando base de conocimiento");
+                    const response = await fetch('knowledge-base.json');
+                    
+                    if (!response.ok) {
+                        throw new Error('No se pudo cargar knowledge-base.json');
+                    }
+                    
+                    this.knowledgeBase = await response.json();
+                    this.phases = this.knowledgeBase.phases;
+                    this.renderPhaseList();
+                    this.hideLoading();
+                    this.showWelcome();
+                    this.askNextQuestion();
+                } catch (error) {
+                    console.error('Error loading knowledge base:', error);
+                    this.showError(`Error: ${error.message}. Asegúrate de que knowledge-base.json existe.`);
+                }
+            }
+
+            /**
+             * Muestra mensaje de bienvenida
+             */
+            showWelcome() {
+                this.addMessage('system', `
+                    <div class="question-title">¡Bienvenido al Sistema Experto de Arquitectura!</div>
+                    <p>Te guiaré para diseñar una arquitectura sólida en <strong>Java 21 + Spring Boot</strong>.</p>
+                    <br>
+                    <p>📋 <strong>Cómo funciona:</strong></p>
+                    <ul style="margin: 0.5rem 0 0 1.5rem; line-height: 1.8;">
+                        <li>Responderás preguntas sobre los requisitos de tu sistema</li>
+                        <li>Las preguntas están basadas en escenarios BDD</li>
+                        <li>Al finalizar, recibirás un roadmap personalizado</li>
+                    </ul>
+                    <br>
+                    <p style="color: var(--success);">🚀 ¡Comencemos!</p>
+                `);
+            }
+
+            /**
+             * Renderiza la lista de fases en el sidebar
+             */
+            renderPhaseList() {
+                const container = document.getElementById('phaseList');
+                container.innerHTML = this.phases.map((phase, index) => `
+                    <li class="phase-item ${index === 0 ? 'active' : 'pending'}" data-phase="${index}">
+                        <span class="phase-icon">${index + 1}</span>
+                        <span>${phase.name}</span>
+                    </li>
+                `).join('');
+            }
+
+            /**
+             * Actualiza el progreso visual
+             */
+            updateProgress() {
+                const totalQuestions = this.phases.reduce((sum, p) => sum + p.questions.length, 0);
+                const answeredQuestions = this.questionHistory.length;
+                const percentage = Math.round((answeredQuestions / totalQuestions) * 100);
+                
+                document.getElementById('progressFill').style.width = `${percentage}%`;
+
+                // Actualizar estados de fases
+                document.querySelectorAll('.phase-item').forEach((item, index) => {
+                    item.classList.remove('active', 'completed', 'pending');
+                    if (index < this.currentPhaseIndex) {
+                        item.classList.add('completed');
+                    } else if (index === this.currentPhaseIndex) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.add('pending');
+                    }
+                });
+            }
+
+            /**
+             * Realiza la siguiente pregunta
+             */
+            askNextQuestion() {
+                // Verificar si terminamos todas las fases
+                if (this.currentPhaseIndex >= this.phases.length) {
+                    this.finishQuestionnaire();
+                    return;
+                }
+
+                const currentPhase = this.phases[this.currentPhaseIndex];
+                
+                // Verificar si terminamos las preguntas de la fase actual
+                if (this.currentQuestionIndex >= currentPhase.questions.length) {
+                    this.currentPhaseIndex++;
+                    this.currentQuestionIndex = 0;
+                    this.updateProgress();
+                    
+                    if (this.currentPhaseIndex < this.phases.length) {
+                        this.addMessage('system', `
+                            <div style="text-align: center; padding: 1rem;">
+                                <span style="font-size: 2rem;">✅</span>
+                                <p style="margin-top: 0.5rem; color: var(--success);">
+                                    Fase "${currentPhase.name}" completada
+                                </p>
+                                <p style="margin-top: 0.5rem; color: var(--text-secondary);">
+                                    Siguiente: ${this.phases[this.currentPhaseIndex].name}
+                                </p>
+                            </div>
+                        `);
+                    }
+                    
+                    this.askNextQuestion();
+                    return;
+                }
+
+                const question = currentPhase.questions[this.currentQuestionIndex];
+                this.selectedOptions.clear();
+                this.showQuestion(question, currentPhase);
+                this.updateProgress();
+            }
+
+            /**
+             * Muestra una pregunta en el chat
+             */
+            showQuestion(question, phase) {
+                const optionsHtml = question.options.map((opt, index) => `
+                    <button class="option-btn" data-key="${opt.key}" onclick="expertSystem.toggleOption('${opt.key}')">
+                        <span class="option-key">${opt.key}</span>
+                        <span>${opt.label}</span>
+                    </button>
+                `).join('');
+
+                const multiSelectHint = question.multiSelect 
+                    ? '<p class="multi-select-hint">💡 Puedes seleccionar múltiples opciones</p>' 
+                    : '';
+
+                this.addMessage('system', `
+                    <span class="bdd-tag">📖 ${phase.name}</span>
+                    <div class="question-title">${question.id}. ${question.title}</div>
+                    ${question.context ? `<p class="question-context">${question.context}</p>` : ''}
+                    <p>${question.description}</p>
+                    <div class="options-container">
+                        ${optionsHtml}
+                    </div>
+                    ${multiSelectHint}
+                `);
+
+                document.getElementById('confirmBtn').disabled = true;
+            }
+
+            /**
+             * Alterna selección de una opción
+             */
+            toggleOption(key) {
+                const currentPhase = this.phases[this.currentPhaseIndex];
+                const question = currentPhase.questions[this.currentQuestionIndex];
+                
+                if (question.multiSelect) {
+                    if (this.selectedOptions.has(key)) {
+                        this.selectedOptions.delete(key);
+                    } else {
+                        this.selectedOptions.add(key);
+                    }
+                } else {
+                    this.selectedOptions.clear();
+                    this.selectedOptions.add(key);
+                }
+
+                // Actualizar UI
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.toggle('selected', this.selectedOptions.has(btn.dataset.key));
+                });
+
+                document.getElementById('confirmBtn').disabled = this.selectedOptions.size === 0;
+            }
+
+            /**
+             * Confirma la respuesta actual
+             */
+            confirmAnswer() {
+                if (this.selectedOptions.size === 0) return;
+
+                const currentPhase = this.phases[this.currentPhaseIndex];
+                const question = currentPhase.questions[this.currentQuestionIndex];
+                const selectedKeys = Array.from(this.selectedOptions);
+
+                // Guardar en hechos
+                this.facts[question.id] = selectedKeys;
+
+                // Mostrar respuesta del usuario
+                const selectedLabels = question.options
+                    .filter(o => selectedKeys.includes(o.key))
+                    .map(o => o.label)
+                    .join(', ');
+
+                this.addMessage('user', `<strong>${selectedLabels}</strong>`);
+
+                // Aplicar reglas de inferencia
+                this.applyInferenceRules(question, selectedKeys);
+
+                // Guardar en historial
+                this.questionHistory.push({
+                    questionId: question.id,
+                    phase: currentPhase.name,
+                    answers: selectedKeys
+                });
+
+                // Siguiente pregunta
+                this.currentQuestionIndex++;
+                setTimeout(() => this.askNextQuestion(), 500);
+            }
+
+            /**
+             * Omite la pregunta actual
+             */
+            skipQuestion() {
+                const currentPhase = this.phases[this.currentPhaseIndex];
+                const question = currentPhase.questions[this.currentQuestionIndex];
+
+                this.facts[question.id] = ['SKIPPED'];
+                this.addMessage('user', '<em style="color: var(--text-secondary);">Omitida</em>');
+
+                this.questionHistory.push({
+                    questionId: question.id,
+                    phase: currentPhase.name,
+                    answers: ['SKIPPED']
+                });
+
+                this.currentQuestionIndex++;
+                setTimeout(() => this.askNextQuestion(), 300);
+            }
+
+            /**
+             * MOTOR DE INFERENCIA: Aplica reglas basadas en las respuestas
+             */
+            applyInferenceRules(question, selectedKeys) {
+                // Obtener reglas de la base de conocimiento
+                const rules = this.knowledgeBase.rules || [];
+
+                for (const rule of rules) {
+                    if (this.evaluateCondition(rule.condition)) {
+                        for (const component of rule.infer) {
+                            this.addInferredComponent(component);
+                        }
+                    }
+                }
+
+                // Inferencia directa de opciones
+                for (const key of selectedKeys) {
+                    const option = question.options.find(o => o.key === key);
+                    if (option && option.infers) {
+                        for (const component of option.infers) {
+                            this.addInferredComponent(component);
+                        }
+                    }
+                }
+            }
+
+            /**
+             * Evalúa una condición del motor de reglas
+             */
+            evaluateCondition(condition) {
+                if (!condition) return false;
+
+                // Condición simple: { "questionId": ["answer1", "answer2"] }
+                // Todas las condiciones deben cumplirse (AND)
+                for (const [questionId, requiredAnswers] of Object.entries(condition)) {
+                    const factAnswers = this.facts[questionId] || [];
+                    const hasMatch = requiredAnswers.some(req => factAnswers.includes(req));
+                    if (!hasMatch) return false;
+                }
+                return true;
+            }
+
+            /**
+             * Agrega un componente inferido al resultado
+             */
+            addInferredComponent(component) {
+                const { phase, item, priority = 'medium', tags = [] } = component;
+                
+                if (!this.inferredComponents.has(phase)) {
+                    this.inferredComponents.set(phase, []);
+                }
+
+                // Evitar duplicados
+                const existing = this.inferredComponents.get(phase);
+                if (!existing.some(c => c.item === item)) {
+                    existing.push({ item, priority, tags });
+                }
+            }
+
+            /**
+             * Finaliza el cuestionario y genera resultados
+             */
+            finishQuestionnaire() {
+                this.addMessage('system', `
+                    <div style="text-align: center; padding: 1.5rem;">
+                        <span style="font-size: 3rem;">🎉</span>
+                        <h2 style="margin: 1rem 0;">¡Cuestionario Completado!</h2>
+                        <p style="color: var(--text-secondary);">
+                            He analizado tus respuestas y generado un roadmap personalizado.
+                        </p>
+                    </div>
+                `);
+
+                // Aplicar reglas finales de inferencia
+                this.applyFinalInference();
+
+                // Generar y mostrar resultados
+                setTimeout(() => this.showResults(), 1000);
+            }
+
+            /**
+             * Aplica reglas de inferencia finales
+             */
+            applyFinalInference() {
+                const rules = this.knowledgeBase.rules || [];
+                
+                for (const rule of rules) {
+                    if (this.evaluateCondition(rule.condition)) {
+                        for (const component of rule.infer) {
+                            this.addInferredComponent(component);
+                        }
+                    }
+                }
+
+                // Agregar componentes base siempre requeridos
+                const baseComponents = this.knowledgeBase.baseComponents || [];
+                for (const component of baseComponents) {
+                    this.addInferredComponent(component);
+                }
+            }
+
+            /**
+             * Muestra los resultados finales
+             */
+            showResults() {
+                const resultsPanel = document.getElementById('resultsPanel');
+                const chatMessages = document.getElementById('chatMessages');
+                
+                // Ocultar chat y mostrar resultados
+                chatMessages.style.display = 'none';
+                document.getElementById('inputContainer').style.display = 'none';
+                resultsPanel.classList.add('active');
+
+                // Ordenar fases
+                const sortedPhases = Array.from(this.inferredComponents.entries())
+                    .sort((a, b) => {
+                        const phaseOrder = this.knowledgeBase.phaseOrder || {};
+                        return (phaseOrder[a[0]] || 99) - (phaseOrder[b[0]] || 99);
+                    });
+
+                let html = `
+                    <h2 style="margin-bottom: 1.5rem;">📋 Tu Roadmap de Arquitectura</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 2rem;">
+                        Basado en ${this.questionHistory.length} respuestas analizadas
+                    </p>
+                `;
+
+                for (const [phase, components] of sortedPhases) {
+                    // Ordenar por prioridad
+                    const sorted = components.sort((a, b) => {
+                        const order = { high: 0, medium: 1, low: 2 };
+                        return order[a.priority] - order[b.priority];
+                    });
+
+                    html += `
+                        <div class="result-card">
+                            <h3>📁 ${phase}</h3>
+                            <ul>
+                                ${sorted.map(c => `
+                                    <li class="priority-${c.priority}">
+                                        ${c.item}
+                                        ${c.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('')}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Resumen de decisiones
+                html += `
+                    <div class="result-card" style="margin-top: 2rem;">
+                        <h3>📊 Resumen de Decisiones</h3>
+                        <ul>
+                            ${this.questionHistory.filter(h => h.answers[0] !== 'SKIPPED').map(h => `
+                                <li>${h.phase}: ${h.answers.join(', ')}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+
+                resultsPanel.innerHTML = html;
+            }
+
+            /**
+             * Agrega un mensaje al chat
+             */
+            addMessage(type, content) {
+                const container = document.getElementById('chatMessages');
+                const message = document.createElement('div');
+                message.className = `message ${type}`;
+                message.innerHTML = `
+                    <div class="message-label">${type === 'system' ? '🧠 Arquitecto' : '👤 Tú'}</div>
+                    <div class="message-content">${content}</div>
+                `;
+                container.appendChild(message);
+                container.scrollTop = container.scrollHeight;
+            }
+
+            /**
+             * Muestra indicador de carga
+             */
+            showLoading(text) {
+                const container = document.getElementById('chatMessages');
+                container.innerHTML = `
+                    <div class="loading">
+                        <span>${text}</span>
+                        <span class="loading-dots"></span>
+                    </div>
+                `;
+            }
+
+            /**
+             * Oculta indicador de carga
+             */
+            hideLoading() {
+                document.getElementById('chatMessages').innerHTML = '';
+            }
+
+            /**
+             * Muestra mensaje de error
+             */
+            showError(message) {
+                document.getElementById('chatMessages').innerHTML = `
+                    <div class="message system">
+                        <div class="message-content" style="border-color: var(--danger); color: var(--danger);">
+                            ❌ ${message}
+                        </div>
+                    </div>
+                `;
+            }
+
+            /**
+             * Reinicia el sistema
+             */
+            restart() {
+                this.facts = {};
+                this.inferredComponents = new Map();
+                this.currentPhaseIndex = 0;
+                this.currentQuestionIndex = 0;
+                this.selectedOptions = new Set();
+                this.questionHistory = [];
+
+                document.getElementById('resultsPanel').classList.remove('active');
+                document.getElementById('resultsPanel').innerHTML = '';
+                document.getElementById('chatMessages').style.display = 'flex';
+                document.getElementById('inputContainer').style.display = 'block';
+                document.getElementById('chatMessages').innerHTML = '';
+
+                this.renderPhaseList();
+                this.updateProgress();
+                this.showWelcome();
+                this.askNextQuestion();
+            }
+
+            /**
+             * Exporta los resultados
+             */
+            exportResults() {
+                const markdown = this.generateMarkdown();
+                document.getElementById('exportContent').textContent = markdown;
+                document.getElementById('exportModal').classList.add('active');
+            }
+
+            /**
+             * Genera el markdown del roadmap
+             */
+            generateMarkdown() {
+                let md = `# 🏗️ Roadmap de Arquitectura - Java 21 + Spring Boot\n\n`;
+                md += `> Generado el ${new Date().toLocaleDateString('es-ES')}\n\n`;
+                md += `---\n\n`;
+
+                const sortedPhases = Array.from(this.inferredComponents.entries());
+
+                for (const [phase, components] of sortedPhases) {
+                    md += `## ${phase}\n\n`;
+                    for (const c of components) {
+                        const priority = c.priority === 'high' ? '🔴' : c.priority === 'medium' ? '🟡' : '🟢';
+                        md += `- [ ] ${priority} ${c.item}\n`;
+                    }
+                    md += `\n`;
+                }
+
+                md += `---\n\n`;
+                md += `## 📊 Decisiones Tomadas\n\n`;
+                
+                for (const h of this.questionHistory) {
+                    if (h.answers[0] !== 'SKIPPED') {
+                        md += `- **${h.phase}**: ${h.answers.join(', ')}\n`;
+                    }
+                }
+
+                return md;
+            }
+
+            /**
+             * Copia al portapapeles
+             */
+            copyToClipboard() {
+                const content = document.getElementById('exportContent').textContent;
+                navigator.clipboard.writeText(content);
+                alert('✅ Copiado al portapapeles');
+            }
+
+            /**
+             * Descarga como archivo markdown
+             */
+            downloadMarkdown() {
+                const content = this.generateMarkdown();
+                const blob = new Blob([content], { type: 'text/markdown' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'arquitectura-roadmap.md';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            /**
+             * Cierra el modal
+             */
+            closeModal() {
+                document.getElementById('exportModal').classList.remove('active');
+            }
+        }
+
+        // Inicializar sistema experto
+        const expertSystem = new ExpertSystem();
+        document.addEventListener('DOMContentLoaded', () => expertSystem.init());
+
+        // Cerrar modal con Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') expertSystem.closeModal();
+        });
+    </script>
+</body>
+</html>

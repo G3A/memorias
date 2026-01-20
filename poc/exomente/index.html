@@ -1,0 +1,4891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌳 Árbol de Nodos - Sistema Modular</title>
+  <!-- Los estilos Core se agregarán en PASO 2 -->
+  <style id="core-styles">
+    :root {
+  /* Colores - Tema Oscuro (default) */
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-tertiary: #0f3460;
+  --text-primary: #eaeaea;
+  --text-secondary: #a0a0a0;
+  --accent: #e94560;
+  --accent-hover: #ff6b6b;
+  --success: #4ecca3;
+  --warning: #feca57;
+  --error: #ff6b6b;
+  --info: #54a0ff;
+  --border: #2a2a4a;
+  --shadow: rgba(0,0,0,0.3);
+  
+  /* Colores de tipos de nodo (personalizables) */
+  --node-type-1: #3a86ff;  /* Pregunta */
+  --node-type-2: #8338ec;  /* Respuesta */
+  --node-type-3: #ff006e;  /* Idea */
+  --node-type-4: #fb5607;  /* Tarea */
+  --node-type-5: #06d6a0;  /* Nota */
+  
+  /* Espaciado y dimensiones */
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+  --transition: 0.2s ease;
+  --header-height: 56px;
+  --search-height: 52px;
+  --breadcrumb-height: 36px;
+  --status-height: 36px;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f5f5f5;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e8e8e8;
+  --text-primary: #1a1a2e;
+  --text-secondary: #666666;
+  --border: #d0d0d0;
+  --shadow: rgba(0,0,0,0.1);
+}
+
+/* Reset y base */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* === COMPONENTES BASE === */
+
+/* Botones */
+.btn {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--accent); border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-success { background: var(--success); border-color: var(--success); }
+.btn-warning { background: var(--warning); border-color: var(--warning); color: #1a1a2e; }
+.btn-danger { background: var(--error); border-color: var(--error); }
+.btn.active { background: var(--success); border-color: var(--success); }
+.btn-icon { padding: 8px; min-width: 36px; justify-content: center; }
+.btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn-lg { padding: 12px 24px; font-size: 1rem; }
+
+/* Inputs */
+.form-group { margin-bottom: 16px; }
+.form-label { 
+  display: block; 
+  margin-bottom: 6px; 
+  font-size: 0.9rem; 
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.form-label.required::after {
+  content: ' *';
+  color: var(--error);
+}
+
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus { 
+  outline: none; 
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+}
+
+.form-textarea { 
+  min-height: 100px; 
+  resize: vertical; 
+  line-height: 1.5;
+}
+
+.form-input::placeholder { color: var(--text-secondary); }
+
+.form-help {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.form-error {
+  font-size: 0.75rem;
+  color: var(--error);
+  margin-top: 4px;
+}
+
+/* Checkboxes y Radios personalizados */
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.form-check input[type="checkbox"],
+.form-check input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* Header */
+.header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+}
+
+.header-title {
+  font-size: 1.4rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-actions { 
+  display: flex; 
+  gap: 8px; 
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Search Bar */
+.search-bar {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: var(--search-height);
+}
+
+.search-input {
+  flex: 1;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.search-input:focus { outline: none; border-color: var(--accent); }
+
+/* Breadcrumb */
+.breadcrumb {
+  background: var(--bg-tertiary);
+  padding: 8px 20px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  height: var(--breadcrumb-height);
+}
+
+.breadcrumb-item {
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.breadcrumb-item:hover { color: var(--accent); }
+.breadcrumb-separator { color: var(--text-secondary); }
+
+/* Main Content */
+.main-content { 
+  display: flex; 
+  height: calc(100vh - var(--header-height) - var(--search-height) - var(--breadcrumb-height) - var(--status-height));
+  overflow: hidden;
+}
+
+.tree-panel { 
+  flex: 1; 
+  overflow-y: auto; 
+  padding: 20px;
+}
+
+/* Status Bar */
+.status-bar {
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  height: var(--status-height);
+}
+
+.status-item { 
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+}
+
+.status-indicator { 
+  width: 8px; 
+  height: 8px; 
+  border-radius: 50%; 
+  background: var(--success); 
+}
+
+.status-indicator.pending { 
+  background: var(--warning); 
+  animation: pulse 1s infinite; 
+}
+
+.status-indicator.error { background: var(--error); }
+
+@keyframes pulse { 
+  0%, 100% { opacity: 1; } 
+  50% { opacity: 0.5; } 
+}
+
+#goToId {
+  width: 80px;
+  padding: 4px 8px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+/* Empty State */
+.empty-state { 
+  text-align: center; 
+  padding: 60px 20px; 
+  color: var(--text-secondary); 
+}
+
+.empty-state-icon { font-size: 4rem; margin-bottom: 16px; }
+.empty-state-title { 
+  font-size: 1.2rem; 
+  margin-bottom: 8px; 
+  color: var(--text-primary); 
+}
+
+/* === MODALES === */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+  padding: 20px;
+}
+
+.modal-overlay.active { opacity: 1; visibility: visible; }
+
+.modal {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.9);
+  transition: var(--transition);
+  box-shadow: 0 20px 60px var(--shadow);
+}
+
+.modal-overlay.active .modal { transform: scale(1); }
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.modal-title { 
+  font-size: 1.1rem; 
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 4px;
+  transition: var(--transition);
+}
+
+.modal-close:hover { color: var(--accent); }
+
+.modal-body { 
+  padding: 20px; 
+  overflow-y: auto; 
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Modal sizes */
+.modal-sm { max-width: 400px; }
+.modal-lg { max-width: 800px; }
+.modal-xl { max-width: 1000px; }
+.modal-fullscreen { max-width: 95vw; max-height: 95vh; }
+
+/* === TOASTS === */
+.toast-container { 
+  position: fixed; 
+  bottom: 20px; 
+  right: 20px; 
+  z-index: 2000; 
+  display: flex; 
+  flex-direction: column; 
+  gap: 8px;
+  max-width: 400px;
+}
+
+.toast {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideIn 0.3s ease;
+}
+
+.toast.success { border-left: 4px solid var(--success); }
+.toast.error { border-left: 4px solid var(--error); }
+.toast.warning { border-left: 4px solid var(--warning); }
+.toast.info { border-left: 4px solid var(--info); }
+
+.toast-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-left: auto;
+  padding: 4px;
+}
+
+@keyframes slideIn { 
+  from { transform: translateX(100%); opacity: 0; } 
+  to { transform: translateX(0); opacity: 1; } 
+}
+
+/* === DROPDOWNS === */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 200px;
+  z-index: 101;
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.dropdown.active .dropdown-content { display: block; }
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  background: none;
+  width: 100%;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.dropdown-item:hover { background: var(--bg-tertiary); }
+.dropdown-item.danger { color: var(--error); }
+.dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* === TABS === */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.tab:hover { color: var(--text-primary); }
+.tab.active { 
+  color: var(--accent); 
+  border-bottom-color: var(--accent);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* === CARDS === */
+.card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* === TAGS === */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-tertiary);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.tag-remove {
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.tag-remove:hover { opacity: 1; }
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* === BADGES === */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-success { background: rgba(78, 204, 163, 0.2); color: var(--success); }
+.badge-warning { background: rgba(254, 202, 87, 0.2); color: var(--warning); }
+.badge-error { background: rgba(233, 69, 96, 0.2); color: var(--error); }
+.badge-info { background: rgba(84, 160, 255, 0.2); color: var(--info); }
+
+/* === LOADING === */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+/* === THEME TOGGLE === */
+.theme-toggle {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.theme-option { 
+  padding: 4px 8px; 
+  border-radius: 16px; 
+  font-size: 0.8rem; 
+  transition: var(--transition); 
+}
+
+.theme-option.active { background: var(--accent); }
+
+/* === SCROLLBAR === */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .header { padding: 10px 12px; }
+  .header-title { font-size: 1.1rem; }
+  .header-actions { gap: 4px; }
+  .btn { padding: 6px 10px; font-size: 0.8rem; }
+  .btn span:not(:only-child):last-child { display: none; }
+  .tree-panel { padding: 12px; }
+  .modal { margin: 10px; max-height: calc(100vh - 20px); }
+  .search-bar { padding: 8px 12px; }
+}
+
+/* === UTILITIES === */
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-secondary { color: var(--text-secondary); }
+.text-success { color: var(--success); }
+.text-error { color: var(--error); }
+.text-warning { color: var(--warning); }
+
+.mt-1 { margin-top: 8px; }
+.mt-2 { margin-top: 16px; }
+.mt-3 { margin-top: 24px; }
+.mb-1 { margin-bottom: 8px; }
+.mb-2 { margin-bottom: 16px; }
+.mb-3 { margin-bottom: 24px; }
+
+.d-none { display: none !important; }
+.d-flex { display: flex; }
+.d-block { display: block; }
+
+.gap-1 { gap: 8px; }
+.gap-2 { gap: 16px; }
+
+.flex-1 { flex: 1; }
+.flex-wrap { flex-wrap: wrap; }
+.align-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+
+.w-100 { width: 100%; }
+
+.overflow-auto { overflow: auto; }
+.overflow-hidden { overflow: hidden; }
+
+.font-mono { font-family: 'Consolas', 'Monaco', monospace; }
+.font-bold { font-weight: 600; }
+
+.cursor-pointer { cursor: pointer; }
+
+.border { border: 1px solid var(--border); }
+.border-radius { border-radius: var(--radius); }
+  </style>
+  <!-- Los estilos de Plugins se agregarán dinámicamente -->
+  <style id="plugin-styles"></style>
+</head>
+<body>
+  <!-- Header con acciones principales -->
+  <header class="header" id="appHeader">
+    <div class="header-title">
+      <span>🌳</span>
+      <span>Árbol de Nodos</span>
+    </div>
+    <div class="header-actions" id="headerActions">
+      <!-- Los botones se agregan dinámicamente por plugins -->
+    </div>
+  </header>
+
+  <!-- Barra de búsqueda -->
+  <div class="search-bar" id="searchBar">
+    <input type="text" class="search-input" id="searchInput" 
+           placeholder="🔍 Buscar... (Ctrl+O)">
+    <div id="searchActions"></div>
+  </div>
+
+  <!-- Breadcrumb de navegación -->
+  <nav class="breadcrumb" id="breadcrumb">
+    <span class="breadcrumb-item" data-id="root">🏠 Raíz</span>
+  </nav>
+
+  <!-- Contenido principal -->
+  <main class="main-content" id="mainContent">
+    <div class="tree-panel" id="treePanel">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-icon">🌱</div>
+        <div class="empty-state-title">Tu árbol está vacío</div>
+        <p>Inicializando sistema...</p>
+      </div>
+      <div id="treeContainer"></div>
+    </div>
+  </main>
+
+  <!-- Barra de estado -->
+  <footer class="status-bar" id="statusBar">
+    <div class="status-item">
+      <span class="status-indicator" id="syncIndicator"></span>
+      <span id="syncStatus">Esperando Scripts...</span>
+    </div>
+    <div class="status-item">
+      <span id="nodeCount">0 nodos</span>
+      <span>•</span>
+      <span id="lastSaved">-</span>
+    </div>
+    <div class="status-item">
+      Ir a: <input type="text" id="goToId" placeholder="ID...">
+    </div>
+  </footer>
+
+  <!-- Contenedor de modales (los plugins agregan aquí sus modales) -->
+  <div id="modalsContainer"></div>
+
+  <!-- Contenedor de toasts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts - Core primero, luego plugins -->
+  <script id="core-script">
+    // El código JavaScript core se agrega en PASO 3
+    // ═══════════════════════════════════════════════════════════════
+// SISTEMA DE PLUGINS
+// ═══════════════════════════════════════════════════════════════
+
+const PluginManager = {
+  plugins: new Map(),
+  hooks: new Map(),
+
+  // Registrar un plugin
+  register(name, plugin) {
+    if (this.plugins.has(name)) {
+      console.warn(`Plugin "${name}" ya registrado, sobrescribiendo...`);
+    }
+    
+    this.plugins.set(name, {
+      name,
+      ...plugin,
+      enabled: true,
+      initialized: false
+    });
+    
+    console.log(`📦 Plugin registrado: ${name}`);
+  },
+
+  // Inicializar todos los plugins
+  async initAll() {
+    for (const [name, plugin] of this.plugins) {
+      if (plugin.init && !plugin.initialized) {
+        try {
+          await plugin.init();
+          plugin.initialized = true;
+          console.log(`✅ Plugin inicializado: ${name}`);
+        } catch (error) {
+          console.error(`❌ Error inicializando plugin ${name}:`, error);
+        }
+      }
+    }
+    
+    // Ejecutar hook post-init
+    await this.executeHook('afterInit');
+  },
+
+  // Registrar un hook
+  addHook(hookName, callback, priority = 10) {
+    if (!this.hooks.has(hookName)) {
+      this.hooks.set(hookName, []);
+    }
+    this.hooks.get(hookName).push({ callback, priority });
+    this.hooks.get(hookName).sort((a, b) => a.priority - b.priority);
+  },
+
+  // Ejecutar un hook
+  async executeHook(hookName, data = {}) {
+    const callbacks = this.hooks.get(hookName) || [];
+    let result = data;
+    
+    for (const { callback } of callbacks) {
+      try {
+        const newResult = await callback(result);
+        if (newResult !== undefined) {
+          result = newResult;
+        }
+      } catch (error) {
+        console.error(`Error en hook ${hookName}:`, error);
+      }
+    }
+    
+    return result;
+  },
+
+  // Obtener un plugin
+  get(name) {
+    return this.plugins.get(name);
+  },
+
+  // Verificar si un plugin existe y está habilitado
+  isEnabled(name) {
+    const plugin = this.plugins.get(name);
+    return plugin && plugin.enabled;
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// CONFIGURACIÓN GLOBAL
+// ═══════════════════════════════════════════════════════════════
+
+const APP_CONFIG = {
+  name: "ArbolNodos",
+  version: "5.0.0",
+  dbName: "ArbolNodos_DB",
+  dbVersion: 1
+};
+
+// ═══════════════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════════════════════════════
+
+const AppState = {
+  // Base de datos
+  db: null,
+  
+  // Datos principales
+  nodos: new Map(),
+  tiposNodo: new Map(),
+  capacidades: new Map(),
+  propiedadesGlobales: new Map(),
+  
+  // Estado de UI
+  nodoSeleccionado: null,
+  nodoEditando: null,
+  nodosColapsados: new Set(),
+  modoPreview: false,
+  
+  // Estado de sincronización
+  cambiosPendientes: false,
+  ultimoGuardado: null,
+  
+  // Índices
+  indiceInvertido: new Map(),
+  
+  // Historial
+  historialAcciones: [],
+  posicionHistorial: -1,
+  
+  // Configuración
+  config: {
+    tema: 'dark',
+    autoguardado: true,
+    intervaloAutoguardado: 5000
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// UTILIDADES
+// ═══════════════════════════════════════════════════════════════
+
+const Utils = {
+  // Generar ID único
+  generarId() {
+    return crypto.randomUUID().slice(0, 8);
+  },
+
+  // Generar ID corto secuencial
+  generarIdCorto() {
+    return String(AppState.nodos.size + 1).padStart(4, '0');
+  },
+
+  // Obtener timestamp formateado
+  obtenerTimestamp() {
+    const ahora = new Date();
+    const offset = -ahora.getTimezoneOffset();
+    const signo = offset >= 0 ? '+' : '-';
+    const horas = String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0');
+    const minutos = String(Math.abs(offset) % 60).padStart(2, '0');
+    return `${ahora.toLocaleDateString('es-ES')} ${ahora.toLocaleTimeString('es-ES')} (UTC${signo}${horas}:${minutos})`;
+  },
+
+  // Escapar HTML
+  escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  },
+
+  // Escapar para regex
+  escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  },
+
+  // Debounce
+  debounce(func, wait) {
+    let timeout;
+    return function(...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func.apply(this, args), wait);
+    };
+  },
+
+  // Throttle
+  throttle(func, limit) {
+    let inThrottle;
+    return function(...args) {
+      if (!inThrottle) {
+        func.apply(this, args);
+        inThrottle = true;
+        setTimeout(() => inThrottle = false, limit);
+      }
+    };
+  },
+
+  // Deep clone
+  deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  },
+
+  // Slugify
+  slugify(texto) {
+    return texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_|_$/g, '')
+      .slice(0, 50);
+  },
+
+  // Formatear bytes
+  formatBytes(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  },
+
+  // Tiempo relativo
+  tiempoRelativo(fecha) {
+    const ahora = new Date();
+    const diff = ahora - new Date(fecha);
+    
+    const segundos = Math.floor(diff / 1000);
+    const minutos = Math.floor(segundos / 60);
+    const horas = Math.floor(minutos / 60);
+    const dias = Math.floor(horas / 24);
+    
+    if (segundos < 60) return 'ahora';
+    if (minutos < 60) return `hace ${minutos}m`;
+    if (horas < 24) return `hace ${horas}h`;
+    if (dias < 7) return `hace ${dias}d`;
+    return new Date(fecha).toLocaleDateString('es-ES');
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// SISTEMA DE TOASTS
+// ═══════════════════════════════════════════════════════════════
+
+const Toast = {
+  show(mensaje, tipo = 'success', duracion = 3000) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${tipo}`;
+    
+    const iconos = {
+      success: '✅',
+      error: '❌',
+      warning: '⚠️',
+      info: 'ℹ️'
+    };
+    
+    toast.innerHTML = `
+      <span>${iconos[tipo] || 'ℹ️'}</span>
+      <span>${mensaje}</span>
+      <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+    `;
+    
+    container.appendChild(toast);
+    
+    if (duracion > 0) {
+      setTimeout(() => {
+        toast.style.animation = 'slideIn 0.3s ease reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, duracion);
+    }
+    
+    return toast;
+  },
+
+  success(mensaje) { return this.show(mensaje, 'success'); },
+  error(mensaje) { return this.show(mensaje, 'error'); },
+  warning(mensaje) { return this.show(mensaje, 'warning'); },
+  info(mensaje) { return this.show(mensaje, 'info'); }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// SISTEMA DE MODALES
+// ═══════════════════════════════════════════════════════════════
+
+const Modal = {
+  // Crear modal dinámicamente
+  create(config) {
+    const {
+      id,
+      title,
+      content,
+      size = '',
+      footer = null,
+      onOpen = null,
+      onClose = null
+    } = config;
+
+    const existente = document.getElementById(id);
+    if (existente) existente.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.id = id;
+    
+    overlay.innerHTML = `
+      <div class="modal ${size}">
+        <div class="modal-header">
+          <span class="modal-title">${title}</span>
+          <button class="modal-close" data-modal-close>&times;</button>
+        </div>
+        <div class="modal-body">${content}</div>
+        ${footer ? `<div class="modal-footer">${footer}</div>` : ''}
+      </div>
+    `;
+
+    // Event listeners
+    overlay.querySelector('[data-modal-close]').addEventListener('click', () => {
+      this.close(id);
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) this.close(id);
+    });
+
+    // Guardar callbacks
+    overlay._onOpen = onOpen;
+    overlay._onClose = onClose;
+
+    document.getElementById('modalsContainer').appendChild(overlay);
+    return overlay;
+  },
+
+  // Abrir modal
+  open(id) {
+    const modal = document.getElementById(id);
+    if (modal) {
+      modal.classList.add('active');
+      if (modal._onOpen) modal._onOpen();
+      
+      // Focus en primer input
+      const firstInput = modal.querySelector('input, textarea, select');
+      if (firstInput) setTimeout(() => firstInput.focus(), 100);
+    }
+  },
+
+  // Cerrar modal
+  close(id) {
+    const modal = document.getElementById(id);
+    if (modal) {
+      if (modal._onClose) modal._onClose();
+      modal.classList.remove('active');
+    }
+  },
+
+  // Cerrar todos
+  closeAll() {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => {
+      m.classList.remove('active');
+    });
+  },
+
+  // Confirmar
+  async confirm(mensaje, titulo = 'Confirmar') {
+    return new Promise((resolve) => {
+      const id = 'modal-confirm-' + Date.now();
+      
+      this.create({
+        id,
+        title: `⚠️ ${titulo}`,
+        size: 'modal-sm',
+        content: `<p class="text-center">${mensaje}</p>`,
+        footer: `
+          <button class="btn" data-action="cancel">Cancelar</button>
+          <button class="btn btn-primary" data-action="confirm">Confirmar</button>
+        `,
+        onClose: () => resolve(false)
+      });
+
+      const modal = document.getElementById(id);
+      
+      modal.querySelector('[data-action="cancel"]').addEventListener('click', () => {
+        this.close(id);
+        resolve(false);
+      });
+      
+      modal.querySelector('[data-action="confirm"]').addEventListener('click', () => {
+        this.close(id);
+        resolve(true);
+      });
+
+      this.open(id);
+    });
+  },
+
+  // Prompt
+  async prompt(mensaje, valorInicial = '', titulo = 'Ingrese valor') {
+    return new Promise((resolve) => {
+      const id = 'modal-prompt-' + Date.now();
+      
+      this.create({
+        id,
+        title: `📝 ${titulo}`,
+        size: 'modal-sm',
+        content: `
+          <p class="mb-2">${mensaje}</p>
+          <input type="text" class="form-input" id="${id}-input" value="${Utils.escapeHtml(valorInicial)}">
+        `,
+        footer: `
+          <button class="btn" data-action="cancel">Cancelar</button>
+          <button class="btn btn-primary" data-action="confirm">Aceptar</button>
+        `,
+        onClose: () => resolve(null)
+      });
+
+      const modal = document.getElementById(id);
+      const input = document.getElementById(`${id}-input`);
+      
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          this.close(id);
+          resolve(input.value);
+        }
+      });
+      
+      modal.querySelector('[data-action="cancel"]').addEventListener('click', () => {
+        this.close(id);
+        resolve(null);
+      });
+      
+      modal.querySelector('[data-action="confirm"]').addEventListener('click', () => {
+        this.close(id);
+        resolve(input.value);
+      });
+
+      this.open(id);
+    });
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// INDEXEDDB
+// ═══════════════════════════════════════════════════════════════
+
+const DB = {
+  async init() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(APP_CONFIG.dbName, APP_CONFIG.dbVersion);
+      
+      request.onerror = () => reject(request.error);
+      
+      request.onsuccess = () => {
+        AppState.db = request.result;
+        resolve(AppState.db);
+      };
+      
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        
+        // Store: nodos
+        if (!db.objectStoreNames.contains('nodos')) {
+          const nodosStore = db.createObjectStore('nodos', { keyPath: 'id' });
+          nodosStore.createIndex('tipo', 'tipo', { unique: false });
+          nodosStore.createIndex('padre_id', 'padre_id', { unique: false });
+          nodosStore.createIndex('creado', 'creado', { unique: false });
+        }
+        
+        // Store: tiposNodo
+        if (!db.objectStoreNames.contains('tiposNodo')) {
+          const tiposStore = db.createObjectStore('tiposNodo', { keyPath: 'id' });
+          tiposStore.createIndex('nombre', 'nombre', { unique: true });
+        }
+        
+        // Store: capacidades
+        if (!db.objectStoreNames.contains('capacidades')) {
+          const capsStore = db.createObjectStore('capacidades', { keyPath: 'id' });
+          capsStore.createIndex('nombre', 'nombre', { unique: true });
+          capsStore.createIndex('activa', 'activa', { unique: false });
+        }
+        
+        // Store: configuracion
+        if (!db.objectStoreNames.contains('configuracion')) {
+          db.createObjectStore('configuracion', { keyPath: 'clave' });
+        }
+        
+        // Store: historial
+        if (!db.objectStoreNames.contains('historial')) {
+          const historialStore = db.createObjectStore('historial', { keyPath: 'id' });
+          historialStore.createIndex('timestamp', 'timestamp', { unique: false });
+        }
+      };
+    });
+  },
+
+  async guardar(storeName, data) {
+    return new Promise((resolve, reject) => {
+      const tx = AppState.db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const request = store.put(data);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  },
+
+  async obtener(storeName, id) {
+    return new Promise((resolve, reject) => {
+      const tx = AppState.db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const request = store.get(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  },
+
+  async obtenerTodos(storeName) {
+    return new Promise((resolve, reject) => {
+      const tx = AppState.db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  },
+
+  async eliminar(storeName, id) {
+    return new Promise((resolve, reject) => {
+      const tx = AppState.db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const request = store.delete(id);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  },
+
+  async limpiar(storeName) {
+    return new Promise((resolve, reject) => {
+      const tx = AppState.db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const request = store.clear();
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  },
+
+  async contarPorIndice(storeName, indexName, value) {
+    return new Promise((resolve, reject) => {
+      const tx = AppState.db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const index = store.index(indexName);
+      const request = index.count(value);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// GESTIÓN DE ESTADO
+// ═══════════════════════════════════════════════════════════════
+
+const StateManager = {
+  // Cargar todos los datos
+  async cargarDatos() {
+    try {
+      // Cargar nodos
+      const nodosArr = await DB.obtenerTodos('nodos');
+      AppState.nodos.clear();
+      nodosArr.forEach(n => AppState.nodos.set(n.id, n));
+
+      // Cargar tipos de nodo
+      const tiposArr = await DB.obtenerTodos('tiposNodo');
+      AppState.tiposNodo.clear();
+      tiposArr.forEach(t => AppState.tiposNodo.set(t.id, t));
+
+      // Cargar capacidades
+      const capsArr = await DB.obtenerTodos('capacidades');
+      AppState.capacidades.clear();
+      capsArr.forEach(c => AppState.capacidades.set(c.id, c));
+
+      // Cargar configuración
+      const configArr = await DB.obtenerTodos('configuracion');
+      configArr.forEach(c => {
+        if (c.clave && c.valor !== undefined) {
+          AppState.config[c.clave] = c.valor;
+        }
+      });
+
+      // Ejecutar hook
+      await PluginManager.executeHook('afterDataLoad');
+
+      this.actualizarUI();
+      
+    } catch (error) {
+      console.error('Error cargando datos:', error);
+      Toast.error('Error cargando datos');
+    }
+  },
+
+  // Guardar nodo
+  async guardarNodo(nodo) {
+    nodo.modificado = Utils.obtenerTimestamp();
+    AppState.nodos.set(nodo.id, nodo);
+    await DB.guardar('nodos', nodo);
+    AppState.cambiosPendientes = false;
+    
+    await PluginManager.executeHook('afterNodeSave', { nodo });
+    
+    this.actualizarUI();
+  },
+
+  // Eliminar nodo y descendientes
+  async eliminarNodo(id) {
+    const eliminarRecursivo = async (nodoId) => {
+      const hijos = [...AppState.nodos.values()].filter(n => n.padre_id === nodoId);
+      for (const hijo of hijos) {
+        await eliminarRecursivo(hijo.id);
+      }
+      AppState.nodos.delete(nodoId);
+      await DB.eliminar('nodos', nodoId);
+    };
+    
+    await eliminarRecursivo(id);
+    
+    if (AppState.nodoSeleccionado === id) AppState.nodoSeleccionado = null;
+    if (AppState.nodoEditando === id) AppState.nodoEditando = null;
+    
+    await PluginManager.executeHook('afterNodeDelete', { id });
+    
+    this.actualizarUI();
+  },
+
+  // Actualizar UI
+  actualizarUI() {
+    // Actualizar contador de nodos
+    const nodeCount = document.getElementById('nodeCount');
+    if (nodeCount) {
+      nodeCount.textContent = `${AppState.nodos.size} nodos`;
+    }
+
+    // Actualizar estado de sincronización
+    const syncIndicator = document.getElementById('syncIndicator');
+    const syncStatus = document.getElementById('syncStatus');
+    if (syncIndicator && syncStatus) {
+      syncIndicator.className = `status-indicator ${AppState.cambiosPendientes ? 'pending' : ''}`;
+      syncStatus.textContent = AppState.cambiosPendientes ? 'Guardando...' : 'Sincronizado';
+    }
+
+    // Actualizar último guardado
+    const lastSaved = document.getElementById('lastSaved');
+    if (lastSaved) {
+      lastSaved.textContent = `Guardado: ${new Date().toLocaleTimeString('es-ES')}`;
+    }
+
+    // Ejecutar hook
+    PluginManager.executeHook('afterUIUpdate');
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// TEMA
+// ═══════════════════════════════════════════════════════════════
+
+const Theme = {
+  current: 'dark',
+
+  init() {
+    const saved = localStorage.getItem(`${APP_CONFIG.name}_theme`);
+    this.set(saved || 'dark');
+    this.renderToggle();
+  },
+
+  set(theme) {
+    this.current = theme;
+    document.body.dataset.theme = theme;
+    localStorage.setItem(`${APP_CONFIG.name}_theme`, theme);
+    this.updateToggle();
+  },
+
+  toggle() {
+    this.set(this.current === 'dark' ? 'light' : 'dark');
+  },
+
+  renderToggle() {
+    const actions = document.getElementById('headerActions');
+    if (!actions) return;
+
+    const toggle = document.createElement('div');
+    toggle.className = 'theme-toggle';
+    toggle.id = 'themeToggle';
+    toggle.innerHTML = `
+      <span class="theme-option" data-theme="dark">🌙</span>
+      <span class="theme-option" data-theme="light">☀️</span>
+    `;
+
+    toggle.addEventListener('click', (e) => {
+      const option = e.target.closest('.theme-option');
+      if (option) {
+        this.set(option.dataset.theme);
+      }
+    });
+
+    actions.appendChild(toggle);
+    this.updateToggle();
+  },
+
+  updateToggle() {
+    document.querySelectorAll('.theme-option').forEach(opt => {
+      opt.classList.toggle('active', opt.dataset.theme === this.current);
+    });
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// ATAJOS DE TECLADO BASE
+// ═══════════════════════════════════════════════════════════════
+
+const Keyboard = {
+  handlers: new Map(),
+
+  init() {
+    document.addEventListener('keydown', (e) => this.handleKeydown(e));
+  },
+
+  register(shortcut, callback, description = '') {
+    this.handlers.set(shortcut.toLowerCase(), { callback, description });
+  },
+
+  handleKeydown(e) {
+    const isTyping = e.target.matches('input, textarea, select, [contenteditable]');
+    
+    // Construir shortcut string
+    let shortcut = '';
+    if (e.ctrlKey) shortcut += 'ctrl+';
+    if (e.shiftKey) shortcut += 'shift+';
+    if (e.altKey) shortcut += 'alt+';
+    shortcut += e.key.toLowerCase();
+
+    const handler = this.handlers.get(shortcut);
+    
+    if (handler) {
+      // Algunos shortcuts funcionan incluso escribiendo
+      const globalShortcuts = ['escape', 'ctrl+s', 'ctrl+o'];
+      
+      if (!isTyping || globalShortcuts.includes(shortcut)) {
+        e.preventDefault();
+        handler.callback(e);
+      }
+    }
+
+    // Escape siempre cierra modales
+    if (e.key === 'Escape') {
+      Modal.closeAll();
+    }
+  },
+
+  getAll() {
+    return [...this.handlers.entries()].map(([shortcut, { description }]) => ({
+      shortcut,
+      description
+    }));
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+// INICIALIZACIÓN
+// ═══════════════════════════════════════════════════════════════
+
+async function initApp() {
+  try {
+    console.log(`🌳 Iniciando ${APP_CONFIG.name} v${APP_CONFIG.version}...`);
+    
+    // Inicializar base de datos
+    await DB.init();
+    console.log('✅ Base de datos inicializada');
+    
+    // Inicializar tema
+    Theme.init();
+    
+    // Inicializar atajos de teclado
+    Keyboard.init();
+    
+    // Inicializar plugins
+    await PluginManager.initAll();
+    
+    // Cargar datos
+    await StateManager.cargarDatos();
+    
+    Toast.success('Sistema listo');
+    console.log('🚀 Aplicación iniciada correctamente');
+    
+  } catch (error) {
+    console.error('Error iniciando aplicación:', error);
+    Toast.error('Error al iniciar la aplicación');
+  }
+}
+
+// Iniciar cuando el DOM esté listo
+document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+  <script id="plugins-script">
+    // ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Sistema de Nodos Dinámicos
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('nodosPlugin', {
+  nombre: 'Sistema de Nodos Dinámicos',
+  version: '1.0.0',
+  descripcion: 'Gestión de tipos de nodo y creación de nodos personalizados',
+
+  // ─────────────────────────────────────────────────────────────────
+  // INICIALIZACIÓN
+  // ─────────────────────────────────────────────────────────────────
+  async init() {
+    // Agregar estilos del plugin
+    this.agregarEstilos();
+    
+    // Agregar botones al header
+    this.agregarBotonesHeader();
+    
+    // Crear modales
+    this.crearModales();
+    
+    // Registrar atajos de teclado
+    this.registrarAtajos();
+    
+    // Registrar hooks
+    this.registrarHooks();
+    
+    // Cargar tipos de nodo predefinidos si no existen
+    await this.cargarTiposPredefinidos();
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // ESTILOS DEL PLUGIN
+  // ─────────────────────────────────────────────────────────────────
+  agregarEstilos() {
+    const styles = document.createElement('style');
+    styles.id = 'nodos-plugin-styles';
+    styles.textContent = `
+      /* === NODOS === */
+      .node {
+        margin-left: 28px;
+        position: relative;
+      }
+      
+      .node.root {
+        margin-left: 0;
+      }
+      
+      .node:not(.root)::before {
+        content: '';
+        position: absolute;
+        left: -24px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--border);
+      }
+      
+      .node:not(.root):last-child::before {
+        height: 28px;
+      }
+      
+      .node:not(.root)::after {
+        content: '';
+        position: absolute;
+        left: -24px;
+        top: 26px;
+        width: 20px;
+        height: 2px;
+        background: var(--border);
+      }
+      
+      .node.collapsed > .node-children {
+        display: none;
+      }
+      
+      .node.collapsed > .add-child-section {
+        display: none;
+      }
+
+      /* === CARD DE NODO === */
+      .node-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        margin-bottom: 8px;
+        transition: var(--transition);
+        position: relative;
+      }
+      
+      .node-card:hover {
+        border-color: var(--accent);
+      }
+      
+      .node-card.selected {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(233, 69, 96, 0.2);
+      }
+      
+      .node-card.editing {
+        border-color: var(--success);
+        box-shadow: 0 0 0 2px rgba(78, 204, 163, 0.2);
+      }
+      
+      .node-card[data-color] {
+        border-left-width: 4px;
+      }
+
+      /* === HEADER DEL NODO === */
+      .node-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      
+      .node-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      
+      .node-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.75rem;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+        text-transform: uppercase;
+        background: rgba(255,255,255,0.1);
+      }
+      
+      .node-id {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        font-family: monospace;
+        background: var(--bg-tertiary);
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+      
+      .node-actions {
+        display: flex;
+        gap: 4px;
+        opacity: 0;
+        transition: var(--transition);
+      }
+      
+      .node-card:hover .node-actions {
+        opacity: 1;
+      }
+      
+      .node-action-btn {
+        background: var(--bg-tertiary);
+        border: none;
+        padding: 6px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        color: var(--text-primary);
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      
+      .node-action-btn:hover {
+        background: var(--accent);
+      }
+      
+      .node-action-btn.save-btn {
+        background: var(--success);
+      }
+      
+      .node-action-btn.cancel-btn {
+        background: var(--text-secondary);
+      }
+
+      /* === CONTENIDO DEL NODO === */
+      .node-content {
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 20px;
+        line-height: 1.5;
+      }
+      
+      .node-content.empty {
+        color: var(--text-secondary);
+        font-style: italic;
+      }
+      
+      .node-content-input {
+        width: 100%;
+        background: var(--bg-tertiary);
+        border: 2px solid var(--success);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        resize: vertical;
+        min-height: 80px;
+        font-family: inherit;
+        line-height: 1.5;
+      }
+      
+      .node-content-input:focus {
+        outline: none;
+      }
+
+      /* === META DEL NODO === */
+      .node-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        margin-top: 8px;
+      }
+      
+      .node-tags {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+
+      /* === PROPIEDADES DEL NODO === */
+      .node-properties {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--border);
+      }
+      
+      .node-property {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        font-size: 0.85rem;
+      }
+      
+      .node-property-key {
+        color: var(--text-secondary);
+        min-width: 80px;
+      }
+      
+      .node-property-value {
+        flex: 1;
+      }
+
+      /* === BOTÓN AÑADIR HIJO === */
+      .add-child-section {
+        margin-left: 28px;
+        margin-bottom: 8px;
+      }
+      
+      .node.root > .add-child-section {
+        margin-left: 0;
+      }
+      
+      .add-child-btn {
+        background: transparent;
+        border: 2px dashed var(--border);
+        padding: 8px 14px;
+        border-radius: var(--radius);
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      
+      .add-child-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(233, 69, 96, 0.05);
+      }
+
+      /* === COLAPSO === */
+      .collapse-toggle {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 2px 6px;
+        font-size: 0.75rem;
+        transition: var(--transition);
+        border-radius: 3px;
+      }
+      
+      .collapse-toggle:hover {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+      }
+      
+      .children-count {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-left: 4px;
+      }
+      
+      .collapsed-indicator {
+        margin-left: 28px;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        font-style: italic;
+        border-left: 2px dashed var(--border);
+      }
+
+      /* === MODAL CREAR NODO === */
+      .tipo-nodo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      
+      .tipo-nodo-option {
+        background: var(--bg-tertiary);
+        border: 2px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 12px;
+        cursor: pointer;
+        text-align: center;
+        transition: var(--transition);
+      }
+      
+      .tipo-nodo-option:hover {
+        border-color: var(--accent);
+      }
+      
+      .tipo-nodo-option.selected {
+        border-color: var(--accent);
+        background: rgba(233, 69, 96, 0.1);
+      }
+      
+      .tipo-nodo-option .icono {
+        font-size: 2rem;
+        margin-bottom: 8px;
+      }
+      
+      .tipo-nodo-option .nombre {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      
+      .tipo-nodo-option .descripcion {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      /* === GESTIÓN TIPOS === */
+      .tipo-card {
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      
+      .tipo-card-icon {
+        font-size: 2rem;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius);
+      }
+      
+      .tipo-card-info {
+        flex: 1;
+      }
+      
+      .tipo-card-nombre {
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      
+      .tipo-card-descripcion {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+      }
+      
+      .tipo-card-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* === PROPIEDADES EDITOR === */
+      .propiedad-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+        background: var(--bg-tertiary);
+        border-radius: var(--radius);
+        align-items: start;
+      }
+      
+      .propiedad-row .form-group {
+        margin-bottom: 0;
+      }
+      
+      .propiedad-remove {
+        padding: 8px;
+        margin-top: 24px;
+      }
+
+      /* === AYUDA DE EDICIÓN === */
+      .edit-help {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 8px;
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      
+      .edit-help code {
+        background: var(--bg-tertiary);
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: monospace;
+      }
+    `;
+    document.head.appendChild(styles);
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // BOTONES DEL HEADER
+  // ─────────────────────────────────────────────────────────────────
+  agregarBotonesHeader() {
+    const actions = document.getElementById('headerActions');
+    if (!actions) return;
+
+    // Botón Nuevo Nodo
+    const btnNuevoNodo = document.createElement('button');
+    btnNuevoNodo.className = 'btn btn-primary';
+    btnNuevoNodo.id = 'btnNuevoNodo';
+    btnNuevoNodo.innerHTML = '<span>➕</span> <span>Nuevo Nodo</span>';
+    btnNuevoNodo.addEventListener('click', () => this.abrirModalCrearNodo());
+    actions.insertBefore(btnNuevoNodo, actions.firstChild);
+
+    // Dropdown Gestión
+    const dropdown = document.createElement('div');
+    dropdown.className = 'dropdown';
+    dropdown.id = 'dropdownGestion';
+    dropdown.innerHTML = `
+      <button class="btn" id="btnGestion">
+        <span>⚙️</span> <span>Gestión</span> <span style="font-size:0.7rem">▼</span>
+      </button>
+      <div class="dropdown-content">
+        <button class="dropdown-item" id="btnGestionTipos">
+          <span>📋</span> Tipos de Nodo
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="btnExpandirTodo">
+          <span>📂</span> Expandir Todo
+        </button>
+        <button class="dropdown-item" id="btnColapsarTodo">
+          <span>📁</span> Colapsar Todo
+        </button>
+      </div>
+    `;
+    actions.insertBefore(dropdown, actions.children[1]);
+
+    // Event listeners
+    document.getElementById('btnGestion').addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('active');
+    });
+
+    document.getElementById('btnGestionTipos').addEventListener('click', () => {
+      dropdown.classList.remove('active');
+      this.abrirModalGestionTipos();
+    });
+
+    document.getElementById('btnExpandirTodo').addEventListener('click', () => {
+      dropdown.classList.remove('active');
+      this.expandirTodo();
+    });
+
+    document.getElementById('btnColapsarTodo').addEventListener('click', () => {
+      dropdown.classList.remove('active');
+      this.colapsarTodo();
+    });
+
+    // Cerrar dropdown al hacer clic fuera
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#dropdownGestion')) {
+        dropdown.classList.remove('active');
+      }
+    });
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // CREACIÓN DE MODALES
+  // ─────────────────────────────────────────────────────────────────
+  crearModales() {
+    const container = document.getElementById('modalsContainer');
+
+    // Modal Crear Nodo
+    container.innerHTML += `
+      <div class="modal-overlay" id="modalCrearNodo">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <span class="modal-title">➕ Crear Nuevo Nodo</span>
+            <button class="modal-close" data-close-modal="modalCrearNodo">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label required">Selecciona el tipo de nodo</label>
+              <div class="tipo-nodo-grid" id="tipoNodoGrid">
+                <!-- Se llena dinámicamente -->
+              </div>
+            </div>
+            
+            <div id="formularioNodo" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">Contenido principal</label>
+                <textarea class="form-textarea" id="nuevoNodoContenido" rows="4" 
+                          placeholder="Escribe el contenido del nodo..."></textarea>
+              </div>
+              
+              <div id="propiedadesNuevoNodo">
+                <!-- Propiedades dinámicas según el tipo -->
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" data-close-modal="modalCrearNodo">Cancelar</button>
+            <button class="btn btn-primary" id="btnConfirmarNuevoNodo" disabled>
+              ✅ Crear Nodo
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Modal Gestión de Tipos
+    container.innerHTML += `
+      <div class="modal-overlay" id="modalGestionTipos">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <span class="modal-title">📋 Gestión de Tipos de Nodo</span>
+            <button class="modal-close" data-close-modal="modalGestionTipos">&times;</button>
+          </div>
+          <div class="modal-body">
+            <button class="btn btn-primary mb-2" id="btnNuevoTipo">
+              ➕ Nuevo Tipo de Nodo
+            </button>
+            <div id="listaTiposNodo">
+              <!-- Se llena dinámicamente -->
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Modal Editor de Tipo
+    container.innerHTML += `
+      <div class="modal-overlay" id="modalEditorTipo">
+        <div class="modal modal-lg">
+          <div class="modal-header">
+            <span class="modal-title" id="tituloEditorTipo">✨ Nuevo Tipo de Nodo</span>
+            <button class="modal-close" data-close-modal="modalEditorTipo">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="d-flex gap-2 mb-2">
+              <div class="form-group flex-1">
+                <label class="form-label required">Nombre</label>
+                <input type="text" class="form-input" id="tipoNombre" placeholder="Ej: Tarea">
+              </div>
+              <div class="form-group" style="width: 100px;">
+                <label class="form-label">Icono</label>
+                <input type="text" class="form-input text-center" id="tipoIcono" 
+                       placeholder="📝" maxlength="2" style="font-size: 1.5rem;">
+              </div>
+              <div class="form-group" style="width: 80px;">
+                <label class="form-label">Color</label>
+                <input type="color" class="form-input" id="tipoColor" value="#3a86ff" 
+                       style="height: 42px; padding: 4px;">
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Descripción</label>
+              <input type="text" class="form-input" id="tipoDescripcion" 
+                     placeholder="Breve descripción del tipo de nodo">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Placeholder del contenido</label>
+              <input type="text" class="form-input" id="tipoPlaceholder" 
+                     placeholder="Texto que aparece como guía al crear">
+            </div>
+            
+            <div class="form-group">
+              <div class="d-flex justify-between align-center mb-1">
+                <label class="form-label mb-0">Propiedades predefinidas</label>
+                <button class="btn btn-sm" id="btnAgregarPropiedad">➕ Agregar</button>
+              </div>
+              <div id="listaPropiedadesTipo">
+                <!-- Se llena dinámicamente -->
+              </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+              <div class="form-group flex-1">
+                <label class="form-check">
+                  <input type="checkbox" id="tipoPuedeSerRaiz" checked>
+                  Puede ser nodo raíz
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" data-close-modal="modalEditorTipo">Cancelar</button>
+            <button class="btn btn-success" id="btnGuardarTipo">💾 Guardar</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Configurar event listeners de modales
+    this.configurarEventListenersModales();
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // EVENT LISTENERS DE MODALES
+  // ─────────────────────────────────────────────────────────────────
+  configurarEventListenersModales() {
+    // Cerrar modales con botón X o backdrop
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modalId = btn.dataset.closeModal;
+        document.getElementById(modalId).classList.remove('active');
+      });
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+        }
+      });
+    });
+
+    // Crear nodo
+    document.getElementById('btnConfirmarNuevoNodo').addEventListener('click', () => {
+      this.confirmarCrearNodo();
+    });
+
+    // Gestión de tipos
+    document.getElementById('btnNuevoTipo').addEventListener('click', () => {
+      this.abrirEditorTipo();
+    });
+
+    document.getElementById('btnGuardarTipo').addEventListener('click', () => {
+      this.guardarTipo();
+    });
+
+    document.getElementById('btnAgregarPropiedad').addEventListener('click', () => {
+      this.agregarPropiedadTipo();
+    });
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // TIPOS DE NODO PREDEFINIDOS
+  // ─────────────────────────────────────────────────────────────────
+  async cargarTiposPredefinidos() {
+    if (AppState.tiposNodo.size > 0) return;
+
+    const tiposPredefinidos = [
+      {
+        id: Utils.generarId(),
+        nombre: 'Pregunta',
+        icono: '❓',
+        color: '#3a86ff',
+        descripcion: 'Una pregunta o duda a resolver',
+        placeholder: '¿Cómo puedo...?',
+        propiedadesPredefinidas: [],
+        tiposHijosPermitidos: ['*'],
+        puedeSerRaiz: true,
+        esDefault: true,
+        activo: true,
+        creado: Utils.obtenerTimestamp()
+      },
+      {
+        id: Utils.generarId(),
+        nombre: 'Respuesta',
+        icono: '💡',
+        color: '#8338ec',
+        descripcion: 'Una respuesta o solución',
+        placeholder: 'La solución es...',
+        propiedadesPredefinidas: [],
+        tiposHijosPermitidos: ['*'],
+        puedeSerRaiz: true,
+        activo: true,
+        creado: Utils.obtenerTimestamp()
+      },
+      {
+        id: Utils.generarId(),
+        nombre: 'Nota',
+        icono: '📝',
+        color: '#06d6a0',
+        descripcion: 'Una nota o anotación',
+        placeholder: 'Nota importante...',
+        propiedadesPredefinidas: [],
+        tiposHijosPermitidos: ['*'],
+        puedeSerRaiz: true,
+        activo: true,
+        creado: Utils.obtenerTimestamp()
+      },
+      {
+        id: Utils.generarId(),
+        nombre: 'Tarea',
+        icono: '✅',
+        color: '#ff006e',
+        descripcion: 'Una tarea pendiente',
+        placeholder: 'Descripción de la tarea...',
+        propiedadesPredefinidas: [
+          {
+            clave: 'estado',
+            nombre: 'Estado',
+            tipo: 'select',
+            opciones: ['Pendiente', 'En progreso', 'Completada'],
+            requerido: false,
+            valorDefecto: 'Pendiente'
+          },
+          {
+            clave: 'prioridad',
+            nombre: 'Prioridad',
+            tipo: 'select',
+            opciones: ['Alta', 'Media', 'Baja'],
+            requerido: false,
+            valorDefecto: 'Media'
+          },
+          {
+            clave: 'fechaLimite',
+            nombre: 'Fecha límite',
+            tipo: 'date',
+            requerido: false
+          }
+        ],
+        tiposHijosPermitidos: ['*'],
+        puedeSerRaiz: true,
+        activo: true,
+        creado: Utils.obtenerTimestamp()
+      },
+      {
+        id: Utils.generarId(),
+        nombre: 'Idea',
+        icono: '💭',
+        color: '#fb5607',
+        descripcion: 'Una idea o concepto',
+        placeholder: 'Mi idea es...',
+        propiedadesPredefinidas: [
+          {
+            clave: 'autor',
+            nombre: 'Autor',
+            tipo: 'text',
+            requerido: false
+          }
+        ],
+        tiposHijosPermitidos: ['*'],
+        puedeSerRaiz: true,
+        activo: true,
+        creado: Utils.obtenerTimestamp()
+      }
+    ];
+
+    for (const tipo of tiposPredefinidos) {
+      AppState.tiposNodo.set(tipo.id, tipo);
+      await DB.guardar('tiposNodo', tipo);
+    }
+
+    console.log(`📋 ${tiposPredefinidos.length} tipos de nodo predefinidos cargados`);
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // MODAL CREAR NODO
+  // ─────────────────────────────────────────────────────────────────
+  _padreIdSeleccionado: null,
+  _tipoSeleccionado: null,
+
+  abrirModalCrearNodo(padreId = null) {
+    this._padreIdSeleccionado = padreId;
+    this._tipoSeleccionado = null;
+
+    // Renderizar grid de tipos
+    this.renderizarGridTipos();
+
+    // Ocultar formulario
+    document.getElementById('formularioNodo').style.display = 'none';
+    document.getElementById('btnConfirmarNuevoNodo').disabled = true;
+    document.getElementById('nuevoNodoContenido').value = '';
+
+    // Mostrar modal
+    document.getElementById('modalCrearNodo').classList.add('active');
+  },
+
+  renderizarGridTipos() {
+    const grid = document.getElementById('tipoNodoGrid');
+    const tipos = [...AppState.tiposNodo.values()].filter(t => t.activo);
+
+    // Filtrar según si es raíz o hijo
+    const tiposFiltrados = this._padreIdSeleccionado
+      ? tipos // TODO: filtrar según tiposHijosPermitidos del padre
+      : tipos.filter(t => t.puedeSerRaiz);
+
+    grid.innerHTML = tiposFiltrados.map(tipo => `
+      <div class="tipo-nodo-option" data-tipo-id="${tipo.id}">
+        <div class="icono">${tipo.icono}</div>
+        <div class="nombre">${Utils.escapeHtml(tipo.nombre)}</div>
+        <div class="descripcion">${Utils.escapeHtml(tipo.descripcion || '')}</div>
+      </div>
+    `).join('');
+
+    // Event listeners
+    grid.querySelectorAll('.tipo-nodo-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        grid.querySelectorAll('.tipo-nodo-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        this.seleccionarTipo(opt.dataset.tipoId);
+      });
+    });
+  },
+
+  seleccionarTipo(tipoId) {
+    this._tipoSeleccionado = tipoId;
+    const tipo = AppState.tiposNodo.get(tipoId);
+    
+    if (!tipo) return;
+
+    // Mostrar formulario
+    const formulario = document.getElementById('formularioNodo');
+    formulario.style.display = 'block';
+
+    // Configurar placeholder
+    const textarea = document.getElementById('nuevoNodoContenido');
+    textarea.placeholder = tipo.placeholder || 'Escribe el contenido...';
+    textarea.focus();
+
+    // Renderizar propiedades predefinidas
+    this.renderizarPropiedadesFormulario(tipo);
+
+    // Habilitar botón
+    document.getElementById('btnConfirmarNuevoNodo').disabled = false;
+  },
+
+  renderizarPropiedadesFormulario(tipo) {
+    const container = document.getElementById('propiedadesNuevoNodo');
+    
+    if (!tipo.propiedadesPredefinidas || tipo.propiedadesPredefinidas.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML = `
+      <h4 class="text-secondary mb-1" style="font-size: 0.9rem;">
+        Propiedades adicionales
+      </h4>
+      ${tipo.propiedadesPredefinidas.map(prop => this.renderizarCampoPropiedad(prop)).join('')}
+    `;
+  },
+
+  renderizarCampoPropiedad(prop) {
+    const id = `prop_${prop.clave}`;
+    let input = '';
+
+    switch (prop.tipo) {
+      case 'text':
+        input = `<input type="text" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || ''}" placeholder="${prop.nombre}">`;
+        break;
+      case 'textarea':
+        input = `<textarea class="form-textarea" id="${id}" rows="3" 
+                           placeholder="${prop.nombre}">${prop.valorDefecto || ''}</textarea>`;
+        break;
+      case 'number':
+        input = `<input type="number" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || ''}" placeholder="${prop.nombre}">`;
+        break;
+      case 'date':
+        input = `<input type="date" class="form-input" id="${id}" value="${prop.valorDefecto || ''}">`;
+        break;
+      case 'datetime':
+        input = `<input type="datetime-local" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || ''}">`;
+        break;
+      case 'time':
+        input = `<input type="time" class="form-input" id="${id}" value="${prop.valorDefecto || ''}">`;
+        break;
+      case 'checkbox':
+        input = `<label class="form-check">
+                   <input type="checkbox" id="${id}" ${prop.valorDefecto ? 'checked' : ''}>
+                   ${prop.nombre}
+                 </label>`;
+        return `<div class="form-group">${input}</div>`;
+      case 'select':
+        input = `<select class="form-select" id="${id}">
+                   ${(prop.opciones || []).map(o => 
+                     `<option value="${o}" ${o === prop.valorDefecto ? 'selected' : ''}>${o}</option>`
+                   ).join('')}
+                 </select>`;
+        break;
+      case 'color':
+        input = `<input type="color" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || '#000000'}" style="height: 42px;">`;
+        break;
+      case 'url':
+        input = `<input type="url" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || ''}" placeholder="https://...">`;
+        break;
+      case 'email':
+        input = `<input type="email" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || ''}" placeholder="correo@ejemplo.com">`;
+        break;
+      default:
+        input = `<input type="text" class="form-input" id="${id}" 
+                        value="${prop.valorDefecto || ''}" placeholder="${prop.nombre}">`;
+    }
+
+    return `
+      <div class="form-group">
+        <label class="form-label ${prop.requerido ? 'required' : ''}">${prop.nombre}</label>
+        ${input}
+      </div>
+    `;
+  },
+
+  async confirmarCrearNodo() {
+    if (!this._tipoSeleccionado) {
+      Toast.warning('Selecciona un tipo de nodo');
+      return;
+    }
+
+    const tipo = AppState.tiposNodo.get(this._tipoSeleccionado);
+    const contenido = document.getElementById('nuevoNodoContenido').value;
+
+    // Recopilar propiedades
+    const propiedades = {};
+    if (tipo.propiedadesPredefinidas) {
+      for (const prop of tipo.propiedadesPredefinidas) {
+        const el = document.getElementById(`prop_${prop.clave}`);
+        if (el) {
+          if (prop.tipo === 'checkbox') {
+            propiedades[prop.clave] = el.checked;
+          } else {
+            propiedades[prop.clave] = el.value;
+          }
+        }
+      }
+    }
+
+    // Crear nodo
+    const nuevoNodo = {
+      id: Utils.generarId(),
+      idCorto: Utils.generarIdCorto(),
+      tipoId: tipo.id,
+      tipo: tipo.nombre, // Para compatibilidad
+      contenido,
+      propiedades,
+      tags: this.extraerTags(contenido),
+      padre_id: this._padreIdSeleccionado,
+      creado: Utils.obtenerTimestamp(),
+      modificado: Utils.obtenerTimestamp()
+    };
+
+    await StateManager.guardarNodo(nuevoNodo);
+
+    // Cerrar modal
+    document.getElementById('modalCrearNodo').classList.remove('active');
+
+    // Renderizar árbol
+    this.renderizarArbol();
+
+    Toast.success(`${tipo.icono} ${tipo.nombre} creado`);
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // GESTIÓN DE TIPOS DE NODO
+  // ─────────────────────────────────────────────────────────────────
+  abrirModalGestionTipos() {
+    this.renderizarListaTipos();
+    document.getElementById('modalGestionTipos').classList.add('active');
+  },
+
+  renderizarListaTipos() {
+    const container = document.getElementById('listaTiposNodo');
+    const tipos = [...AppState.tiposNodo.values()];
+
+    if (tipos.length === 0) {
+      container.innerHTML = '<p class="text-center text-secondary">No hay tipos de nodo</p>';
+      return;
+    }
+
+    container.innerHTML = tipos.map(tipo => `
+      <div class="tipo-card">
+        <div class="tipo-card-icon" style="background: ${tipo.color}20; color: ${tipo.color}">
+          ${tipo.icono}
+        </div>
+        <div class="tipo-card-info">
+          <div class="tipo-card-nombre">${Utils.escapeHtml(tipo.nombre)}</div>
+          <div class="tipo-card-descripcion">${Utils.escapeHtml(tipo.descripcion || 'Sin descripción')}</div>
+          <div class="mt-1">
+            <span class="badge ${tipo.activo ? 'badge-success' : 'badge-warning'}">
+              ${tipo.activo ? 'Activo' : 'Inactivo'}
+            </span>
+            ${tipo.esDefault ? '<span class="badge badge-info">Predefinido</span>' : ''}
+            ${tipo.propiedadesPredefinidas?.length ? 
+              `<span class="badge">${tipo.propiedadesPredefinidas.length} propiedades</span>` : ''}
+          </div>
+        </div>
+        <div class="tipo-card-actions">
+          <button class="btn btn-sm" onclick="PluginManager.get('nodosPlugin').editarTipo('${tipo.id}')">
+            ✏️
+          </button>
+          <button class="btn btn-sm" onclick="PluginManager.get('nodosPlugin').toggleTipo('${tipo.id}')">
+            ${tipo.activo ? '⏸️' : '▶️'}
+          </button>
+          ${!tipo.esDefault ? `
+            <button class="btn btn-sm btn-danger" onclick="PluginManager.get('nodosPlugin').eliminarTipo('${tipo.id}')">
+              🗑️
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // EDITOR DE TIPO
+  // ─────────────────────────────────────────────────────────────────
+  _editandoTipoId: null,
+  _propiedadesTipo: [],
+
+  abrirEditorTipo(tipoId = null) {
+    this._editandoTipoId = tipoId;
+    
+    const tipo = tipoId ? AppState.tiposNodo.get(tipoId) : null;
+    
+    // Configurar título
+    document.getElementById('tituloEditorTipo').textContent = 
+      tipo ? '✏️ Editar Tipo de Nodo' : '✨ Nuevo Tipo de Nodo';
+
+    // Llenar formulario
+    document.getElementById('tipoNombre').value = tipo?.nombre || '';
+    document.getElementById('tipoIcono').value = tipo?.icono || '📌';
+    document.getElementById('tipoColor').value = tipo?.color || '#3a86ff';
+    document.getElementById('tipoDescripcion').value = tipo?.descripcion || '';
+    document.getElementById('tipoPlaceholder').value = tipo?.placeholder || '';
+    document.getElementById('tipoPuedeSerRaiz').checked = tipo?.puedeSerRaiz ?? true;
+
+    // Cargar propiedades
+    this._propiedadesTipo = tipo?.propiedadesPredefinidas 
+      ? JSON.parse(JSON.stringify(tipo.propiedadesPredefinidas)) 
+      : [];
+    this.renderizarPropiedadesTipo();
+
+    // Mostrar modal
+    document.getElementById('modalEditorTipo').classList.add('active');
+  },
+
+  editarTipo(tipoId) {
+    document.getElementById('modalGestionTipos').classList.remove('active');
+    this.abrirEditorTipo(tipoId);
+  },
+
+  renderizarPropiedadesTipo() {
+    const container = document.getElementById('listaPropiedadesTipo');
+    
+    if (this._propiedadesTipo.length === 0) {
+      container.innerHTML = '<p class="text-secondary text-center py-2">Sin propiedades adicionales</p>';
+      return;
+    }
+
+    container.innerHTML = this._propiedadesTipo.map((prop, index) => `
+      <div class="propiedad-row" data-index="${index}">
+        <div class="form-group">
+          <label class="form-label">Nombre de la propiedad</label>
+          <input type="text" class="form-input prop-nombre" value="${Utils.escapeHtml(prop.nombre || '')}" 
+                 placeholder="Ej: Autor">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de campo</label>
+          <select class="form-select prop-tipo">
+            <option value="text" ${prop.tipo === 'text' ? 'selected' : ''}>Texto</option>
+            <option value="textarea" ${prop.tipo === 'textarea' ? 'selected' : ''}>Texto largo</option>
+            <option value="number" ${prop.tipo === 'number' ? 'selected' : ''}>Número</option>
+            <option value="date" ${prop.tipo === 'date' ? 'selected' : ''}>Fecha</option>
+            <option value="datetime" ${prop.tipo === 'datetime' ? 'selected' : ''}>Fecha y hora</option>
+            <option value="time" ${prop.tipo === 'time' ? 'selected' : ''}>Hora</option>
+            <option value="checkbox" ${prop.tipo === 'checkbox' ? 'selected' : ''}>Casilla</option>
+            <option value="select" ${prop.tipo === 'select' ? 'selected' : ''}>Selección</option>
+            <option value="color" ${prop.tipo === 'color' ? 'selected' : ''}>Color</option>
+            <option value="url" ${prop.tipo === 'url' ? 'selected' : ''}>URL</option>
+            <option value="email" ${prop.tipo === 'email' ? 'selected' : ''}>Email</option>
+          </select>
+        </div>
+        <button class="btn btn-sm btn-danger propiedad-remove" onclick="PluginManager.get('nodosPlugin').eliminarPropiedadTipo(${index})">
+          🗑️
+        </button>
+      </div>
+      ${prop.tipo === 'select' ? `
+        <div class="form-group" style="margin: -8px 12px 12px 12px;">
+          <label class="form-label">Opciones (separadas por coma)</label>
+          <input type="text" class="form-input prop-opciones" data-index="${index}"
+                 value="${(prop.opciones || []).join(', ')}" placeholder="Opción 1, Opción 2, Opción 3">
+        </div>
+      ` : ''}
+    `).join('');
+
+    // Event listeners para actualizar propiedades en tiempo real
+    container.querySelectorAll('.propiedad-row').forEach(row => {
+      const index = parseInt(row.dataset.index);
+      
+      row.querySelector('.prop-nombre').addEventListener('input', (e) => {
+        this._propiedadesTipo[index].nombre = e.target.value;
+        this._propiedadesTipo[index].clave = Utils.slugify(e.target.value);
+      });
+      
+      row.querySelector('.prop-tipo').addEventListener('change', (e) => {
+        this._propiedadesTipo[index].tipo = e.target.value;
+        this.renderizarPropiedadesTipo(); // Re-render para mostrar/ocultar opciones
+      });
+    });
+
+    container.querySelectorAll('.prop-opciones').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const index = parseInt(e.target.dataset.index);
+        this._propiedadesTipo[index].opciones = e.target.value.split(',').map(o => o.trim()).filter(o => o);
+      });
+    });
+  },
+
+  agregarPropiedadTipo() {
+    this._propiedadesTipo.push({
+      clave: '',
+      nombre: '',
+      tipo: 'text',
+      requerido: false,
+      valorDefecto: ''
+    });
+    this.renderizarPropiedadesTipo();
+  },
+
+  eliminarPropiedadTipo(index) {
+    this._propiedadesTipo.splice(index, 1);
+    this.renderizarPropiedadesTipo();
+  },
+
+  async guardarTipo() {
+    const nombre = document.getElementById('tipoNombre').value.trim();
+    
+    if (!nombre) {
+      Toast.warning('El nombre es requerido');
+      return;
+    }
+
+    const tipo = {
+      id: this._editandoTipoId || Utils.generarId(),
+      nombre,
+      icono: document.getElementById('tipoIcono').value || '📌',
+      color: document.getElementById('tipoColor').value,
+      descripcion: document.getElementById('tipoDescripcion').value.trim(),
+      placeholder: document.getElementById('tipoPlaceholder').value.trim(),
+      propiedadesPredefinidas: this._propiedadesTipo.filter(p => p.nombre),
+      tiposHijosPermitidos: ['*'],
+      puedeSerRaiz: document.getElementById('tipoPuedeSerRaiz').checked,
+      activo: true,
+      creado: this._editandoTipoId 
+        ? AppState.tiposNodo.get(this._editandoTipoId)?.creado 
+        : Utils.obtenerTimestamp(),
+      modificado: Utils.obtenerTimestamp()
+    };
+
+    AppState.tiposNodo.set(tipo.id, tipo);
+    await DB.guardar('tiposNodo', tipo);
+
+    // Cerrar modal
+    document.getElementById('modalEditorTipo').classList.remove('active');
+    
+    // Volver a gestión de tipos
+    this.abrirModalGestionTipos();
+
+    Toast.success(this._editandoTipoId ? 'Tipo actualizado' : 'Tipo creado');
+  },
+
+  async toggleTipo(tipoId) {
+    const tipo = AppState.tiposNodo.get(tipoId);
+    if (!tipo) return;
+
+    tipo.activo = !tipo.activo;
+    AppState.tiposNodo.set(tipoId, tipo);
+    await DB.guardar('tiposNodo', tipo);
+
+    this.renderizarListaTipos();
+    Toast.success(tipo.activo ? 'Tipo activado' : 'Tipo desactivado');
+  },
+
+  async eliminarTipo(tipoId) {
+    const tipo = AppState.tiposNodo.get(tipoId);
+    if (!tipo || tipo.esDefault) return;
+
+    // Verificar si hay nodos con este tipo
+    const nodosConTipo = [...AppState.nodos.values()].filter(n => n.tipoId === tipoId);
+    
+    if (nodosConTipo.length > 0) {
+      Toast.warning(`No se puede eliminar: ${nodosConTipo.length} nodos usan este tipo`);
+      return;
+    }
+
+    if (!await Modal.confirm(`¿Eliminar el tipo "${tipo.nombre}"?`)) return;
+
+    AppState.tiposNodo.delete(tipoId);
+    await DB.eliminar('tiposNodo', tipoId);
+
+    this.renderizarListaTipos();
+    Toast.success('Tipo eliminado');
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // RENDERIZADO DEL ÁRBOL
+  // ─────────────────────────────────────────────────────────────────
+  renderizarArbol() {
+    const container = document.getElementById('treeContainer');
+    const emptyState = document.getElementById('emptyState');
+    const raices = [...AppState.nodos.values()].filter(n => !n.padre_id);
+
+    if (raices.length === 0) {
+      emptyState.style.display = 'block';
+      container.innerHTML = '';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+    container.innerHTML = '';
+    
+    raices.forEach(nodo => {
+      container.appendChild(this.renderizarNodo(nodo, 0, true));
+    });
+  },
+
+  renderizarNodo(nodo, nivel = 0, esRaiz = false) {
+    const wrapper = document.createElement('div');
+    const estaColapsado = AppState.nodosColapsados.has(nodo.id);
+    wrapper.className = `node ${esRaiz ? 'root' : ''} ${estaColapsado ? 'collapsed' : ''}`;
+    wrapper.dataset.id = nodo.id;
+    wrapper.dataset.nivel = nivel;
+
+    const tipo = AppState.tiposNodo.get(nodo.tipoId) || { 
+      icono: '📄', 
+      nombre: nodo.tipo || 'Nodo',
+      color: '#888'
+    };
+    
+    const hijos = [...AppState.nodos.values()].filter(n => n.padre_id === nodo.id);
+    const tieneHijos = hijos.length > 0;
+    const estaEditando = AppState.nodoEditando === nodo.id;
+    const estaSeleccionado = AppState.nodoSeleccionado === nodo.id;
+
+    // Card del nodo
+    const card = document.createElement('div');
+    card.className = `node-card ${estaSeleccionado ? 'selected' : ''} ${estaEditando ? 'editing' : ''}`;
+    card.dataset.nodoid = nodo.id;
+    card.style.borderLeftColor = tipo.color;
+
+    // Header
+    const header = document.createElement('div');
+    header.className = 'node-header';
+    header.innerHTML = `
+      <div class="node-info">
+        ${tieneHijos ? `
+          <button class="collapse-toggle" data-action="toggle-collapse" data-id="${nodo.id}">
+            ${estaColapsado ? '▶' : '▼'}
+          </button>
+        ` : ''}
+        <span class="node-type-badge" style="background: ${tipo.color}20; color: ${tipo.color}">
+          ${tipo.icono} ${tipo.nombre}
+        </span>
+        <span class="node-id">#${nodo.idCorto || nodo.id.slice(0, 4)}</span>
+        ${tieneHijos ? `<span class="children-count">(${hijos.length})</span>` : ''}
+      </div>
+      <div class="node-actions">
+        ${estaEditando ? `
+          <button class="node-action-btn save-btn" data-action="save" data-id="${nodo.id}">💾</button>
+          <button class="node-action-btn cancel-btn" data-action="cancel" data-id="${nodo.id}">✕</button>
+        ` : `
+          <button class="node-action-btn" data-action="edit" data-id="${nodo.id}" title="Editar">✏️</button>
+          <button class="node-action-btn" data-action="add-child" data-id="${nodo.id}" title="Añadir hijo">➕</button>
+          <button class="node-action-btn" data-action="delete" data-id="${nodo.id}" title="Eliminar">🗑️</button>
+        `}
+      </div>
+    `;
+    card.appendChild(header);
+
+    // Contenido
+    const contentDiv = document.createElement('div');
+    contentDiv.className = 'node-content';
+    contentDiv.id = `content-${nodo.id}`;
+
+    if (estaEditando) {
+      const textarea = document.createElement('textarea');
+      textarea.className = 'node-content-input';
+      textarea.id = `textarea-${nodo.id}`;
+      textarea.value = nodo.contenido || '';
+      textarea.placeholder = tipo.placeholder || 'Escribe el contenido...';
+      
+      textarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.cancelarEdicion(nodo.id);
+        } else if (e.key === 'Enter' && e.ctrlKey) {
+          e.preventDefault();
+          this.guardarEdicion(nodo.id);
+        }
+      });
+      
+      contentDiv.appendChild(textarea);
+
+      // Ayuda
+      const helpDiv = document.createElement('div');
+      helpDiv.className = 'edit-help';
+      helpDiv.innerHTML = `
+        <span><code>Ctrl+Enter</code> guardar</span>
+        <span><code>Esc</code> cancelar</span>
+      `;
+      contentDiv.appendChild(helpDiv);
+    } else {
+      if (nodo.contenido) {
+        contentDiv.textContent = nodo.contenido;
+      } else {
+        contentDiv.innerHTML = '<span class="empty">Clic en ✏️ para editar...</span>';
+        contentDiv.classList.add('empty');
+      }
+    }
+    card.appendChild(contentDiv);
+
+    // Propiedades
+    if (nodo.propiedades && Object.keys(nodo.propiedades).length > 0 && !estaEditando) {
+      const propsDiv = document.createElement('div');
+      propsDiv.className = 'node-properties';
+      
+      for (const [clave, valor] of Object.entries(nodo.propiedades)) {
+        if (valor) {
+          const propDef = tipo.propiedadesPredefinidas?.find(p => p.clave === clave);
+          propsDiv.innerHTML += `
+            <div class="node-property">
+              <span class="node-property-key">${propDef?.nombre || clave}:</span>
+              <span class="node-property-value">${Utils.escapeHtml(String(valor))}</span>
+            </div>
+          `;
+        }
+      }
+      
+      if (propsDiv.innerHTML) {
+        card.appendChild(propsDiv);
+      }
+    }
+
+    // Meta (tags y fecha)
+    const meta = document.createElement('div');
+    meta.className = 'node-meta';
+    meta.innerHTML = `
+      <div class="node-tags">
+        ${(nodo.tags || []).map(t => `<span class="tag">#${t}</span>`).join('')}
+      </div>
+      <span>${nodo.creado?.split(' ')[0] || ''}</span>
+    `;
+    card.appendChild(meta);
+
+    wrapper.appendChild(card);
+
+    // Botón añadir hijo (si no está editando)
+    if (!estaEditando) {
+      const addSection = document.createElement('div');
+      addSection.className = 'add-child-section';
+      
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-child-btn';
+      addBtn.innerHTML = `<span>➕</span> Añadir nodo hijo`;
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.abrirModalCrearNodo(nodo.id);
+      });
+      
+      addSection.appendChild(addBtn);
+      wrapper.appendChild(addSection);
+    }
+
+    // Contenedor de hijos
+    if (tieneHijos) {
+      const childrenContainer = document.createElement('div');
+      childrenContainer.className = 'node-children';
+      
+      if (estaColapsado) {
+        // Indicador de nodos ocultos
+        const indicator = document.createElement('div');
+        indicator.className = 'collapsed-indicator';
+        indicator.textContent = `↳ ${this.contarDescendientes(nodo.id)} nodos ocultos`;
+        wrapper.appendChild(indicator);
+      } else {
+        hijos.forEach(hijo => {
+          childrenContainer.appendChild(this.renderizarNodo(hijo, nivel + 1, false));
+        });
+        wrapper.appendChild(childrenContainer);
+      }
+    }
+
+    return wrapper;
+  },
+
+  contarDescendientes(nodoId) {
+    let count = 0;
+    const hijos = [...AppState.nodos.values()].filter(n => n.padre_id === nodoId);
+    for (const hijo of hijos) {
+      count += 1 + this.contarDescendientes(hijo.id);
+    }
+    return count;
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // ACCIONES DE NODOS
+  // ─────────────────────────────────────────────────────────────────
+  iniciarEdicion(id) {
+    if (AppState.nodoEditando && AppState.nodoEditando !== id) {
+      this.cancelarEdicion(AppState.nodoEditando);
+    }
+    
+    AppState.nodoEditando = id;
+    AppState.nodoSeleccionado = id;
+    this.renderizarArbol();
+    
+    setTimeout(() => {
+      const textarea = document.getElementById(`textarea-${id}`);
+      if (textarea) {
+        textarea.focus();
+        textarea.selectionStart = textarea.value.length;
+      }
+    }, 50);
+  },
+
+  async guardarEdicion(id) {
+    const textarea = document.getElementById(`textarea-${id}`);
+    if (!textarea) return;
+
+    const nodo = AppState.nodos.get(id);
+    if (!nodo) return;
+
+    nodo.contenido = textarea.value;
+    nodo.tags = this.extraerTags(textarea.value);
+
+    await StateManager.guardarNodo(nodo);
+    AppState.nodoEditando = null;
+    this.renderizarArbol();
+    
+    Toast.success('Guardado');
+  },
+
+  cancelarEdicion(id) {
+    AppState.nodoEditando = null;
+    this.renderizarArbol();
+  },
+
+  async eliminarNodo(id) {
+    const nodo = AppState.nodos.get(id);
+    if (!nodo) return;
+
+    const descendientes = this.contarDescendientes(id);
+    const mensaje = descendientes > 0 
+      ? `¿Eliminar este nodo y sus ${descendientes} descendientes?`
+      : '¿Eliminar este nodo?';
+
+    if (!await Modal.confirm(mensaje)) return;
+
+    await StateManager.eliminarNodo(id);
+    this.renderizarArbol();
+    
+    Toast.success('Nodo eliminado');
+  },
+
+  seleccionarNodo(id) {
+    AppState.nodoSeleccionado = id;
+    this.actualizarBreadcrumb();
+    this.renderizarArbol();
+  },
+
+  toggleColapso(id) {
+    if (AppState.nodosColapsados.has(id)) {
+      AppState.nodosColapsados.delete(id);
+    } else {
+      AppState.nodosColapsados.add(id);
+    }
+    this.renderizarArbol();
+  },
+
+  expandirTodo() {
+    AppState.nodosColapsados.clear();
+    this.renderizarArbol();
+    Toast.success('Todos los nodos expandidos');
+  },
+
+  colapsarTodo() {
+    for (const nodo of AppState.nodos.values()) {
+      const tieneHijos = [...AppState.nodos.values()].some(n => n.padre_id === nodo.id);
+      if (tieneHijos) {
+        AppState.nodosColapsados.add(nodo.id);
+      }
+    }
+    this.renderizarArbol();
+    Toast.success('Todos los nodos colapsados');
+  },
+
+  extraerTags(texto) {
+    if (!texto) return [];
+    const regex = /#[\w-]+/g;
+    const matches = texto.match(regex) || [];
+    return [...new Set(matches.map(t => t.slice(1)))];
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // BREADCRUMB
+  // ─────────────────────────────────────────────────────────────────
+  actualizarBreadcrumb() {
+    const breadcrumb = document.getElementById('breadcrumb');
+    breadcrumb.innerHTML = '<span class="breadcrumb-item" data-id="root">🏠 Raíz</span>';
+
+    if (AppState.nodoSeleccionado) {
+      const ruta = this.obtenerRuta(AppState.nodoSeleccionado);
+      ruta.forEach(nodo => {
+        const tipo = AppState.tiposNodo.get(nodo.tipoId) || { icono: '📄' };
+        breadcrumb.innerHTML += `
+          <span class="breadcrumb-separator">›</span>
+          <span class="breadcrumb-item" data-id="${nodo.id}">
+            ${tipo.icono} #${nodo.idCorto || nodo.id.slice(0, 4)}
+          </span>
+        `;
+      });
+    }
+  },
+
+  obtenerRuta(nodoId) {
+    const ruta = [];
+    let actual = AppState.nodos.get(nodoId);
+    while (actual) {
+      ruta.unshift(actual);
+      actual = actual.padre_id ? AppState.nodos.get(actual.padre_id) : null;
+    }
+    return ruta;
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // EVENT DELEGATION
+  // ─────────────────────────────────────────────────────────────────
+  registrarHooks() {
+    // Después de cargar datos, renderizar árbol
+    PluginManager.addHook('afterDataLoad', () => {
+      this.renderizarArbol();
+    });
+
+    // Event delegation para el árbol
+    document.getElementById('treeContainer').addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        const action = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id;
+
+        switch (action) {
+          case 'edit':
+            this.iniciarEdicion(id);
+            break;
+          case 'save':
+            this.guardarEdicion(id);
+            break;
+          case 'cancel':
+            this.cancelarEdicion(id);
+            break;
+          case 'delete':
+            this.eliminarNodo(id);
+            break;
+          case 'add-child':
+            this.abrirModalCrearNodo(id);
+            break;
+          case 'toggle-collapse':
+            this.toggleColapso(id);
+            break;
+        }
+        return;
+      }
+
+      // Seleccionar nodo al hacer clic en la card
+      const card = e.target.closest('.node-card');
+      if (card && !e.target.closest('textarea') && !e.target.closest('button')) {
+        const id = card.dataset.nodoid;
+        if (id && AppState.nodoEditando !== id) {
+          this.seleccionarNodo(id);
+        }
+      }
+    });
+
+    // Breadcrumb clicks
+    document.getElementById('breadcrumb').addEventListener('click', (e) => {
+      const item = e.target.closest('.breadcrumb-item');
+      if (item) {
+        const id = item.dataset.id;
+        if (id === 'root') {
+          AppState.nodoSeleccionado = null;
+          this.actualizarBreadcrumb();
+          this.renderizarArbol();
+        } else {
+          this.seleccionarNodo(id);
+        }
+      }
+    });
+
+    // Ir a ID
+    document.getElementById('goToId').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const id = e.target.value.trim().replace('#', '');
+        const nodo = [...AppState.nodos.values()].find(n =>
+          n.id.startsWith(id) || n.idCorto === id || n.idCorto === id.padStart(4, '0')
+        );
+        if (nodo) {
+          this.seleccionarNodo(nodo.id);
+          e.target.value = '';
+          
+          setTimeout(() => {
+            const card = document.querySelector(`[data-nodoid="${nodo.id}"]`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 100);
+        } else {
+          Toast.warning('Nodo no encontrado');
+        }
+      }
+    });
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // ATAJOS DE TECLADO
+  // ─────────────────────────────────────────────────────────────────
+  registrarAtajos() {
+    Keyboard.register('ctrl+n', () => {
+      this.abrirModalCrearNodo();
+    }, 'Nuevo nodo');
+
+    Keyboard.register('delete', () => {
+      if (AppState.nodoSeleccionado && !AppState.nodoEditando) {
+        this.eliminarNodo(AppState.nodoSeleccionado);
+      }
+    }, 'Eliminar nodo seleccionado');
+
+    Keyboard.register('enter', () => {
+      if (AppState.nodoSeleccionado && !AppState.nodoEditando) {
+        this.iniciarEdicion(AppState.nodoSeleccionado);
+      }
+    }, 'Editar nodo seleccionado');
+
+    Keyboard.register('escape', () => {
+      if (AppState.nodoEditando) {
+        this.cancelarEdicion(AppState.nodoEditando);
+      }
+    }, 'Cancelar edición');
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Sistema de Nodos Dinámicos
+// ═══════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Propiedades Personalizadas
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('propiedadesPlugin', {
+  nombre: 'Editor de Propiedades',
+  version: '1.0.0',
+  descripcion: 'Permite editar y añadir propiedades dinámicas a los nodos',
+
+  // Definición de tipos de propiedades soportados
+  TIPOS: {
+    text: { label: 'Texto', icon: '📝' },
+    textarea: { label: 'Texto Largo', icon: '📄' },
+    number: { label: 'Número', icon: '🔢' },
+    date: { label: 'Fecha', icon: '📅' },
+    checkbox: { label: 'Casilla', icon: '☑️' },
+    select: { label: 'Lista', icon: '🔽' },
+    color: { label: 'Color', icon: '🎨' },
+    url: { label: 'Enlace', icon: '🔗' }
+  },
+
+  async init() {
+    this.agregarEstilos();
+    this.registrarHooks();
+    this.extenderFuncionalidadNodos();
+  },
+
+  agregarEstilos() {
+    const styles = document.createElement('style');
+    styles.id = 'propiedades-plugin-styles';
+    styles.textContent = `
+      .props-editor-container {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--border);
+        background: rgba(0,0,0,0.1);
+        padding: 10px;
+        border-radius: var(--radius);
+      }
+      
+      .props-editor-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      
+      .prop-edit-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        align-items: center;
+        background: var(--bg-tertiary);
+        padding: 6px;
+        border-radius: var(--radius-sm);
+        flex-wrap: wrap;
+      }
+      
+      .prop-key-display {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        min-width: 80px;
+        padding: 4px;
+      }
+
+      .prop-edit-row .form-input, 
+      .prop-edit-row .form-select {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        height: 32px;
+      }
+      
+      .prop-edit-row .form-textarea {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        min-height: 60px;
+        width: 100%;
+        margin-top: 4px;
+      }
+      
+      .prop-remove-btn {
+        background: none;
+        border: none;
+        color: var(--error);
+        cursor: pointer;
+        opacity: 0.6;
+        padding: 4px;
+      }
+      
+      .prop-remove-btn:hover { opacity: 1; }
+      
+      .add-prop-panel {
+        display: flex;
+        gap: 4px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      
+      .badge-predefined {
+        font-size: 0.65rem;
+        background: var(--info);
+        color: white;
+        padding: 1px 4px;
+        border-radius: 3px;
+        margin-left: 4px;
+        opacity: 0.7;
+      }
+    `;
+    document.head.appendChild(styles);
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // INTEGRACIÓN CON NODOS PLUGIN
+  // ─────────────────────────────────────────────────────────────────
+  
+  // Extendemos la funcionalidad del plugin de nodos para inyectar lógica de guardado
+  extenderFuncionalidadNodos() {
+    const nodosPlugin = PluginManager.get('nodosPlugin');
+    if (!nodosPlugin) return;
+
+    // Guardamos la referencia original
+    const originalGuardar = nodosPlugin.guardarEdicion.bind(nodosPlugin);
+
+    // Sobrescribimos la función de guardar
+    nodosPlugin.guardarEdicion = async (id) => {
+      // 1. Recopilar propiedades del editor actual
+      const editorContainer = document.getElementById(`props-editor-${id}`);
+      if (editorContainer) {
+        const nodo = AppState.nodos.get(id);
+        const nuevasPropiedades = {};
+
+        // Recorrer inputs
+        editorContainer.querySelectorAll('[data-prop-key]').forEach(input => {
+          const key = input.dataset.propKey;
+          const type = input.dataset.propType;
+          let value;
+
+          if (type === 'checkbox') {
+            value = input.checked;
+          } else {
+            value = input.value;
+          }
+
+          nuevasPropiedades[key] = value;
+        });
+
+        // Actualizar objeto nodo en memoria antes de guardar
+        nodo.propiedades = nuevasPropiedades;
+      }
+
+      // 2. Ejecutar la función original (que guarda contenido, tags y persiste en DB)
+      await originalGuardar(id);
+    };
+    
+    console.log('✅ PropiedadesPlugin: Funcionalidad de guardado extendida');
+  },
+
+  registrarHooks() {
+    // Inyectar editor cuando la UI se actualice (si hay un nodo editándose)
+    PluginManager.addHook('afterUIUpdate', () => {
+      if (AppState.nodoEditando) {
+        this.inyectarEditor(AppState.nodoEditando);
+      }
+    });
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // LÓGICA DEL EDITOR
+  // ─────────────────────────────────────────────────────────────────
+
+  inyectarEditor(nodoId) {
+    // Verificar si ya existe para no duplicar
+    if (document.getElementById(`props-editor-${nodoId}`)) return;
+
+    const nodo = AppState.nodos.get(nodoId);
+    if (!nodo) return;
+
+    const cardContent = document.getElementById(`content-${nodoId}`);
+    if (!cardContent) return;
+
+    // Crear contenedor
+    const container = document.createElement('div');
+    container.className = 'props-editor-container';
+    container.id = `props-editor-${nodoId}`;
+    
+    this.renderizarContenidoEditor(container, nodo);
+    
+    // Insertar después del textarea
+    cardContent.parentNode.insertBefore(container, cardContent.nextSibling);
+  },
+
+  renderizarContenidoEditor(container, nodo) {
+    const tipoDef = AppState.tiposNodo.get(nodo.tipoId);
+    const propsDefinidas = tipoDef?.propiedadesPredefinidas || [];
+    const propsActuales = nodo.propiedades || {};
+
+    // Combinar propiedades definidas y ad-hoc
+    const todasLasKeys = new Set([
+      ...propsDefinidas.map(p => p.clave),
+      ...Object.keys(propsActuales)
+    ]);
+
+    let html = `
+      <div class="props-editor-title">
+        <span>Propiedades</span>
+      </div>
+      <div id="props-list-${nodo.id}">
+    `;
+
+    todasLasKeys.forEach(key => {
+      const def = propsDefinidas.find(p => p.clave === key);
+      const valor = propsActuales[key];
+      const tipoInput = def ? def.tipo : 'text'; // Default a text si es ad-hoc y no tiene metadatos guardados
+      
+      // Si es ad-hoc, no tiene definición, permitimos eliminar
+      const esPredefinida = !!def;
+
+      html += this.generarFilaPropiedad(key, valor, tipoInput, def?.opciones, esPredefinida);
+    });
+
+    html += `</div>
+      <div class="add-prop-panel">
+        <input type="text" class="form-input flex-1" id="new-prop-key-${nodo.id}" 
+               placeholder="Nueva propiedad..." style="height:30px; font-size:0.85rem">
+        <select class="form-select" id="new-prop-type-${nodo.id}" style="width:100px; height:30px; padding:0 4px">
+          ${Object.entries(this.TIPOS).map(([k, v]) => `<option value="${k}">${v.icon} ${v.label}</option>`).join('')}
+        </select>
+        <button class="btn btn-sm btn-success" id="btn-add-prop-${nodo.id}">➕</button>
+      </div>
+    `;
+
+    container.innerHTML = html;
+
+    // Event listeners
+    const btnAdd = container.querySelector(`#btn-add-prop-${nodo.id}`);
+    const inputKey = container.querySelector(`#new-prop-key-${nodo.id}`);
+    const selectType = container.querySelector(`#new-prop-type-${nodo.id}`);
+
+    // Añadir propiedad
+    btnAdd.addEventListener('click', (e) => {
+      e.preventDefault(); // Evitar submit si hay form
+      e.stopPropagation(); // Evitar propagación al card
+      
+      const key = Utils.slugify(inputKey.value);
+      if (!key) return Toast.warning('Escribe un nombre para la propiedad');
+      
+      // Verificar si existe
+      if (document.querySelector(`[data-row-key="${key}"]`)) {
+        return Toast.warning('Esta propiedad ya existe');
+      }
+
+      // Añadir fila al DOM
+      const lista = container.querySelector(`#props-list-${nodo.id}`);
+      const nuevoHtml = this.generarFilaPropiedad(key, '', selectType.value, [], false);
+      lista.insertAdjacentHTML('beforeend', nuevoHtml);
+
+      // Limpiar input
+      inputKey.value = '';
+      
+      // Re-conectar botón eliminar para la nueva fila
+      this.conectarBotonesEliminar(container, nodo.id);
+    });
+
+    // Enter en el input de nueva propiedad
+    inputKey.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        btnAdd.click();
+      }
+    });
+
+    this.conectarBotonesEliminar(container, nodo.id);
+  },
+
+  generarFilaPropiedad(key, valor, tipo, opciones = [], esPredefinida = false) {
+    let inputHtml = '';
+    const safeVal = valor !== undefined ? valor : '';
+
+    switch (tipo) {
+      case 'text':
+      case 'email':
+      case 'url':
+      case 'number':
+      case 'date':
+      case 'time':
+      case 'datetime-local':
+      case 'color':
+        inputHtml = `<input type="${tipo}" class="form-input" 
+                      value="${Utils.escapeHtml(String(safeVal))}" 
+                      data-prop-key="${key}" data-prop-type="${tipo}">`;
+        break;
+      case 'textarea':
+        inputHtml = `<textarea class="form-textarea" rows="2" 
+                      data-prop-key="${key}" data-prop-type="${tipo}">${Utils.escapeHtml(String(safeVal))}</textarea>`;
+        break;
+      case 'checkbox':
+        inputHtml = `<input type="checkbox" style="width:20px; height:20px" 
+                      ${safeVal ? 'checked' : ''} 
+                      data-prop-key="${key}" data-prop-type="${tipo}">`;
+        break;
+      case 'select':
+        inputHtml = `<select class="form-select" data-prop-key="${key}" data-prop-type="${tipo}">
+                      <option value="">-- Seleccionar --</option>
+                      ${(opciones || []).map(opt => 
+                        `<option value="${opt}" ${opt == safeVal ? 'selected' : ''}>${opt}</option>`
+                      ).join('')}
+                     </select>`;
+        break;
+      default:
+        inputHtml = `<input type="text" class="form-input" value="${Utils.escapeHtml(String(safeVal))}" 
+                      data-prop-key="${key}" data-prop-type="text">`;
+    }
+
+    return `
+      <div class="prop-edit-row" data-row-key="${key}">
+        <div class="prop-key-display">
+          ${key}
+          ${esPredefinida ? '<span class="badge-predefined" title="Predefinida">🔒</span>' : ''}
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+          ${inputHtml}
+        </div>
+        ${!esPredefinida ? `
+          <button class="prop-remove-btn" data-remove-prop="${key}">🗑️</button>
+        ` : '<div style="width:24px"></div>'}
+      </div>
+    `;
+  },
+
+  conectarBotonesEliminar(container, nodoId) {
+    container.querySelectorAll('[data-remove-prop]').forEach(btn => {
+      // Remover listeners anteriores para evitar duplicados (hack simple)
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+      
+      newBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const key = newBtn.dataset.removeProp;
+        const row = container.querySelector(`[data-row-key="${key}"]`);
+        if (row) row.remove();
+        
+        // Actualizar nodo en memoria inmediatamente para reflejar el borrado
+        const nodo = AppState.nodos.get(nodoId);
+        if (nodo && nodo.propiedades) {
+          delete nodo.propiedades[key];
+        }
+      });
+    });
+  }
+});
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Propiedades Personalizadas
+// ════
+
+
+// ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Renderizado Avanzado (Visualización)
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('renderizadoPlugin', {
+  nombre: 'Visualización Avanzada',
+  version: '1.0.0',
+  descripcion: 'Mejora la visualización del árbol con conectores y modos de vista',
+
+  config: {
+    mostrarConectores: true,
+    modoVista: 'arbol' // 'arbol' | 'lista' | 'mindmap' (futuro)
+  },
+
+  async init() {
+    this.agregarEstilos();
+    this.registrarHooks();
+    this.agregarControlesUI();
+  },
+
+  agregarEstilos() {
+    const styles = document.createElement('style');
+    styles.id = 'render-plugin-styles';
+    styles.textContent = `
+      /* Estilos para conectores visuales mejorados */
+      .tree-lines .node:not(.root)::before {
+        border-left: 2px solid var(--border);
+        transition: border-color 0.3s;
+      }
+      
+      .tree-lines .node:not(.root):hover::before {
+        border-left-color: var(--accent);
+      }
+
+      .tree-lines .node:not(.root)::after {
+        border-bottom: 2px solid var(--border);
+        transition: border-color 0.3s;
+        border-bottom-left-radius: 8px;
+      }
+
+      .tree-lines .node:not(.root):hover::after {
+        border-bottom-color: var(--accent);
+      }
+
+      /* Modo Lista (sin jerarquía visual profunda) */
+      .view-mode-list .node {
+        margin-left: 0 !important;
+      }
+      .view-mode-list .node::before,
+      .view-mode-list .node::after {
+        display: none !important;
+      }
+      .view-mode-list .node-card {
+        margin-bottom: 4px;
+      }
+
+      /* Highlight de búsqueda */
+      .highlight-match {
+        background-color: rgba(254, 202, 87, 0.4);
+        padding: 0 2px;
+        border-radius: 2px;
+      }
+    `;
+    document.head.appendChild(styles);
+    
+    // Activar clase base para líneas
+    document.getElementById('treeContainer').classList.add('tree-lines');
+  },
+
+  registrarHooks() {
+    // Interceptamos el renderizado para aplicar configuraciones de vista
+    PluginManager.addHook('afterUIUpdate', () => {
+      const container = document.getElementById('treeContainer');
+      if (!container) return;
+
+      // Aplicar modo de vista
+      if (this.config.modoVista === 'lista') {
+        container.classList.add('view-mode-list');
+      } else {
+        container.classList.remove('view-mode-list');
+      }
+    });
+  },
+
+  agregarControlesUI() {
+    // Añadir botón de cambiar vista al header
+    const actions = document.getElementById('headerActions');
+    if (!actions) return;
+
+    // Verificar si ya existe el dropdown de gestión para añadirlo ahí o crear uno nuevo
+    // Por simplicidad, añadimos un botón toggle simple
+    const btnView = document.createElement('button');
+    btnView.className = 'btn';
+    btnView.id = 'btnToggleView';
+    btnView.innerHTML = '<span>👁️</span>';
+    btnView.title = 'Cambiar Vista (Árbol/Lista)';
+    
+    btnView.addEventListener('click', () => {
+      this.toggleVista();
+    });
+
+    // Insertar antes del buscador o al final de las acciones
+    actions.appendChild(btnView);
+  },
+
+  toggleVista() {
+    this.config.modoVista = this.config.modoVista === 'arbol' ? 'lista' : 'arbol';
+    
+    const btn = document.getElementById('btnToggleView');
+    if (btn) {
+      btn.innerHTML = this.config.modoVista === 'arbol' ? '<span>👁️</span>' : '<span>📜</span>';
+    }
+
+    // Forzar re-renderizado
+    const nodosPlugin = PluginManager.get('nodosPlugin');
+    if (nodosPlugin) {
+      nodosPlugin.renderizarArbol();
+      // Toast informativo
+      Toast.info(`Vista: ${this.config.modoVista === 'arbol' ? 'Árbol Jerárquico' : 'Lista Plana'}`);
+    }
+  },
+
+  // Función utilitaria para resaltar texto (usada por búsqueda futura)
+  resaltarTexto(texto, query) {
+    if (!query) return Utils.escapeHtml(texto);
+    const regex = new RegExp(`(${Utils.escapeRegex(query)})`, 'gi');
+    return Utils.escapeHtml(texto).replace(regex, '<span class="highlight-match">$1</span>');
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Renderizado Avanzado (Visualización)
+// ════
+
+
+// ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Sistema de Capacidades
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('capacidadesPlugin', {
+  nombre: 'Sistema de Capacidades',
+  version: '1.0.0',
+  descripcion: 'Procesamiento de texto, integración API REST y capacidades avanzadas',
+
+  async init() {
+    this.agregarEstilos();
+    this.registrarHooks();
+    this.agregarBotonHeader();
+    this.crearModales();
+    await this.cargarCapacidadesPredefinidas();
+  },
+
+  agregarEstilos() {
+    const styles = document.createElement('style');
+    styles.id = 'capacidades-plugin-styles';
+    styles.textContent = `
+      .capacidad-block {
+        background: var(--bg-primary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        margin: 8px 0;
+        font-family: var(--font-mono);
+        position: relative;
+      }
+      .capacidad-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        font-size: 0.8rem;
+        color: var(--accent);
+      }
+      .capacidad-result {
+        white-space: pre-wrap;
+      }
+      .capacidad-error {
+        color: var(--error);
+        padding: 8px;
+        background: rgba(255, 0, 0, 0.1);
+        border-radius: var(--radius);
+      }
+      .api-param-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+    `;
+    document.head.appendChild(styles);
+  },
+
+  agregarBotonHeader() {
+    const actions = document.getElementById('headerActions');
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.innerHTML = '<span>⚡</span> <span>Capacidades</span>';
+    btn.onclick = () => this.abrirGestionCapacidades();
+    actions.appendChild(btn);
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // MOTOR DE PROCESAMIENTO
+  // ─────────────────────────────────────────────────────────────────
+
+  async procesarContenido(contenido, contexto = {}) {
+    if (!contenido) return '';
+    let resultado = contenido;
+    const capacidades = await DB.obtenerTodos('capacidades');
+
+    // Regex para buscar ![[c_nombre_inicio]] ... ![[c_nombre_fin]]
+    // Iteramos por todas las capacidades activas
+    for (const cap of capacidades) {
+      if (!cap.activa) continue;
+
+      const regex = new RegExp(
+        `!\\[\\[${Utils.escapeRegex(cap.marcadorInicio)}\\]\\]([\\s\\S]*?)!\\[\\[${Utils.escapeRegex(cap.marcadorFin)}\\]\\]`,
+        'g'
+      );
+
+      // Reemplazo asíncrono manual porque string.replace no soporta async/await bien
+      let match;
+      while ((match = regex.exec(resultado)) !== null) {
+        const fullMatch = match[0];
+        const innerContent = match[1];
+        let procesado;
+
+        try {
+          if (cap.tipo === 'api') {
+            procesado = await this.ejecutarApi(cap, innerContent);
+          } else {
+            // Función JS pura
+            const fn = new Function('contenido', 'contexto', cap.funcion);
+            procesado = await fn(innerContent, contexto);
+          }
+        } catch (error) {
+          procesado = `<div class="capacidad-error">⚠️ Error en ${cap.nombre}: ${error.message}</div>`;
+        }
+
+        // Reemplazar solo esta ocurrencia para evitar bucles infinitos si el output contiene marcadores
+        resultado = resultado.replace(fullMatch, procesado);
+        // Resetear regex index porque el string cambió
+        regex.lastIndex = 0; 
+      }
+    }
+
+    return resultado;
+  },
+
+  async ejecutarApi(cap, inputContent) {
+    try {
+      // Parsear inputContent si son parámetros (key=value)
+      // O usarlo como body directo si es raw
+      let bodyData = inputContent.trim();
+      let queryParams = '';
+
+      // Si definimos parámetros, intentamos parsear el input
+      // Formato esperado input: param1=valor1\nparam2=valor2
+      if (cap.parametros && cap.parametros.length > 0) {
+        const lineas = inputContent.split('\n');
+        const valores = {};
+        lineas.forEach(l => {
+          const [k, v] = l.split('=');
+          if (k && v) valores[k.trim()] = v.trim();
+        });
+
+        // Construir Query String o Body JSON
+        if (cap.metodo === 'GET') {
+          const params = new URLSearchParams(valores);
+          queryParams = `?${params.toString()}`;
+        } else {
+          // POST/PUT: Asumimos JSON por defecto
+          // Mezclar con valores por defecto
+          cap.parametros.forEach(p => {
+             if (!valores[p.nombre] && p.valorDefecto) valores[p.nombre] = p.valorDefecto;
+          });
+          bodyData = JSON.stringify(valores);
+        }
+      }
+
+      const headers = {
+        'Content-Type': 'application/json'
+      };
+      
+      // Añadir headers de seguridad guardados
+      if (cap.headers) {
+        cap.headers.forEach(h => headers[h.key] = h.value);
+      }
+
+      const response = await fetch(cap.url + queryParams, {
+        method: cap.metodo || 'GET',
+        headers: headers,
+        body: cap.metodo !== 'GET' ? bodyData : undefined
+      });
+
+      if (!response.ok) throw new Error(`API Error: ${response.status}`);
+      
+      const data = await response.json();
+      
+      // Formatear salida si hay script de post-procesamiento
+      if (cap.funcionPost) {
+        const fn = new Function('data', 'input', cap.funcionPost);
+        return fn(data, inputContent);
+      }
+
+      return `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    } catch (e) {
+      throw e;
+    }
+  },
+
+  registrarHooks() {
+    // Interceptar visualización para procesar capacidades (solo en modo lectura/preview)
+    // Por ahora, lo haremos mediante un botón "Previsualizar" que se agregará en futuros pasos.
+    // Opcionalmente, podemos procesar al renderizar si el usuario lo activa.
+    
+    // Agregamos método global para uso externo
+    window.ProcesarCapacidades = (texto) => this.procesarContenido(texto);
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // GESTIÓN Y UI
+  // ─────────────────────────────────────────────────────────────────
+
+  crearModales() {
+    // Modal Gestión
+    const modalGestion = `
+      <div class="d-flex justify-between mb-2">
+        <p class="text-secondary">Automatiza tareas y conecta APIs.</p>
+        <button class="btn btn-primary" onclick="PluginManager.get('capacidadesPlugin').abrirEditor()">
+          ➕ Nueva Capacidad
+        </button>
+      </div>
+      <div id="lista-capacidades" class="d-flex flex-column gap-1"></div>
+    `;
+
+    Modal.create({
+      id: 'modal-capacidades',
+      title: '⚡ Gestión de Capacidades',
+      content: modalGestion,
+      size: 'modal-lg'
+    });
+
+    // Modal Editor
+    const modalEditor = `
+      <div class="form-group">
+        <label class="form-label required">Nombre (ID único)</label>
+        <input type="text" id="cap-nombre" class="form-input" placeholder="ej: contar_palabras">
+      </div>
+      
+      <div class="d-flex gap-2">
+        <div class="form-group flex-1">
+          <label class="form-label">Marcador Inicio</label>
+          <input type="text" id="cap-inicio" class="form-input" placeholder="c_contar_inicio">
+        </div>
+        <div class="form-group flex-1">
+          <label class="form-label">Marcador Fin</label>
+          <input type="text" id="cap-fin" class="form-input" placeholder="c_contar_fin">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select id="cap-tipo" class="form-select" onchange="PluginManager.get('capacidadesPlugin').toggleTipoEditor()">
+          <option value="js">Script JavaScript (Local)</option>
+          <option value="api">Integración API REST</option>
+        </select>
+      </div>
+
+      <!-- Editor JS -->
+      <div id="editor-js-section">
+        <div class="form-group">
+          <label class="form-label">Código JavaScript</label>
+          <div class="form-help mb-1">Variables: <code>contenido</code>, <code>contexto</code>. Retorna string.</div>
+          <textarea id="cap-funcion" class="form-textarea font-mono" rows="6"></textarea>
+        </div>
+      </div>
+
+      <!-- Editor API -->
+      <div id="editor-api-section" class="d-none">
+        <div class="d-flex gap-2">
+          <div class="form-group" style="width: 100px">
+            <label class="form-label">Método</label>
+            <select id="api-metodo" class="form-select">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label class="form-label required">URL Endpoint</label>
+            <input type="url" id="api-url" class="form-input" placeholder="https://api.ejemplo.com/v1/resource">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Headers (Seguridad/Auth)</label>
+          <div id="api-headers-container"></div>
+          <button class="btn btn-sm mt-1" onclick="PluginManager.get('capacidadesPlugin').agregarHeaderRow()">+ Header</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Parámetros de Entrada</label>
+          <div id="api-params-container"></div>
+          <button class="btn btn-sm mt-1" onclick="PluginManager.get('capacidadesPlugin').agregarParamRow()">+ Parámetro</button>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Post-Procesamiento (JS)</label>
+          <div class="form-help mb-1">Variables: <code>data</code> (JSON respuesta), <code>input</code>. Retorna HTML/String.</div>
+          <textarea id="api-post" class="form-textarea font-mono" rows="3" placeholder="return 'Result: ' + data.value;"></textarea>
+        </div>
+      </div>
+    `;
+
+    Modal.create({
+      id: 'modal-editor-capacidad',
+      title: '🛠️ Editar Capacidad',
+      content: modalEditor,
+      size: 'modal-lg',
+      footer: `
+        <button class="btn" data-modal-close>Cancelar</button>
+        <button class="btn btn-success" onclick="PluginManager.get('capacidadesPlugin').guardarCapacidad()">💾 Guardar</button>
+      `
+    });
+  },
+
+  async cargarCapacidadesPredefinidas() {
+    const existe = await DB.contarPorIndice('capacidades', 'activa', 'true'); // Check simple
+    // Nota: contarPorIndice requiere un índice válido, aquí usamos un check simple de tamaño
+    const caps = await DB.obtenerTodos('capacidades');
+    if (caps.length > 0) return;
+
+    const predefinidas = [
+      {
+        id: Utils.generarId(),
+        nombre: 'Contar Palabras',
+        marcadorInicio: 'c_contar_inicio',
+        marcadorFin: 'c_contar_fin',
+        tipo: 'js',
+        funcion: `
+          const words = contenido.trim().split(/\\s+/).length;
+          const chars = contenido.length;
+          return \`<div class="capacidad-block">
+            <div class="capacidad-header">📊 Estadísticas</div>
+            <div>Palabras: <b>\${words}</b> | Caracteres: <b>\${chars}</b></div>
+            <hr style="margin:8px 0; border:0; border-top:1px dashed #555">
+            \${contenido}
+          </div>\`;
+        `,
+        activa: true
+      },
+      {
+        id: Utils.generarId(),
+        nombre: 'Ordenar Lista',
+        marcadorInicio: 'c_ordenar_inicio',
+        marcadorFin: 'c_ordenar_fin',
+        tipo: 'js',
+        funcion: `
+          const lines = contenido.trim().split('\\n').sort();
+          return \`<div class="capacidad-block">
+            <div class="capacidad-header">🔀 Lista Ordenada</div>
+            <ul>\${lines.map(l => \`<li>\${l}</li>\`).join('')}</ul>
+          </div>\`;
+        `,
+        activa: true
+      }
+    ];
+
+    for (const c of predefinidas) {
+      await DB.guardar('capacidades', c);
+    }
+  },
+
+  abrirGestionCapacidades() {
+    this.renderizarLista();
+    Modal.open('modal-capacidades');
+  },
+
+  async renderizarLista() {
+    const container = document.getElementById('lista-capacidades');
+    const caps = await DB.obtenerTodos('capacidades');
+    
+    container.innerHTML = caps.map(c => `
+      <div class="card d-flex justify-between align-center p-2 mb-1">
+        <div>
+          <div class="font-bold">${Utils.escapeHtml(c.nombre)} <span class="badge">${c.tipo === 'api' ? 'API' : 'JS'}</span></div>
+          <div class="text-secondary text-sm">Tag: ${c.marcadorInicio}...</div>
+        </div>
+        <div class="d-flex gap-1">
+          <button class="btn btn-sm" onclick="PluginManager.get('capacidadesPlugin').abrirEditor('${c.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="PluginManager.get('capacidadesPlugin').eliminarCapacidad('${c.id}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  },
+
+  async abrirEditor(id = null) {
+    Modal.close('modal-capacidades');
+    const modal = document.getElementById('modal-editor-capacidad');
+    
+    // Reset inputs
+    modal.querySelectorAll('input, textarea, select').forEach(el => el.value = '');
+    document.getElementById('api-headers-container').innerHTML = '';
+    document.getElementById('api-params-container').innerHTML = '';
+    
+    // Valores por defecto
+    document.getElementById('cap-tipo').value = 'js';
+    this.toggleTipoEditor();
+
+    if (id) {
+      const cap = await DB.obtener('capacidades', id);
+      if (cap) {
+        modal.dataset.editId = id;
+        document.getElementById('cap-nombre').value = cap.nombre;
+        document.getElementById('cap-inicio').value = cap.marcadorInicio;
+        document.getElementById('cap-fin').value = cap.marcadorFin;
+        document.getElementById('cap-tipo').value = cap.tipo || 'js';
+        this.toggleTipoEditor();
+
+        if (cap.tipo === 'js') {
+          document.getElementById('cap-funcion').value = cap.funcion;
+        } else {
+          document.getElementById('api-metodo').value = cap.metodo;
+          document.getElementById('api-url').value = cap.url;
+          document.getElementById('api-post').value = cap.funcionPost || '';
+          
+          if (cap.headers) cap.headers.forEach(h => this.agregarHeaderRow(h.key, h.value));
+          if (cap.parametros) cap.parametros.forEach(p => this.agregarParamRow(p));
+        }
+      }
+    } else {
+      delete modal.dataset.editId;
+      // Auto-generar marcadores al escribir nombre
+      document.getElementById('cap-nombre').oninput = (e) => {
+        const slug = Utils.slugify(e.target.value);
+        document.getElementById('cap-inicio').value = `c_${slug}_inicio`;
+        document.getElementById('cap-fin').value = `c_${slug}_fin`;
+      };
+    }
+
+    Modal.open('modal-editor-capacidad');
+  },
+
+  toggleTipoEditor() {
+    const tipo = document.getElementById('cap-tipo').value;
+    if (tipo === 'js') {
+      document.getElementById('editor-js-section').classList.remove('d-none');
+      document.getElementById('editor-api-section').classList.add('d-none');
+    } else {
+      document.getElementById('editor-js-section').classList.add('d-none');
+      document.getElementById('editor-api-section').classList.remove('d-none');
+    }
+  },
+
+  agregarHeaderRow(key = '', val = '') {
+    const container = document.getElementById('api-headers-container');
+    const div = document.createElement('div');
+    div.className = 'd-flex gap-1 mb-1 header-row';
+    div.innerHTML = `
+      <input type="text" class="form-input" placeholder="Key (ej: Authorization)" value="${key}">
+      <input type="text" class="form-input" placeholder="Value (ej: Bearer...)" value="${val}">
+      <button class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">×</button>
+    `;
+    container.appendChild(div);
+  },
+
+  agregarParamRow(param = {}) {
+    const container = document.getElementById('api-params-container');
+    const div = document.createElement('div');
+    div.className = 'api-param-row param-row';
+    div.innerHTML = `
+      <input type="text" class="form-input param-name" placeholder="Nombre" value="${param.nombre || ''}">
+      <select class="form-select param-type">
+        <option value="string" ${param.tipo === 'string' ? 'selected' : ''}>Texto</option>
+        <option value="number" ${param.tipo === 'number' ? 'selected' : ''}>Número</option>
+        <option value="boolean" ${param.tipo === 'boolean' ? 'selected' : ''}>Bool</option>
+      </select>
+      <input type="text" class="form-input param-default" placeholder="Valor defecto" value="${param.valorDefecto || ''}">
+      <button class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">×</button>
+    `;
+    container.appendChild(div);
+  },
+
+  async guardarCapacidad() {
+    const modal = document.getElementById('modal-editor-capacidad');
+    const id = modal.dataset.editId || Utils.generarId();
+    const nombre = document.getElementById('cap-nombre').value;
+    const tipo = document.getElementById('cap-tipo').value;
+    
+    if (!nombre) return Toast.error('Nombre requerido');
+
+    const capacidad = {
+      id,
+      nombre,
+      marcadorInicio: document.getElementById('cap-inicio').value,
+      marcadorFin: document.getElementById('cap-fin').value,
+      tipo,
+      activa: true,
+      creado: Utils.obtenerTimestamp()
+    };
+
+    if (tipo === 'js') {
+      capacidad.funcion = document.getElementById('cap-funcion').value;
+    } else {
+      capacidad.metodo = document.getElementById('api-metodo').value;
+      capacidad.url = document.getElementById('api-url').value;
+      capacidad.funcionPost = document.getElementById('api-post').value;
+      
+      // Recopilar headers
+      capacidad.headers = [];
+      document.querySelectorAll('.header-row').forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        if (inputs[0].value) {
+          capacidad.headers.push({ key: inputs[0].value, value: inputs[1].value });
+        }
+      });
+
+      // Recopilar parámetros
+      capacidad.parametros = [];
+      document.querySelectorAll('.param-row').forEach(row => {
+        const nombre = row.querySelector('.param-name').value;
+        if (nombre) {
+          capacidad.parametros.push({
+            nombre,
+            tipo: row.querySelector('.param-type').value,
+            valorDefecto: row.querySelector('.param-default').value
+          });
+        }
+      });
+    }
+
+    await DB.guardar('capacidades', capacidad);
+    Modal.close('modal-editor-capacidad');
+    this.abrirGestionCapacidades();
+    Toast.success('Capacidad guardada');
+  },
+
+  async eliminarCapacidad(id) {
+    if (await Modal.confirm('¿Eliminar capacidad?')) {
+      await DB.eliminar('capacidades', id);
+      this.renderizarLista();
+    }
+  }
+});
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Sistema de Capacidades
+// ════
+
+// ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Variables Globales y Secretos
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('variablesPlugin', {
+  nombre: 'Variables de Entorno',
+  version: '1.0.0',
+  descripcion: 'Gestión de secretos y variables globales para APIs y texto',
+
+  async init() {
+    this.agregarEstilos();
+    this.crearModal();
+    this.agregarBotonHeader();
+    this.extenderProcesamientoCapacidades(); // Hook crítico para APIs
+    
+    // Cargar variables iniciales si está vacío
+    const vars = await DB.obtenerTodos('configuracion');
+    if (!vars.find(v => v.clave.startsWith('var_'))) {
+      await this.guardarVariable('USER_NAME', 'Usuario');
+      await this.guardarVariable('API_BASE', 'https://jsonplaceholder.typicode.com');
+    }
+  },
+
+  agregarEstilos() {
+    const styles = document.createElement('style');
+    styles.id = 'variables-plugin-styles';
+    styles.textContent = `
+      .var-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        align-items: center;
+        background: var(--bg-tertiary);
+        padding: 8px;
+        border-radius: var(--radius);
+      }
+      .var-key {
+        font-family: var(--font-mono);
+        color: var(--accent);
+        font-weight: bold;
+      }
+      .var-value-hidden {
+        -webkit-text-security: disc;
+      }
+    `;
+    document.head.appendChild(styles);
+  },
+
+  agregarBotonHeader() {
+    // Añadirlo dentro del dropdown de gestión si existe, o al header
+    const actions = document.getElementById('headerActions');
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.innerHTML = '<span>🔑</span>';
+    btn.title = 'Variables y Secretos';
+    btn.onclick = () => this.abrirModal();
+    actions.appendChild(btn);
+  },
+
+  crearModal() {
+    const contenido = `
+      <div class="mb-2 text-secondary">
+        Define variables globales usables como <code>{{NOMBRE}}</code> en nodos y configuraciones de API.
+      </div>
+      <div id="lista-variables" class="mb-3"></div>
+      
+      <div class="form-group border-top pt-2">
+        <label class="form-label">Nueva Variable</label>
+        <div class="d-flex gap-2">
+          <input type="text" id="new-var-key" class="form-input" placeholder="CLAVE (ej: API_KEY)">
+          <input type="text" id="new-var-val" class="form-input" placeholder="Valor">
+          <button class="btn btn-success" onclick="PluginManager.get('variablesPlugin').agregarDesdeUI()">➕</button>
+        </div>
+      </div>
+    `;
+
+    Modal.create({
+      id: 'modal-variables',
+      title: '🔑 Variables de Entorno',
+      content: contenido,
+      size: 'modal-md'
+    });
+  },
+
+  async abrirModal() {
+    await this.renderizarLista();
+    Modal.open('modal-variables');
+  },
+
+  async renderizarLista() {
+    const container = document.getElementById('lista-variables');
+    const configs = await DB.obtenerTodos('configuracion');
+    const variables = configs.filter(c => c.clave.startsWith('var_'));
+
+    if (variables.length === 0) {
+      container.innerHTML = '<p class="text-center text-secondary">No hay variables definidas</p>';
+      return;
+    }
+
+    container.innerHTML = variables.map(v => {
+      const keyRaw = v.clave.replace('var_', '');
+      return `
+        <div class="var-row">
+          <div class="var-key flex-1">{{${keyRaw}}}</div>
+          <div class="flex-1 text-right text-secondary text-sm">
+            ${v.valor.length > 20 ? v.valor.substring(0,10)+'...' : v.valor}
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="PluginManager.get('variablesPlugin').eliminar('${v.clave}')">🗑️</button>
+        </div>
+      `;
+    }).join('');
+  },
+
+  async agregarDesdeUI() {
+    const keyInput = document.getElementById('new-var-key');
+    const valInput = document.getElementById('new-var-val');
+    
+    let key = keyInput.value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
+    const val = valInput.value.trim();
+
+    if (!key || !val) return Toast.warning('Completa clave y valor');
+
+    await this.guardarVariable(key, val);
+    
+    keyInput.value = '';
+    valInput.value = '';
+    this.renderizarLista();
+    Toast.success('Variable guardada');
+  },
+
+  async guardarVariable(key, valor) {
+    await DB.guardar('configuracion', { clave: `var_${key}`, valor });
+  },
+
+  async eliminar(clave) {
+    if (await Modal.confirm('¿Eliminar variable?')) {
+      await DB.eliminar('configuracion', clave);
+      this.renderizarLista();
+    }
+  },
+
+  async obtenerMapaVariables() {
+    const configs = await DB.obtenerTodos('configuracion');
+    const mapa = {};
+    configs.filter(c => c.clave.startsWith('var_')).forEach(c => {
+      mapa[c.clave.replace('var_', '')] = c.valor;
+    });
+    return mapa;
+  },
+
+  // ─────────────────────────────────────────────────────────────────
+  // INTERCEPTOR Y REEMPLAZO (CORE FUNCTIONALITY)
+  // ─────────────────────────────────────────────────────────────────
+
+  interpolator(texto, mapaVariables) {
+    if (!texto) return '';
+    return texto.replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key) => {
+      return mapaVariables[key] !== undefined ? mapaVariables[key] : match;
+    });
+  },
+
+  extenderProcesamientoCapacidades() {
+    const capsPlugin = PluginManager.get('capacidadesPlugin');
+    if (!capsPlugin) return;
+
+    // Interceptamos la ejecución de la API para inyectar variables en URL y Headers
+    const originalEjecutarApi = capsPlugin.ejecutarApi.bind(capsPlugin);
+
+    capsPlugin.ejecutarApi = async (cap, inputContent) => {
+      const variables = await this.obtenerMapaVariables();
+      
+      // 1. Interpolar en la URL
+      if (cap.url) {
+        cap.url = this.interpolator(cap.url, variables);
+      }
+
+      // 2. Interpolar en los Headers
+      if (cap.headers) {
+        cap.headers = cap.headers.map(h => ({
+          key: h.key, // Las claves de headers usualmente no llevan variables, pero se podría
+          value: this.interpolator(h.value, variables)
+        }));
+      }
+
+      // 3. Interpolar en el inputContent (body o params)
+      // Esto permite pasar {{USER_ID}} como parámetro a una capacidad
+      const inputInterpolado = this.interpolator(inputContent, variables);
+
+      // Llamar a la función original con los datos enriquecidos
+      return await originalEjecutarApi(cap, inputInterpolado);
+    };
+
+    // También interceptamos el procesarContenido global para reemplazar variables en el texto plano
+    // aunque no sean parte de una capacidad
+    const originalProcesar = capsPlugin.procesarContenido.bind(capsPlugin);
+    
+    capsPlugin.procesarContenido = async (contenido, contexto) => {
+      // Primero ejecutamos capacidades (que ahora tienen variables inyectadas)
+      let resultado = await originalProcesar(contenido, contexto);
+      
+      // Luego hacemos una pasada final para variables sueltas en el texto {{VAR}}
+      const variables = await this.obtenerMapaVariables();
+      resultado = this.interpolator(resultado, variables);
+      
+      return resultado;
+    };
+
+    console.log('✅ VariablesPlugin: Inyección de variables activada');
+  }
+});
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Variables Globales y Secretos
+// ════
+
+// ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Transclusiones y Referencias
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('transclusionesPlugin', {
+  nombre: 'Transclusiones',
+  version: '1.0.0',
+  descripcion: 'Permite incrustar nodos usando sintaxis ![[titulo]] o ![[#tag]]',
+
+  init() {
+    this.agregarEstilos();
+    this.extenderProcesamiento();
+    this.agregarBotonPreview();
+  },
+
+  agregarEstilos() {
+    const styles = document.createElement('style');
+    styles.id = 'transclusiones-styles';
+    styles.textContent = `
+      .transclusion-block {
+        border-left: 3px solid var(--accent);
+        background: rgba(233, 69, 96, 0.05);
+        padding: 8px 12px;
+        margin: 4px 0;
+        border-radius: 0 var(--radius) var(--radius) 0;
+      }
+      .transclusion-header {
+        font-size: 0.75rem;
+        color: var(--accent);
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+      }
+      .transclusion-header:hover {
+        text-decoration: underline;
+      }
+      .transclusion-content {
+        font-size: 0.95rem;
+      }
+      .preview-mode-active .node-content {
+        display: none;
+      }
+      .preview-container {
+        display: none;
+        padding: 10px;
+        background: var(--bg-tertiary);
+        border-radius: var(--radius);
+        margin-bottom: 8px;
+        white-space: pre-wrap;
+      }
+      .preview-mode-active .preview-container {
+        display: block;
+      }
+    `;
+    document.head.appendChild(styles);
+  },
+
+  agregarBotonPreview() {
+    // Botón para alternar entre código fuente y vista renderizada
+    const actions = document.getElementById('headerActions');
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.id = 'btnTogglePreview';
+    btn.innerHTML = '<span>👁️</span>'; // 👁️ / ✏️
+    btn.title = 'Alternar Vista Previa (Renderizado)';
+    
+    btn.onclick = () => this.toggleModoPreview();
+    
+    // Insertar antes de la barra de búsqueda si es posible, o al final
+    actions.appendChild(btn);
+  },
+
+  toggleModoPreview() {
+    AppState.modoPreview = !AppState.modoPreview;
+    const btn = document.getElementById('btnTogglePreview');
+    const tree = document.getElementById('treeContainer');
+    
+    if (AppState.modoPreview) {
+      btn.innerHTML = '<span>✏️</span>';
+      btn.classList.add('active');
+      tree.classList.add('preview-mode-active');
+      this.renderizarVistaPreviaGlobal();
+      Toast.info('Modo Lectura activado');
+    } else {
+      btn.innerHTML = '<span>👁️</span>';
+      btn.classList.remove('active');
+      tree.classList.remove('preview-mode-active');
+      Toast.info('Modo Edición activado');
+    }
+  },
+
+  async renderizarVistaPreviaGlobal() {
+    // Recorremos todos los nodos visibles y generamos su preview
+    const nodosVisibles = document.querySelectorAll('.node-card');
+    
+    for (const card of nodosVisibles) {
+      const id = card.dataset.nodoid;
+      const nodo = AppState.nodos.get(id);
+      if (!nodo) continue;
+
+      let previewDiv = card.querySelector('.preview-container');
+      if (!previewDiv) {
+        previewDiv = document.createElement('div');
+        previewDiv.className = 'preview-container';
+        // Insertar antes del contenido editable
+        const contentDiv = card.querySelector('.node-content');
+        card.insertBefore(previewDiv, contentDiv);
+      }
+
+      // Procesar contenido: Transclusiones -> Capacidades -> Variables
+      const procesado = await this.procesarTodo(nodo.contenido, id);
+      previewDiv.innerHTML = procesado || '<span class="text-secondary text-sm">Sin contenido</span>';
+    }
+  },
+
+  async procesarTodo(texto, nodoIdContexto) {
+    if (!texto) return '';
+
+    // 1. Resolver Transclusiones ![[...]]
+    let resultado = await this.resolverTransclusiones(texto, nodoIdContexto);
+
+    // 2. Procesar Capacidades y Variables (usando el plugin anterior)
+    // El plugin de capacidades ya incluye la inyección de variables en su hook global
+    if (window.ProcesarCapacidades) {
+      resultado = await window.ProcesarCapacidades(resultado);
+    }
+
+    return resultado;
+  },
+
+  async resolverTransclusiones(texto, nodoIdContexto, profundidad = 0) {
+    if (profundidad > 3) return texto; // Evitar recursión infinita
+
+    // Regex para ![[titulo]] o ![[#tag]]
+    const regex = /!\[\[(.*?)\]\]/g;
+    
+    // Usamos una función auxiliar para reemplazo asíncrono
+    return await this.replaceAsync(texto, regex, async (match, referencia) => {
+      referencia = referencia.trim();
+
+      // Caso A: Referencia por Tag ![[#tag]]
+      if (referencia.startsWith('#')) {
+        const tag = referencia.substring(1);
+        const nodos = [...AppState.nodos.values()].filter(n => n.tags && n.tags.includes(tag));
+        
+        if (nodos.length === 0) return `<span class="text-error text-sm">Tag no encontrado: #${tag}</span>`;
+
+        const items = await Promise.all(nodos.map(async n => {
+          // Procesar recursivamente el contenido del hijo
+          const contenidoHijo = await this.resolverTransclusiones(n.contenido, n.id, profundidad + 1);
+          return this.crearBloqueTransclusion(n, contenidoHijo);
+        }));
+
+        return items.join('');
+      }
+      
+      // Caso B: Referencia por ID o Título
+      // Prioridad: ID Exacto > ID Corto > Título Exacto > Título Parcial
+      let objetivo = AppState.nodos.get(referencia); // Por ID
+      
+      if (!objetivo) {
+        objetivo = [...AppState.nodos.values()].find(n => 
+          n.idCorto === referencia || 
+          (n.propiedades && n.propiedades.titulo === referencia) ||
+          // Fallback simple: búsqueda en contenido (asumiendo primera línea como título)
+          n.contenido.split('\n')[0].includes(referencia)
+        );
+      }
+
+      if (objetivo) {
+        const contenidoHijo = await this.resolverTransclusiones(objetivo.contenido, objetivo.id, profundidad + 1);
+        return this.crearBloqueTransclusion(objetivo, contenidoHijo);
+      }
+
+      return `<span class="text-error text-sm">Referencia no encontrada: ${referencia}</span>`;
+    });
+  },
+
+  crearBloqueTransclusion(nodo, contenidoProcesado) {
+    const titulo = nodo.propiedades?.titulo || 
+                   nodo.contenido.split('\n')[0].substring(0, 40) || 
+                   'Sin título';
+    
+    // Escapar el HTML del contenido para evitar inyección, pero permitir nuestro propio HTML de transclusión
+    // Nota: En un entorno real, usar una librería de sanitización. Aquí confiamos en el contenido interno.
+    
+    return `
+      <div class="transclusion-block">
+        <div class="transclusion-header" onclick="PluginManager.get('nodosPlugin').seleccionarNodo('${nodo.id}')">
+          <span>🔗</span> <b>${Utils.escapeHtml(titulo)}</b> <span class="text-secondary">#${nodo.idCorto}</span>
+        </div>
+        <div class="transclusion-content">
+          ${contenidoProcesado}
+        </div>
+      </div>
+    `;
+  },
+
+  // Utilidad para replace asíncrono
+  async replaceAsync(str, regex, asyncFn) {
+    const promises = [];
+    str.replace(regex, (match, ...args) => {
+      promises.push(asyncFn(match, ...args));
+      return match;
+    });
+    const data = await Promise.all(promises);
+    return str.replace(regex, () => data.shift());
+  },
+
+  extenderProcesamiento() {
+    // Hook para re-renderizar preview al guardar edición
+    PluginManager.addHook('afterNodeSave', async ({ nodo }) => {
+      if (AppState.modoPreview) {
+        // Pequeño delay para asegurar que el DOM está listo
+        setTimeout(() => this.renderizarVistaPreviaGlobal(), 50);
+      }
+    });
+  }
+});
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Transclusiones y Referencias
+// ════
+
+
+// ═══════════════════════════════════════════════════════════════════
+// 📦 PLUGIN: Autocompletado Avanzado (Tags, Emojis, Comandos)
+// ═══════════════════════════════════════════════════════════════════
+
+PluginManager.register('autocompletadoPlugin', {
+  nombre: 'Autocompletado Inteligente',
+  version: '1.0.0',
+  descripcion: 'Sugerencias para tags (#), emojis (:) y comandos (/)',
+
+  emojis: [
+    { char: '👍', name: 'thumbsup' },
+    { char: '👎', name: 'thumbsdown' },
+    { char: '😄', name: 'smile' },
+    { char: '🎉', name: 'tada' },
+    { char: '🚀', name: 'rocket' },
+    { char: '💡', name: 'bulb' },
+    { char: '📝', name: 'memo' },
+    { char: '✅', name: 'check' },
+    { char: '⚠️', name: 'warning' },
+    { char: '🔥', name: 'fire' }
+  ],
+
+  comandos: [
+    { label: 'Fecha actual', value: () => new Date().toLocaleDateString() },
+    { label: 'Hora actual', value: () => new Date().toLocaleTimeString() },
+    { label: 'Timestamp', value: () => new Date().toISOString() },
+    { label: 'Negrita', value: '**texto**', cursorOffset: -7 },
+    { label: 'Cursiva', value: '*texto*', cursorOffset: -6 },
+    { label: 'Código', value: '`código`', cursorOffset: -7 }
+  ],
+
+  async init() {
+    this.registrarHooks();
+  },
+
+  registrarHooks() {
+    // Interceptar textareas para agregar listeners
+    PluginManager.addHook('afterUIUpdate', () => {
+      document.querySelectorAll('.node-content-input').forEach(textarea => {
+        if (!textarea.dataset.advancedAutocomplete) {
+          this.attachAutocomplete(textarea);
+          textarea.dataset.advancedAutocomplete = 'true';
+        }
+      });
+    });
+  },
+
+  attachAutocomplete(textarea) {
+    const transclusiones = PluginManager.get('transclusionesPlugin');
+    if (!transclusiones) return; // Dependemos de su motor de UI
+
+    // Reutilizamos la lógica base pero expandimos triggers
+    const originalHandler = textarea.oninput; // Guardar si existiera
+
+    textarea.addEventListener('input', (e) => {
+      const cursor = textarea.selectionStart;
+      const texto = textarea.value.substring(0, cursor);
+
+      // Detectar triggers
+      const lastWord = texto.split(/[\s\n]/).pop();
+      
+      if (lastWord.startsWith('#') && lastWord.length > 1) {
+        // Modo Tags
+        const query = lastWord.substring(1);
+        this.mostrarTags(textarea, query, transclusiones);
+      } else if (lastWord.startsWith(':') && lastWord.length > 1) {
+        // Modo Emojis
+        const query = lastWord.substring(1);
+        this.mostrarEmojis(textarea, query, transclusiones);
+      } else if (lastWord.startsWith('/') && lastWord.length > 0) {
+        // Modo Comandos
+        const query = lastWord.substring(1);
+        this.mostrarComandos(textarea, query, transclusiones);
+      } else if (!texto.match(/!\[\[[^\]]*$/)) {
+        // Si no es transclusión, cerrar
+        transclusiones.ocultarAutocomplete();
+      }
+    });
+  },
+
+  mostrarTags(textarea, query, ui) {
+    // Obtener tags únicos de la BD
+    const allTags = new Set();
+    [...AppState.nodos.values()].forEach(n => {
+      if (n.tags) n.tags.forEach(t => allTags.add(t));
+    });
+
+    const matches = [...allTags].filter(t => t.toLowerCase().includes(query.toLowerCase()));
+    
+    if (matches.length === 0) {
+      ui.ocultarAutocomplete();
+      return;
+    }
+
+    this.renderDropdown(ui, textarea, matches.map(tag => ({
+      label: `#${tag}`,
+      value: tag, // Solo el tag, el # ya está escrito
+      meta: 'Tag existente'
+    })), '#');
+  },
+
+  mostrarEmojis(textarea, query, ui) {
+    const matches = this.emojis.filter(e => e.name.includes(query.toLowerCase()));
+    
+    if (matches.length === 0) {
+      ui.ocultarAutocomplete();
+      return;
+    }
+
+    this.renderDropdown(ui, textarea, matches.map(e => ({
+      label: `${e.char} :${e.name}:`,
+      value: e.char,
+      meta: 'Emoji'
+    })), ':', true); // replaceTrigger=true para borrar el :texto:
+  },
+
+  mostrarComandos(textarea, query, ui) {
+    const matches = this.comandos.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+    
+    if (matches.length === 0) {
+      ui.ocultarAutocomplete();
+      return;
+    }
+
+    this.renderDropdown(ui, textarea, matches.map(c => ({
+      label: c.label,
+      value: c.value,
+      meta: 'Comando',
+      cursorOffset: c.cursorOffset
+    })), '/', true);
+  },
+
+  renderDropdown(ui, textarea, items, triggerChar, replaceFullTrigger = false) {
+    // Reutilizar UI del plugin de transclusiones
+    if (!ui.autocompleteDropdown) {
+      ui.autocompleteDropdown = document.createElement('div');
+      ui.autocompleteDropdown.className = 'autocomplete-dropdown';
+      document.body.appendChild(ui.autocompleteDropdown);
+    }
+
+    ui.autocompleteDropdown.innerHTML = items.map((item, index) => `
+      <div class="autocomplete-item" data-index="${index}">
+        <div class="autocomplete-item-title">${Utils.escapeHtml(item.label)}</div>
+        <div class="autocomplete-item-meta">${Utils.escapeHtml(item.meta)}</div>
+      </div>
+    `).join('');
+
+    // Posicionar
+    const rect = textarea.getBoundingClientRect();
+    // Cálculo aproximado de posición del cursor (mejora posible con librería externa)
+    ui.autocompleteDropdown.style.position = 'absolute';
+    ui.autocompleteDropdown.style.left = `${rect.left}px`;
+    ui.autocompleteDropdown.style.top = `${rect.bottom + 4}px`;
+
+    ui.autocompleteActivo = true;
+    ui.autocompleteSeleccionado = 0;
+    ui.resaltarSeleccion();
+
+    // Sobrescribir el método de selección temporalmente
+    const originalSelection = ui.seleccionarAutocomplete; // Backup
+    
+    ui.seleccionarAutocomplete = () => {
+      const selectedItem = items[ui.autocompleteSeleccionado];
+      if (!selectedItem) return;
+
+      let valorFinal = selectedItem.value;
+      if (typeof valorFinal === 'function') valorFinal = valorFinal();
+
+      const cursor = textarea.selectionStart;
+      const texto = textarea.value;
+      
+      // Encontrar dónde empezó el trigger
+      const lastSpace = texto.lastIndexOf(' ', cursor - 1);
+      const startPos = lastSpace === -1 ? 0 : lastSpace + 1;
+      
+      const prefix = texto.substring(0, startPos);
+      const suffix = texto.substring(cursor);
+      
+      // Si replaceFullTrigger es false (ej tags), mantenemos el #
+      // Si es true (ej emojis), reemplazamos todo :smile: por 😄
+      let replacement = valorFinal;
+      if (!replaceFullTrigger) {
+         // Ya existe el #, solo añadimos el texto
+         replacement = triggerChar + valorFinal;
+      }
+
+      textarea.value = prefix + replacement + ' ' + suffix;
+      
+      const newCursorPos = prefix.length + replacement.length + 1 + (selectedItem.cursorOffset || 0);
+      textarea.selectionStart = textarea.selectionEnd = newCursorPos;
+      
+      textarea.focus();
+      ui.ocultarAutocomplete();
+      
+      // Restaurar original
+      ui.seleccionarAutocomplete = originalSelection;
+    };
+
+    // Event listeners Click
+    ui.autocompleteDropdown.querySelectorAll('.autocomplete-item').forEach((div, idx) => {
+      div.addEventListener('click', () => {
+        ui.autocompleteSeleccionado = idx;
+        ui.seleccionarAutocomplete();
+      });
+    });
+  }
+});
+// ═══════════════════════════════════════════════════════════════════
+// FIN PLUGIN: Autocompletado Avanzado (Tags, Emojis, Comandos)
+// ════
+
+
+  </script>
+</body>
+</html>

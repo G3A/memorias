@@ -1,0 +1,702 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editor de Modelos Preconceptuales</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        #container {
+            display: flex;
+            gap: 20px;
+        }
+
+        #toolbox {
+            width: 250px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #canvas {
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            flex-grow: 1;
+            height: 600px;
+            position: relative;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .tool-button {
+            width: 100%;
+            margin: 5px 0;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .tool-button:hover {
+            background-color: #45a049;
+        }
+
+        .element {
+            position: absolute;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: move;
+            user-select: none;
+            z-index: 1;
+            background-color: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .element:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .concept {
+            background-color: #e3f2fd;
+            border: 2px solid #2196F3;
+        }
+
+        .relationship {
+            background-color: #f3e5f5;
+            border: 2px solid #9c27b0;
+            font-style: italic;
+        }
+
+        .selected {
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+        }
+
+        #tutorial {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #help-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .status-bar {
+            background-color: #f8f9fa;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .delete-button {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            display: none;
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        .element:hover .delete-button {
+            display: block;
+        }
+
+        .connection-line {
+            position: absolute;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .action-option {
+            padding: 5px;
+            margin: 5px 0;
+            background-color: #f5f5f5;
+            border-radius: 3px;
+        }
+		
+		.connection-line {
+    position: absolute;
+    height: 2px;
+    background-color: #666;
+    transform-origin: left center;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.element {
+    z-index: 1;
+    background-color: white;
+    position: relative;
+}
+    </style>
+</head>
+<body>
+    <h1>Editor de Modelos Preconceptuales</h1>
+    
+    <div class="status-bar">
+        Herramienta actual: <span id="current-tool">Ninguna</span>
+    </div>
+
+    <div id="container">
+        <div id="toolbox">
+            <h3>Herramientas</h3>
+            <button class="tool-button" onclick="setTool('concept')">Agregar Concepto</button>
+            <button class="tool-button" onclick="setTool('relationship')">Agregar Relación</button>
+            <button class="tool-button" onclick="setTool('connection')">Agregar Conexión</button>
+            <button class="tool-button" onclick="loadExample()">Cargar Ejemplo</button>
+            <button class="tool-button" onclick="clearCanvas()">Limpiar Canvas</button>
+        </div>
+        
+        <div id="canvas"></div>
+    </div>
+
+    <div id="tutorial">
+        <h3>Tutorial:</h3>
+        <ol>
+            <li>Seleccione una herramienta del panel izquierdo</li>
+            <li>Haga clic en el canvas para agregar el elemento</li>
+            <li>Arrastre los elementos para moverlos</li>
+            <li>Para eliminar un elemento, pase el mouse sobre él y haga clic en la X</li>
+            <li>Use el botón "Cargar Ejemplo" para ver un modelo de ejemplo</li>
+        </ol>
+    </div>
+
+    <button id="help-button" onclick="showHelp()">Ayuda</button>
+
+    <script>
+        let currentTool = '';
+        let isDragging = false;
+        let selectedElement = null;
+        let offset = { x: 0, y: 0 };
+        let canvasClicked = false;
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.getElementById('current-tool').textContent = tool.charAt(0).toUpperCase() + tool.slice(1);
+        }
+
+function drawConnections() {
+    const canvas = document.getElementById('canvas');
+    // Limpiar conexiones existentes
+    document.querySelectorAll('.connection-line').forEach(el => el.remove());
+
+    const connections = [
+        { from: 'estudiante', to: 'matricula', via: 'rel1' },
+        { from: 'matricula', to: 'curso', via: 'rel2' },
+        { from: 'profesor', to: 'curso', via: 'rel3' },
+        { from: 'estudiante', to: 'nota', via: 'rel4' }
+    ];
+
+    connections.forEach(conn => {
+        const fromEl = document.getElementById(conn.from);
+        const toEl = document.getElementById(conn.to);
+        
+        if (fromEl && toEl) {
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+
+            // Calcular puntos de inicio y fin
+            const x1 = fromRect.left + fromRect.width/2 - canvasRect.left;
+            const y1 = fromRect.top + fromRect.height/2 - canvasRect.top;
+            const x2 = toRect.left + toRect.width/2 - canvasRect.left;
+            const y2 = toRect.top + toRect.height/2 - canvasRect.top;
+
+            // Crear línea
+            const line = document.createElement('div');
+            line.className = 'connection-line';
+            
+            // Calcular longitud y ángulo de la línea
+            const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+
+            // Aplicar estilos a la línea
+            line.style.width = `${length}px`;
+            line.style.left = `${x1}px`;
+            line.style.top = `${y1}px`;
+            line.style.transform = `rotate(${angle}deg)`;
+
+            canvas.appendChild(line);
+        }
+    });
+}
+
+        function createElement(e) {
+            if (!currentTool || !canvasClicked) return;
+
+            const canvas = document.getElementById('canvas');
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const element = document.createElement('div');
+            element.className = `element ${currentTool}`;
+            element.style.left = x + 'px';
+            element.style.top = y + 'px';
+
+            let text = '';
+            if (currentTool === 'concept') {
+                text = prompt('Ingrese el nombre del concepto:');
+            } else if (currentTool === 'relationship') {
+                text = prompt('Ingrese el nombre de la relación:');
+            }
+
+            if (text) {
+                element.textContent = text;
+                
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'delete-button';
+                deleteButton.textContent = '×';
+                deleteButton.onclick = function(e) {
+                    e.stopPropagation();
+                    if (confirm('¿Está seguro que desea eliminar este elemento?')) {
+                        element.remove();
+                        drawConnections();
+                    }
+                };
+                element.appendChild(deleteButton);
+
+                element.addEventListener('mousedown', startDragging);
+                element.addEventListener('click', function() {
+                    showElementInfo(element.id);
+                });
+                canvas.appendChild(element);
+            }
+
+            canvasClicked = false;
+        }
+
+        function startDragging(e) {
+            if (e.target.className.includes('delete-button')) return;
+            
+            isDragging = true;
+            selectedElement = e.target;
+            const rect = selectedElement.getBoundingClientRect();
+            offset = {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+
+            document.querySelectorAll('.element').forEach(el => el.classList.remove('selected'));
+            selectedElement.classList.add('selected');
+        }
+
+        function stopDragging() {
+            isDragging = false;
+            if (selectedElement) {
+                selectedElement.classList.remove('selected');
+            }
+            selectedElement = null;
+            drawConnections();
+        }
+
+        function drag(e) {
+            if (!isDragging || !selectedElement) return;
+
+            const canvas = document.getElementById('canvas');
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left - offset.x;
+            const y = e.clientY - rect.top - offset.y;
+
+            const maxX = canvas.clientWidth - selectedElement.offsetWidth;
+            const maxY = canvas.clientHeight - selectedElement.offsetHeight;
+
+            selectedElement.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+            selectedElement.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+            
+            drawConnections();
+        }
+
+        function showElementInfo(id) {
+            const infoMap = {
+                'estudiante': {
+                    title: 'Estudiante',
+                    description: 'Representa a un alumno matriculado en la universidad',
+                    actions: [
+                        {
+                            id: 1,
+                            name: 'Ver información personal',
+                            description: 'Muestra los datos personales del estudiante como nombre, ID, carrera, etc.',
+                            action: () => {
+                                alert(`Información Personal del Estudiante:
+- ID: 12345
+- Nombre: Juan Pérez
+- Carrera: Ingeniería
+- Semestre: 5to
+- Email: juan.perez@universidad.edu
+- Estado: Activo`);
+                            }
+                        },
+                        {
+                            id: 2,
+                            name: 'Ver cursos matriculados',
+                            description: 'Muestra la lista de cursos en los que está matriculado el estudiante',
+                            action: () => {
+                                alert(`Cursos Matriculados:
+1. Programación Básica (CS101)
+   - Horario: Lunes y Miércoles 8:00-10:00
+   - Profesor: Dr. García
+   - Estado: En curso
+
+2. Matemáticas Discretas (MA202)
+   - Horario: Martes y Jueves 10:00-12:00
+   - Profesor: Dra. López
+   - Estado: En curso`);
+                            }
+                        },
+                        {
+                            id: 3,
+                            name: 'Ver historial académico',
+                            description: 'Muestra el historial completo de cursos y calificaciones',
+                            action: () => {
+                                alert(`Historial Académico:
+Promedio General: 16.5
+
+Semestre anterior:
+- Introducción a la Computación: 17
+- Cálculo I: 16
+- Física Básica: 15
+
+Semestre actual:
+- Programación Básica: En curso
+- Matemáticas Discretas: En curso`);
+                            }
+                        }
+                    ]
+                },
+                'curso': {
+                    title: 'Curso',
+                    description: 'Asignatura académica disponible para matrícula',
+                    actions: [
+                        {
+                            id: 1,
+                            name: 'Ver contenido del curso',
+                            description: 'Muestra el syllabus y contenido detallado del curso',
+                            action: () => {
+                                alert(`Contenido del Curso: Programación Básica
+
+Unidad 1: Introducción
+- Conceptos básicos de programación
+- Algoritmos y pseudocódigo
+- Estructura de un programa
+
+Unidad 2: Estructuras de Control
+- Condicionales
+- Bucles
+- Funciones
+
+Unidad 3: Estructuras de Datos
+- Arrays
+- Matrices
+- Listas`);
+                            }
+                        },
+                        {
+                            id: 2,
+                            name: 'Ver horarios disponibles',
+                            description: 'Muestra los horarios y secciones disponibles',
+                            action: () => {
+                                alert(`Horarios Disponibles:
+
+Sección 1:
+- Lunes y Miércoles 8:00-10:00
+- Profesor: Dr. García
+- Cupos: 5/30
+
+Sección 2:
+- Martes y Jueves 14:00-16:00
+- Profesor: Dra. López
+- Cupos: 12/30`);
+                            }
+                        }
+                    ]
+                },
+                'profesor': {
+                    title: 'Profesor',
+                    description: 'Docente encargado de impartir cursos',
+                    actions: [
+                        {
+                            id: 1,
+                            name: 'Ver información del profesor',
+                            description: 'Muestra los datos del profesor',
+                            action: () => {
+                                alert(`Información del Profesor:
+- ID: P001
+- Nombre: Dr. García
+- Departamento: Computación
+- Especialidad: Programación
+- Email: garcia@universidad.edu
+- Oficina: 305B`);
+                            }
+                        },
+                        {
+                            id: 2,
+                            name: 'Ver cursos asignados',
+                            description: 'Muestra los cursos que imparte el profesor',
+                            action: () => {
+                                alert(`Cursos Asignados:
+1. Programación Básica
+   - Sección: 001
+   - Horario: Lunes y Miércoles 8:00-10:00
+   - Estudiantes: 25
+
+2. Estructuras de Datos
+   - Sección: 002
+   - Horario: Martes y Jueves 10:00-12:00
+   - Estudiantes: 30`);
+                            }
+                        }
+                    ]
+                },
+                'matricula': {
+                    title: 'Matrícula',
+                    description: 'Registro de inscripción de estudiantes en cursos',
+                    actions: [
+                        {
+                            id: 1,
+                            name: 'Ver detalles de matrícula',
+                            description: 'Muestra información detallada de la matrícula',
+                            action: () => {
+                                alert(`Detalles de Matrícula:
+- ID Matrícula: M2023-001
+- Estudiante: Juan Pérez
+- Curso: Programación Básica
+- Fecha: 15/08/2023
+- Estado: Activa
+- Período: 2023-2`);
+                            }
+                        },
+                        {
+                            id: 2,
+                            name: 'Ver estado de pago',
+                            description: 'Muestra el estado de pago de la matrícula',
+                            action: () => {
+                                alert(`Estado de Pago:
+- Monto: $500
+- Estado: Pagado
+- Fecha de pago: 10/08/2023
+- Método: Tarjeta de crédito
+- Comprobante: #12345`);
+                            }
+                        }
+                    ]
+                },
+                'nota': {
+                    title: 'Nota',
+                    description: 'Calificaciones y evaluaciones de los estudiantes',
+                    actions: [
+                        {
+                            id: 1,
+                            name: 'Ver calificaciones',
+                            description: 'Muestra las calificaciones del estudiante',
+                            action: () => {
+                                alert(`Calificaciones:
+Curso: Programación Básica
+
+- Parcial 1: 15/20
+- Parcial 2: 18/20
+- Trabajos: 17/20
+- Proyecto Final: 19/20
+- Promedio Final: 17.25`);
+                            }
+                        },
+                        {
+                            id: 2,
+                            name: 'Ver evaluaciones pendientes',
+                            description: 'Muestra las evaluaciones próximas',
+                            action: () => {
+                                alert(`Evaluaciones Pendientes:
+1. Examen Final
+   - Fecha: 15/12/2023
+   - Hora: 10:00
+   - Aula: 201
+   - Peso: 40%
+
+2. Proyecto Final
+   - Entrega: 10/12/2023
+   - Tipo: Grupal
+   - Peso: 30%`);
+                            }
+                        }
+                    ]
+                }
+            };
+
+            const info = infoMap[id];
+            if (!info) return;
+
+            let message = `=== ${info.title.toUpperCase()} ===\n`;
+            message += `\nDescripción: ${info.description}\n`;
+            message += '\nAcciones disponibles:\n';
+            
+            info.actions.forEach(action => {
+                message += `${action.id}. ${action.name}\n`;
+                message += `   ${action.description}\n`;
+            });
+            
+            const response = prompt(`${message}\n\nSeleccione una acción (1-${info.actions.length}, 0 para cancelar):`);
+            
+            if (response && response !== '0') {
+                const selectedAction = info.actions.find(action => action.id === parseInt(response));
+                if (selectedAction) {
+                    selectedAction.action();
+                } else {
+                    alert('Opción no válida');
+                }
+            }
+        }
+
+        function loadExample() {
+            if (!confirm('Se cargará un ejemplo interactivo de un sistema de matrícula universitaria. ¿Desea continuar?')) {
+                return;
+            }
+            
+            clearCanvas();
+            const canvas = document.getElementById('canvas');
+            
+            const elements = [
+                { type: 'concept', text: 'Estudiante', x: 50, y: 50, id: 'estudiante' },
+                { type: 'concept', text: 'Curso', x: 350, y: 50, id: 'curso' },
+                { type: 'concept', text: 'Profesor', x: 200, y: 200, id: 'profesor' },
+                { type: 'concept', text: 'Matrícula', x: 200, y: 50, id: 'matricula' },
+                { type: 'concept', text: 'Nota', x: 350, y: 200, id: 'nota' },
+                { type: 'relationship', text: 'tiene', x: 125, y: 50, id: 'rel1' },
+                { type: 'relationship', text: 'pertenece a', x: 275, y: 50, id: 'rel2' },
+                { type: 'relationship', text: 'dicta', x: 275, y: 200, id: 'rel3' },
+                { type: 'relationship', text: 'obtiene', x: 125, y: 200, id: 'rel4' }
+            ];
+
+            elements.forEach(item => {
+                const element = document.createElement('div');
+                element.className = `element ${item.type}`;
+                element.id = item.id;
+                element.style.left = item.x + 'px';
+                element.style.top = item.y + 'px';
+                element.textContent = item.text;
+
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'delete-button';
+                deleteButton.textContent = '×';
+                deleteButton.onclick = function(e) {
+                    e.stopPropagation();
+                    if (confirm('¿Está seguro que desea eliminar este elemento?')) {
+                        element.remove();
+                        drawConnections();
+                    }
+                };
+
+                element.title = `Clic para ver detalles de ${item.text}`;
+                element.appendChild(deleteButton);
+                element.addEventListener('mousedown', startDragging);
+                element.addEventListener('click', function() {
+                    showElementInfo(item.id);
+                });
+                canvas.appendChild(element);
+            });
+
+            setTimeout(drawConnections, 100);
+
+            showWelcomeMessage();
+        }
+
+        function clearCanvas() {
+            if (confirm('¿Está seguro que desea limpiar el canvas?')) {
+                document.getElementById('canvas').innerHTML = '';
+            }
+        }
+
+        function showWelcomeMessage() {
+            alert(`Bienvenido al ejemplo interactivo del Sistema de Matrícula Universitaria
+
+Este modelo preconceptual representa:
+- Gestión de estudiantes y sus matrículas
+- Asignación de profesores a cursos
+- Control de notas y evaluaciones
+
+Para interactuar:
+1. Haga clic en cualquier elemento para ver sus detalles y opciones
+2. Arrastre los elementos para reorganizar el modelo
+3. Explore las relaciones entre conceptos
+4. Use los botones X para eliminar elementos`);
+        }
+
+        function showHelp() {
+            alert(`Guía de uso del Editor de Modelos Preconceptuales:
+
+1. Para agregar un concepto:
+   - Seleccione "Agregar Concepto"
+   - Haga clic en el canvas
+   - Ingrese el nombre del concepto
+
+2. Para agregar una relación:
+   - Seleccione "Agregar Relación"
+   - Haga clic en el canvas
+   - Ingrese el nombre de la relación
+
+3. Para mover elementos:
+   - Haga clic y arrastre cualquier elemento
+
+4. Para eliminar elementos:
+   - Pase el mouse sobre el elemento
+   - Haga clic en la X roja
+
+5. Para ver detalles:
+   - Haga clic en cualquier elemento
+   - Seleccione una opción del menú
+
+6. Para ver un ejemplo:
+   - Haga clic en "Cargar Ejemplo"
+
+7. Para limpiar el canvas:
+   - Haga clic en "Limpiar Canvas"`);
+        }
+
+        const canvas = document.getElementById('canvas');
+        canvas.addEventListener('mousedown', function() {
+            canvasClicked = true;
+        });
+        canvas.addEventListener('click', createElement);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDragging);
+    </script>
+</body>
+</html>

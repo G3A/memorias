@@ -1,0 +1,9 @@
+<div id="request-details" xmlns:th="http://www.thymeleaf.org">
+    <h3 th:text="${request.name}"></h3>
+    <p>Type: <span th:text="${request.type}"></span></p>
+    <p>Status: <span th:text="${request.state}"></span></p>
+    <div>
+        <button hx-post="/requests/${request.id}/approve" hx-target="#task-container" hx-swap="outerHTML">Approve</button>
+        <button hx-post="/requests/${request.id}/reject" hx-target="#task-container" hx-swap="outerHTML">Reject</button>
+    </div>
+</div>

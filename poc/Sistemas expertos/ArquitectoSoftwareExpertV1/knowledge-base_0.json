@@ -1,0 +1,251 @@
+{
+  "phaseOrder": {
+    "Fundamentos": 1,
+    "Persistencia": 2,
+    "CQRS y Datos": 3,
+    "Java 21 / Runtime": 4,
+    "Observabilidad": 5,
+    "Resiliencia": 6,
+    "Seguridad": 7,
+    "Deployment": 8
+  },
+  "baseComponents": [
+    {
+      "phase": "Fundamentos",
+      "item": "Arquitectura Hexagonal: Separar Domain, Application e Infrastructure",
+      "priority": "high",
+      "tags": ["required"]
+    },
+    {
+      "phase": "Observabilidad",
+      "item": "Actuator + Micrometer para métricas base",
+      "priority": "medium",
+      "tags": ["recommended"]
+    }
+  ],
+  "phases": [
+    {
+      "name": "Tipo de Sistema",
+      "questions": [
+        {
+          "id": "SYS_TYPE",
+          "title": "Naturaleza del Sistema",
+          "context": "Escenario: Como arquitecto, necesito definir el estilo arquitectónico base.",
+          "description": "¿Cuál es el flujo principal de datos y escala esperada?",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Monolito Modular (Fácil despliegue, alta cohesión)",
+              "infers": [
+                {
+                  "phase": "Fundamentos",
+                  "item": "Spring Modulith para verificar límites de módulos",
+                  "priority": "high",
+                  "tags": ["java21"]
+                }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Microservicios (Escala independiente, equipos distribuidos)",
+              "infers": [
+                {
+                  "phase": "Deployment",
+                  "item": "Spring Cloud Gateway + Eureka/Consul",
+                  "priority": "high",
+                  "tags": ["cloud"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persistencia y Estado",
+      "questions": [
+        {
+          "id": "DATA_MODEL",
+          "title": "Modelo de Datos",
+          "context": "Escenario: Dado que el sistema maneja información estructurada...",
+          "description": "¿Qué tipo de consistencia y estructura requiere el negocio?",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "REL",
+              "label": "Relacional (Transacciones ACID, SQL)",
+              "infers": [
+                {
+                  "phase": "Persistencia",
+                  "item": "HikariCP + PostgreSQL/MySQL con transaccionalidad declarativa",
+                  "priority": "high"
+                },
+                {
+                  "phase": "Persistencia",
+                  "item": "Flyway/Liquibase para migraciones de BD",
+                  "priority": "high"
+                }
+              ]
+            },
+            {
+              "key": "EVT",
+              "label": "Event Sourcing (Auditoría total, historial de cambios)",
+              "infers": [
+                {
+                  "phase": "CQRS y Datos",
+                  "item": "Event Store (Axon o Kafka) para persistencia de eventos",
+                  "priority": "high"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Concurrencia y Performance",
+      "questions": [
+        {
+          "id": "CONC_TYPE",
+          "title": "Gestión de Carga",
+          "context": "Escenario: Cuando el sistema recibe miles de peticiones simultáneas de I/O...",
+          "description": "¿Cómo debería el sistema manejar el bloqueo de hilos?",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "VT",
+              "label": "Virtual Threads (Java 21 Project Loom - Alta concurrencia I/O)",
+              "infers": [
+                {
+                  "phase": "Java 21 / Runtime",
+                  "item": "Habilitar hilos virtuales: `spring.threads.virtual.enabled=true`",
+                  "priority": "high",
+                  "tags": ["java21"]
+                },
+                {
+                  "phase": "Java 21 / Runtime",
+                  "item": "Uso de ScopedValues para propagación de contexto",
+                  "priority": "medium",
+                  "tags": ["java21"]
+                }
+              ]
+            },
+            {
+              "key": "REA",
+              "label": "Programación Reactiva (Project Reactor - Streaming)",
+              "infers": [
+                {
+                  "phase": "Java 21 / Runtime",
+                  "item": "Spring WebFlux + R2DBC (Persistencia no bloqueante)",
+                  "priority": "high"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Resiliencia de Negocio",
+      "questions": [
+        {
+          "id": "RES_STRAT",
+          "title": "Estrategia ante Fallos",
+          "context": "Escenario: Si un servicio externo falla o responde lento...",
+          "description": "¿Qué mecanismo de defensa debe activarse?",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "CB",
+              "label": "Circuit Breaker (Cortar flujo ante errores)",
+              "infers": [
+                {
+                  "phase": "Resiliencia",
+                  "item": "Resilience4j CircuitBreaker en Feign/WebClient",
+                  "priority": "high"
+                }
+              ]
+            },
+            {
+              "key": "RT",
+              "label": "Retry (Reintentar con backoff exponencial)",
+              "infers": [
+                {
+                  "phase": "Resiliencia",
+                  "item": "Resilience4j Retry con jitter decorer",
+                  "priority": "medium"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Seguridad",
+      "questions": [
+        {
+          "id": "AUTH_TYPE",
+          "title": "Identidad y Acceso",
+          "context": "Escenario: Cuando un usuario intenta acceder a recursos protegidos...",
+          "description": "¿Cómo se valida la identidad?",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "OIDC",
+              "label": "OAuth2 / OpenID Connect (Keycloak, Auth0, Okta)",
+              "infers": [
+                {
+                  "phase": "Seguridad",
+                  "item": "Spring Security Resource Server + JWT Validation",
+                  "priority": "high"
+                }
+              ]
+            },
+            {
+              "key": "API",
+              "label": "API Keys / Tokens Internos",
+              "infers": [
+                {
+                  "phase": "Seguridad",
+                  "item": "Custom AuthenticationFilter para validación de Headers",
+                  "priority": "medium"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "condition": {
+        "SYS_TYPE": ["B"],
+        "RES_STRAT": ["CB"]
+      },
+      "infer": [
+        {
+          "phase": "Observabilidad",
+          "item": "Distributed Tracing con OpenTelemetry y Jaeger",
+          "priority": "high",
+          "tags": ["required"]
+        }
+      ]
+    },
+    {
+      "condition": {
+        "CONC_TYPE": ["VT"]
+      },
+      "infer": [
+        {
+          "phase": "Java 21 / Runtime",
+          "item": "Optimizar Pool de JDBC: Evitar 'Thread Pinning' eliminando bloques synchronized",
+          "priority": "high",
+          "tags": ["performance"]
+        }
+      ]
+    }
+  ]
+}

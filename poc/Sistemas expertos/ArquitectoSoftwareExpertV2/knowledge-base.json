@@ -1,0 +1,1635 @@
+{
+  "version": "2.0.0",
+  "name": "Arquitecto BDD - Base de Conocimiento",
+  "description": "Sistema experto para diseño de arquitecturas Java 21 + Spring Boot basado en BDD",
+  
+  "phases": [
+    {
+      "id": "discovery",
+      "name": "🎯 Descubrimiento del Proyecto",
+      "description": "Contexto general y tipo de sistema a construir",
+      "questions": [
+        {
+          "id": "Q001",
+          "title": "Tipo de Sistema",
+          "given": "estamos iniciando un nuevo proyecto de software",
+          "when": "definimos el tipo de sistema a construir",
+          "then": "el arquitecto determinará el patrón base y tecnologías apropiadas",
+          "description": "¿Qué tipo de sistema vas a construir?",
+          "help": "Esta decisión afectará la estructura base del proyecto y las dependencias principales.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "API REST / Backend Services",
+              "description": "Servicios web que exponen APIs RESTful",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar Spring Web MVC", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar controladores REST con @RestController", "priority": "high", "tags": ["required"] },
+                { "phase": "25. Documentación", "item": "Configurar SpringDoc OpenAPI 3", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Microservicios",
+              "description": "Sistema distribuido con múltiples servicios independientes",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar Spring Cloud", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar Service Discovery (Eureka/Consul)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar API Gateway (Spring Cloud Gateway)", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar Circuit Breaker entre servicios", "priority": "high", "tags": ["required"] },
+                { "phase": "14. Propagación de Contexto", "item": "Propagar trace context entre servicios", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Monolito Modular",
+              "description": "Aplicación única con módulos bien definidos y bajo acoplamiento",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar Spring Modulith", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Definir módulos con boundaries claros", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar comunicación entre módulos via eventos", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "22. Testing", "item": "Configurar tests de arquitectura modular con @ApplicationModuleTest", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Sistema de Procesamiento Batch",
+              "description": "Procesamiento de grandes volúmenes de datos en lotes",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar Spring Batch", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Definir Jobs, Steps y Tasklets", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar JobRepository para persistencia de estado", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Implementar métricas de batch (items procesados, errores, duración)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Sistema Event-Driven",
+              "description": "Arquitectura basada en eventos y mensajería asíncrona",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Configurar broker de mensajes (Kafka/RabbitMQ)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar Event Sourcing (opcional)", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "21. Mensajería", "item": "Configurar producers y consumers", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Implementar Outbox Pattern para consistencia", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Backend para App Móvil (BFF)",
+              "description": "Backend optimizado para aplicaciones móviles",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Implementar patrón BFF (Backend for Frontend)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Optimizar payloads para mobile", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar cache agresivo para reducir latencia", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Configurar OAuth2 con refresh tokens para mobile", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q002",
+          "title": "Escala del Sistema",
+          "given": "conocemos el tipo de sistema",
+          "when": "definimos la escala esperada",
+          "then": "ajustaremos las decisiones de infraestructura y patrones",
+          "description": "¿Cuál es la escala esperada del sistema?",
+          "help": "Esto influye en decisiones de cache, base de datos, y patrones de escalabilidad.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Pequeña (< 100 usuarios concurrentes)",
+              "description": "Sistema interno o MVP con carga limitada",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar pool de conexiones pequeño (5-10)", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Mediana (100 - 1,000 usuarios concurrentes)",
+              "description": "Aplicación empresarial típica",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar pool de conexiones medio (20-50)", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar cache local con Caffeine", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Habilitar Virtual Threads para mejor throughput", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Grande (1,000 - 10,000 usuarios concurrentes)",
+              "description": "Aplicación de alto tráfico",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Configurar réplicas de lectura", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar cache distribuido con Redis", "priority": "high", "tags": ["required"] },
+                { "phase": "9. Virtual Threads", "item": "Habilitar Virtual Threads", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar rate limiting", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar auto-scaling horizontal", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Muy Grande (> 10,000 usuarios concurrentes)",
+              "description": "Sistema de escala internet",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Implementar sharding de base de datos", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Implementar cache multinivel (L1 + L2)", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Configurar Redis Cluster", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar todos los patrones de resiliencia", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Usar mensajería para desacoplar operaciones", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar Kubernetes con HPA", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q003",
+          "title": "Dominio de Negocio",
+          "given": "entendemos la escala del sistema",
+          "when": "identificamos el dominio de negocio",
+          "then": "podremos definir el lenguaje ubicuo y bounded contexts",
+          "description": "¿Cuál es el dominio principal del negocio?",
+          "help": "El dominio guía las decisiones de modelado DDD y la estructura del código.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "E-Commerce / Ventas",
+              "description": "Catálogos, carritos, órdenes, pagos",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Definir Bounded Contexts: Catálogo, Carrito, Órdenes, Pagos, Envíos", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Aggregate: Order con OrderLines", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Value Objects: Money, Address, SKU", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Eventos: OrderCreated, PaymentProcessed, OrderShipped", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Finanzas / Banca",
+              "description": "Cuentas, transacciones, compliance",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Definir Bounded Contexts: Cuentas, Transacciones, Compliance, Reporting", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Aggregate: Account con Transactions", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Value Objects: Money (con precisión), AccountNumber", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Auditoría completa de todas las transacciones", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad Aplicación", "item": "Encriptación de datos sensibles en reposo", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Salud / Healthcare",
+              "description": "Pacientes, citas, historiales médicos",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Definir Bounded Contexts: Pacientes, Citas, Historia Clínica, Facturación", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Aggregate: Patient con MedicalHistory", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Cumplir regulaciones HIPAA/GDPR", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad Aplicación", "item": "Encriptación de PHI (Protected Health Information)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Logística / Supply Chain",
+              "description": "Inventarios, envíos, tracking",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Definir Bounded Contexts: Inventario, Almacén, Envíos, Tracking", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Aggregate: Shipment con TrackingEvents", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Implementar Value Objects: Location, TrackingNumber", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Eventos en tiempo real para tracking", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "SaaS / Multi-tenant",
+              "description": "Plataforma con múltiples clientes aislados",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Implementar TenantContext para aislamiento", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Estrategia de multi-tenancy (schema/row level)", "priority": "high", "tags": ["required"] },
+                { "phase": "14. Propagación de Contexto", "item": "Propagar TenantId en todo el flujo", "priority": "high", "tags": ["required"] },
+                { "phase": "16. Cache", "item": "Cache segregado por tenant", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Otro dominio",
+              "description": "Dominio específico no listado",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Realizar Event Storming para descubrir el dominio", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Definir Ubiquitous Language con expertos del dominio", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "name": "📋 Features del Sistema",
+      "description": "Definición de funcionalidades principales usando formato BDD",
+      "questions": [
+        {
+          "id": "Q004",
+          "title": "Feature Principal #1",
+          "given": "estamos en la reunión de los Tres Amigos",
+          "when": "identificamos el primer feature principal del sistema",
+          "then": "generaremos la estructura base para este feature",
+          "description": "Describe el primer feature principal del sistema. Ejemplo: 'Gestión de Pedidos', 'Autenticación de Usuarios', 'Procesamiento de Pagos'",
+          "help": "Un feature representa una funcionalidad de negocio completa que aporta valor al usuario.",
+          "type": "text",
+          "placeholder": "Ej: Gestión de Pedidos",
+          "artifactType": "feature"
+        },
+        {
+          "id": "Q005",
+          "title": "User Stories del Feature #1",
+          "given": "hemos definido el feature principal",
+          "when": "desglosamos las historias de usuario",
+          "then": "identificaremos los casos de uso específicos",
+          "description": "¿Qué historias de usuario incluye este feature?",
+          "help": "Las historias de usuario describen funcionalidades desde la perspectiva del usuario final.",
+          "multiSelect": true,
+          "condition": { "Q004": ["*"] },
+          "options": [
+            {
+              "key": "A",
+              "label": "CRUD básico (Crear, Leer, Actualizar, Eliminar)",
+              "description": "Operaciones estándar sobre la entidad principal",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "CreateCommand + Handler", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "UpdateCommand + Handler", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "DeleteCommand + Handler", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "GetByIdQuery + Handler", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "ListQuery con paginación + Handler", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Búsqueda y filtrado avanzado",
+              "description": "Consultas complejas con múltiples criterios",
+              "infers": [
+                { "phase": "5. Queries CQRS", "item": "SearchQuery con Specification Pattern", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Implementar filtros dinámicos", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Índices para búsquedas frecuentes", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Flujo de estados (workflow)",
+              "description": "La entidad pasa por diferentes estados con transiciones",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Implementar State Machine en el Aggregate", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Validar transiciones de estado en el dominio", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Emitir eventos de cambio de estado", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "Commands específicos por transición", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Validaciones de negocio complejas",
+              "description": "Reglas de negocio que requieren validación especial",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Implementar Specification Pattern para validaciones", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Crear Domain Services para validaciones cross-entity", "priority": "high", "tags": ["required"] },
+                { "phase": "6. Validación", "item": "Custom Bean Validators para DTOs", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Integración con servicios externos",
+              "description": "Comunicación con APIs de terceros",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Crear Adapters para servicios externos", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Circuit Breaker para llamadas externas", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Retry con backoff exponencial", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Timeout configuration", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Reportes y exportación",
+              "description": "Generación de informes y exportación de datos",
+              "infers": [
+                { "phase": "5. Queries CQRS", "item": "Queries optimizadas para reportes", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Exportación a CSV/Excel/PDF", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "16. Cache", "item": "Cache de reportes pesados", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "G",
+              "label": "Notificaciones (email, push, SMS)",
+              "description": "Sistema de notificaciones a usuarios",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Eventos de dominio para disparar notificaciones", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Servicio de notificaciones asíncrono", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Adapters para providers de notificación", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q006",
+          "title": "Escenarios BDD del Feature #1",
+          "given": "tenemos las historias de usuario definidas",
+          "when": "definimos los criterios de aceptación",
+          "then": "tendremos los escenarios para tests de aceptación",
+          "description": "¿Qué escenarios críticos debe cumplir este feature?",
+          "help": "Los escenarios son criterios de aceptación en formato Given-When-Then.",
+          "multiSelect": true,
+          "condition": { "Q004": ["*"] },
+          "options": [
+            {
+              "key": "A",
+              "label": "Happy path - Flujo exitoso estándar",
+              "description": "El usuario completa la operación sin errores",
+              "infers": [
+                { "phase": "22. Testing", "item": "Test de integración para happy path", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Test E2E del flujo completo", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Validación de datos de entrada",
+              "description": "El sistema rechaza datos inválidos con mensajes claros",
+              "infers": [
+                { "phase": "6. Validación", "item": "Bean Validation en DTOs de entrada", "priority": "high", "tags": ["required"] },
+                { "phase": "10. Manejo de Errores", "item": "Respuestas de error con detalle de campos", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de validación de entrada", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Manejo de concurrencia",
+              "description": "Múltiples usuarios modificando el mismo recurso",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Implementar Optimistic Locking (@Version)", "priority": "high", "tags": ["required"] },
+                { "phase": "11. Manejo de Excepciones", "item": "Manejar OptimisticLockException", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de concurrencia", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Autorización por roles",
+              "description": "Solo usuarios autorizados pueden realizar ciertas acciones",
+              "infers": [
+                { "phase": "18. Autorización", "item": "@PreAuthorize en métodos de servicio", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Tests de autorización", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Idempotencia de operaciones",
+              "description": "Las operaciones pueden reintentarse sin efectos duplicados",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "Implementar IdempotencyKey en Commands", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "Almacenar resultados de commands procesados", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "F",
+              "label": "Auditoría de cambios",
+              "description": "Se registra quién hizo qué y cuándo",
+              "infers": [
+                { "phase": "12. Auditoría", "item": "Campos de auditoría en entidades", "priority": "high", "tags": ["required"] },
+                { "phase": "12. Auditoría", "item": "Audit trail persistente", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q007",
+          "title": "Feature Adicional #2 (Opcional)",
+          "given": "hemos definido el primer feature",
+          "when": "identificamos features adicionales",
+          "then": "expandiremos el alcance del sistema",
+          "description": "¿Hay un segundo feature principal? (Deja vacío si no aplica)",
+          "help": "Puedes agregar más features o dejar vacío para continuar.",
+          "type": "text",
+          "placeholder": "Ej: Gestión de Inventario",
+          "artifactType": "feature"
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "name": "🏗️ Patrón Arquitectónico",
+      "description": "Definición de la arquitectura base del sistema",
+      "questions": [
+        {
+          "id": "Q008",
+          "title": "Arquitectura de Capas",
+          "given": "tenemos los features definidos",
+          "when": "seleccionamos el patrón arquitectónico",
+          "then": "estableceremos la estructura de paquetes y dependencias",
+          "description": "¿Qué patrón arquitectónico quieres implementar?",
+          "help": "Determina cómo se organizan las capas y sus dependencias.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Arquitectura Hexagonal (Ports & Adapters)",
+              "description": "Dominio en el centro, infraestructura en los bordes",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: domain/ports (interfaces)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: infrastructure/adapters (implementaciones)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: application (use cases)", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "ArchUnit: validar que domain no depende de infrastructure", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Clean Architecture",
+              "description": "Capas concéntricas con regla de dependencia hacia adentro",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: entities (enterprise rules)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: usecases (application rules)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: adapters (interface adapters)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: frameworks (external)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Arquitectura en Capas Tradicional",
+              "description": "Controller -> Service -> Repository",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: controller (presentación)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: service (lógica de negocio)", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura: repository (acceso a datos)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Vertical Slice Architecture",
+              "description": "Organización por feature, no por capa técnica",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Estructura por feature: cada slice contiene todo", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Mínimo acoplamiento entre slices", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Shared kernel para código común", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q009",
+          "title": "Uso de CQRS",
+          "given": "hemos seleccionado el patrón arquitectónico",
+          "when": "decidimos si separar lecturas de escrituras",
+          "then": "definiremos la estrategia de Commands y Queries",
+          "description": "¿Cómo quieres implementar CQRS?",
+          "help": "CQRS separa las operaciones de lectura (Queries) de las de escritura (Commands).",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "CQRS Completo con modelos separados",
+              "description": "Modelos de lectura y escritura completamente separados",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "CommandBus con Mediator pattern", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "CommandHandler por cada comando", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "QueryBus con Mediator pattern", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "ReadModels/Projections optimizados", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "QueryHandler por cada query", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "CQRS Simplificado (mismo modelo)",
+              "description": "Separación lógica pero compartiendo modelo de datos",
+              "infers": [
+                { "phase": "4. Commands CQRS", "item": "Commands como Records inmutables", "priority": "high", "tags": ["required"] },
+                { "phase": "4. Commands CQRS", "item": "CommandHandlers con lógica de escritura", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "Queries como Records inmutables", "priority": "high", "tags": ["required"] },
+                { "phase": "5. Queries CQRS", "item": "QueryHandlers con @Transactional(readOnly=true)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Sin CQRS formal",
+              "description": "Servicios tradicionales sin separación explícita",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Application Services para casos de uso", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "name": "🏛️ Modelado de Dominio (DDD)",
+      "description": "Diseño del núcleo de negocio usando Domain-Driven Design",
+      "questions": [
+        {
+          "id": "Q010",
+          "title": "Nivel de DDD",
+          "given": "tenemos la arquitectura base definida",
+          "when": "decidimos qué tan estricto será nuestro DDD",
+          "then": "implementaremos los building blocks apropiados",
+          "description": "¿Qué nivel de DDD quieres implementar?",
+          "help": "DDD puede aplicarse de forma táctica (building blocks) o estratégica (bounded contexts).",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "DDD Táctico Completo",
+              "description": "Aggregates, Entities, Value Objects, Domain Events, Repositories",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Aggregate Roots con invariantes protegidos", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Entities con identidad y ciclo de vida", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Value Objects inmutables (records)", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Domain Events para comunicación", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Repository interfaces en dominio", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Domain Services para lógica cross-aggregate", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Factories para creación compleja", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "3. Core DDD", "item": "Specifications para reglas de negocio", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "DDD Táctico Parcial",
+              "description": "Solo Entities y Value Objects principales",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Entities con validación en constructor", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Value Objects para conceptos clave", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Repository interfaces en dominio", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Sin DDD formal (Anémico)",
+              "description": "Entidades como contenedores de datos, lógica en servicios",
+              "infers": [
+                { "phase": "1. Patrón Arquitectónico", "item": "Entidades JPA simples", "priority": "high", "tags": ["required"] },
+                { "phase": "1. Patrón Arquitectónico", "item": "Servicios con toda la lógica de negocio", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q011",
+          "title": "Manejo de Eventos de Dominio",
+          "given": "hemos definido el nivel de DDD",
+          "when": "decidimos cómo manejar eventos del dominio",
+          "then": "implementaremos el mecanismo de publicación/suscripción",
+          "description": "¿Cómo quieres manejar los eventos de dominio?",
+          "help": "Los eventos de dominio comunican cambios importantes en el sistema.",
+          "multiSelect": false,
+          "condition": { "Q010": ["A", "B"] },
+          "options": [
+            {
+              "key": "A",
+              "label": "Spring Application Events (síncrono + async)",
+              "description": "Usar ApplicationEventPublisher de Spring",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "AbstractAggregateRoot para registrar eventos", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "DomainEvent base class con metadata", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "@EventListener para handlers síncronos", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "@TransactionalEventListener para post-commit", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "@Async para handlers asíncronos", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Eventos + Outbox Pattern (garantía de entrega)",
+              "description": "Persistir eventos en tabla outbox para procesamiento garantizado",
+              "infers": [
+                { "phase": "3. Core DDD", "item": "Tabla outbox_events para persistencia", "priority": "high", "tags": ["required"] },
+                { "phase": "3. Core DDD", "item": "Guardar evento en misma transacción que aggregate", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Proceso background para publicar eventos", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Marcar eventos como procesados", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Publicación directa a Message Broker",
+              "description": "Publicar eventos directamente a Kafka/RabbitMQ",
+              "infers": [
+                { "phase": "21. Mensajería", "item": "Configurar producer de mensajes", "priority": "high", "tags": ["required"] },
+                { "phase": "21. Mensajería", "item": "Serialización de eventos (JSON/Avro)", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "persistence",
+      "name": "💾 Persistencia",
+      "description": "Configuración de acceso a datos y base de datos",
+      "questions": [
+        {
+          "id": "Q012",
+          "title": "Motor de Base de Datos",
+          "given": "tenemos el modelo de dominio definido",
+          "when": "seleccionamos la base de datos",
+          "then": "configuraremos los drivers y conexiones apropiadas",
+          "description": "¿Qué base de datos principal usarás?",
+          "help": "Elige según tus necesidades de consistencia, escala y tipo de datos.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "PostgreSQL",
+              "description": "Base de datos relacional robusta con soporte JSON",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: postgresql driver", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar HikariCP para PostgreSQL", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Usar tipos nativos (UUID, JSONB, Arrays)", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "MySQL / MariaDB",
+              "description": "Base de datos relacional popular y eficiente",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: mysql-connector-j", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar HikariCP para MySQL", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "MongoDB",
+              "description": "Base de datos documental NoSQL",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: spring-boot-starter-data-mongodb", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar MongoTemplate", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Definir índices para consultas frecuentes", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "H2 (Solo desarrollo/testing)",
+              "description": "Base de datos en memoria para desarrollo rápido",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: h2 (scope runtime)", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar console H2 para desarrollo", "priority": "low", "tags": ["optional"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q013",
+          "title": "Estrategia de Acceso a Datos",
+          "given": "hemos seleccionado la base de datos",
+          "when": "decidimos cómo acceder a los datos",
+          "then": "implementaremos la capa de persistencia apropiada",
+          "description": "¿Qué tecnología usarás para acceder a datos?",
+          "help": "JPA es más productivo, JDBC/jOOQ dan más control, R2DBC es reactivo.",
+          "multiSelect": false,
+          "condition": { "Q012": ["A", "B", "D"] },
+          "options": [
+            {
+              "key": "A",
+              "label": "Spring Data JPA (Hibernate)",
+              "description": "ORM completo con repositories automáticos",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: spring-boot-starter-data-jpa", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar Hibernate properties", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Implementar JpaRepository interfaces", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar fetch strategies para evitar N+1", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Spring Data JDBC",
+              "description": "Acceso JDBC simplificado sin lazy loading",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: spring-boot-starter-data-jdbc", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Aggregate loading explícito", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "jOOQ",
+              "description": "SQL type-safe generado desde el schema",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: jooq + jooq-codegen", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Configurar generación de código desde DB", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "DSL para queries type-safe", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q014",
+          "title": "Migraciones de Base de Datos",
+          "given": "tenemos la estrategia de persistencia",
+          "when": "necesitamos versionar el schema",
+          "then": "configuraremos la herramienta de migraciones",
+          "description": "¿Cómo manejarás las migraciones de base de datos?",
+          "help": "Las migraciones versionan los cambios de schema de forma reproducible.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Flyway",
+              "description": "Migraciones SQL simples con convención de nombres",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: flyway-core", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Estructura: db/migration/V{version}__{description}.sql", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Crear migration inicial con schema base", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Liquibase",
+              "description": "Migraciones en XML/YAML/JSON con rollback support",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "Dependencia: liquibase-core", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Estructura: db/changelog/db.changelog-master.yaml", "priority": "high", "tags": ["required"] },
+                { "phase": "2. Persistencia", "item": "Definir changesets con rollback", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Hibernate auto-ddl (Solo desarrollo)",
+              "description": "Schema generado automáticamente desde entidades",
+              "infers": [
+                { "phase": "2. Persistencia", "item": "spring.jpa.hibernate.ddl-auto=update (solo dev)", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "2. Persistencia", "item": "NUNCA usar auto-ddl en producción", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "configuration",
+      "name": "⚙️ Configuración",
+      "description": "Perfiles, propiedades y gestión de secretos",
+      "questions": [
+        {
+          "id": "Q015",
+          "title": "Ambientes de Despliegue",
+          "given": "tenemos la arquitectura definida",
+          "when": "configuramos los ambientes",
+          "then": "crearemos los perfiles de configuración apropiados",
+          "description": "¿Qué ambientes de despliegue tendrás?",
+          "help": "Cada ambiente puede tener configuraciones específicas.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Local (desarrollo en máquina del developer)",
+              "infers": [
+                { "phase": "7. Perfiles de Configuración", "item": "application-local.yml con H2/Docker DB", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Perfiles de Configuración", "item": "Log level DEBUG para development", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Dev (ambiente de desarrollo compartido)",
+              "infers": [
+                { "phase": "7. Perfiles de Configuración", "item": "application-dev.yml", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "QA / Testing",
+              "infers": [
+                { "phase": "7. Perfiles de Configuración", "item": "application-qa.yml", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Staging (pre-producción)",
+              "infers": [
+                { "phase": "7. Perfiles de Configuración", "item": "application-staging.yml similar a prod", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Production",
+              "infers": [
+                { "phase": "7. Perfiles de Configuración", "item": "application-prod.yml optimizado", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Perfiles de Configuración", "item": "Log level WARN/ERROR", "priority": "high", "tags": ["required"] },
+                { "phase": "7. Perfiles de Configuración", "item": "Deshabilitar endpoints de debug", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q016",
+          "title": "Gestión de Secretos",
+          "given": "tenemos los ambientes definidos",
+          "when": "necesitamos manejar credenciales y secretos",
+          "then": "implementaremos la estrategia de gestión segura",
+          "description": "¿Cómo gestionarás los secretos y credenciales?",
+          "help": "Los secretos nunca deben estar en el código fuente.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Variables de entorno",
+              "description": "Inyección desde el sistema operativo/container",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Usar ${ENV_VAR} en application.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Documentar variables requeridas", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "HashiCorp Vault",
+              "description": "Vault externo para gestión de secretos",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Dependencia: spring-cloud-vault-config", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Configurar Vault connection", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Rotación automática de credenciales", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "AWS Secrets Manager",
+              "description": "Servicio de AWS para gestión de secretos",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Dependencia: aws-secretsmanager-jdbc", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "Configurar AWS credentials", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Kubernetes Secrets",
+              "description": "Secretos montados desde K8s",
+              "infers": [
+                { "phase": "8. Gestión de Secretos", "item": "Montar secretos como archivos", "priority": "high", "tags": ["required"] },
+                { "phase": "8. Gestión de Secretos", "item": "spring.config.import para archivos externos", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "name": "🔐 Seguridad",
+      "description": "Autenticación, autorización y protección del sistema",
+      "questions": [
+        {
+          "id": "Q017",
+          "title": "Estrategia de Autenticación",
+          "given": "necesitamos proteger el sistema",
+          "when": "definimos cómo se autenticarán los usuarios",
+          "then": "implementaremos el mecanismo de autenticación",
+          "description": "¿Cómo se autenticarán los usuarios/clientes?",
+          "help": "Define cómo verificarás la identidad de quien accede al sistema.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "JWT (JSON Web Tokens)",
+              "description": "Tokens stateless firmados",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Dependencia: spring-boot-starter-oauth2-resource-server", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Configurar JWT decoder con public key", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Validar claims requeridos (issuer, audience)", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "OAuth2 con Identity Provider externo",
+              "description": "Keycloak, Auth0, Okta, Azure AD",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Dependencia: spring-boot-starter-oauth2-resource-server", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Configurar issuer-uri del IdP", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Mapear claims a authorities", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "API Keys",
+              "description": "Autenticación service-to-service con API Keys",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Implementar filtro de API Key", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Almacenar API Keys hasheados", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Rate limiting por API Key", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Basic Authentication (Solo interno)",
+              "description": "Usuario y contraseña en cada request",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Configurar httpBasic en SecurityFilterChain", "priority": "high", "tags": ["required"] },
+                { "phase": "17. Autenticación", "item": "Solo usar sobre HTTPS", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Sin autenticación (API pública)",
+              "description": "Endpoints públicos sin restricción",
+              "infers": [
+                { "phase": "17. Autenticación", "item": "Configurar endpoints permitAll()", "priority": "high", "tags": ["required"] },
+                { "phase": "19. Seguridad Aplicación", "item": "Rate limiting obligatorio", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q018",
+          "title": "Modelo de Autorización",
+          "given": "tenemos autenticación configurada",
+          "when": "necesitamos controlar acceso a recursos",
+          "then": "implementaremos el modelo de autorización",
+          "description": "¿Cómo controlarás los permisos y accesos?",
+          "help": "Define quién puede hacer qué en el sistema.",
+          "multiSelect": false,
+          "condition": { "Q017": ["A", "B", "C", "D"] },
+          "options": [
+            {
+              "key": "A",
+              "label": "RBAC (Role-Based Access Control)",
+              "description": "Permisos asignados a roles, usuarios tienen roles",
+              "infers": [
+                { "phase": "18. Autorización", "item": "@PreAuthorize(\"hasRole('ADMIN')\")", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Definir enum de Roles", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Configurar role hierarchy", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Permisos granulares",
+              "description": "Permisos específicos por operación",
+              "infers": [
+                { "phase": "18. Autorización", "item": "@PreAuthorize(\"hasAuthority('order:write')\")", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "Definir catálogo de permisos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "ABAC (Attribute-Based Access Control)",
+              "description": "Decisiones basadas en atributos del contexto",
+              "infers": [
+                { "phase": "18. Autorización", "item": "Implementar custom PermissionEvaluator", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "@PreAuthorize con SpEL complejo", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Autorización a nivel de datos (Row-level)",
+              "description": "Usuarios solo ven sus propios datos",
+              "infers": [
+                { "phase": "18. Autorización", "item": "Filtros automáticos por tenant/owner", "priority": "high", "tags": ["required"] },
+                { "phase": "18. Autorización", "item": "@PostFilter para colecciones", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "📊 Observabilidad",
+      "description": "Logging, métricas, tracing y monitoreo",
+      "questions": [
+        {
+          "id": "Q019",
+          "title": "Estrategia de Logging",
+          "given": "necesitamos visibilidad del sistema",
+          "when": "definimos la estrategia de logs",
+          "then": "configuraremos el logging estructurado",
+          "description": "¿Cómo quieres estructurar los logs?",
+          "help": "Los logs estructurados facilitan búsqueda y análisis.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "JSON estructurado (producción)",
+              "description": "Logs en formato JSON para ELK/Loki/Splunk",
+              "infers": [
+                { "phase": "13. Bitácoras", "item": "Dependencia: logstash-logback-encoder", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Bitácoras", "item": "Configurar logback-spring.xml con JSON encoder", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Bitácoras", "item": "Incluir traceId, spanId en cada log", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Texto plano (desarrollo)",
+              "description": "Formato legible para desarrollo local",
+              "infers": [
+                { "phase": "13. Bitácoras", "item": "Pattern con timestamp, level, logger, message", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Híbrido (JSON prod, texto dev)",
+              "description": "Formato según perfil activo",
+              "infers": [
+                { "phase": "13. Bitácoras", "item": "logback-spring.xml con springProfile", "priority": "high", "tags": ["required"] },
+                { "phase": "13. Bitácoras", "item": "JSON en prod/staging, texto en local/dev", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q020",
+          "title": "Stack de Observabilidad",
+          "given": "tenemos logging configurado",
+          "when": "necesitamos métricas y tracing",
+          "then": "integraremos las herramientas de observabilidad",
+          "description": "¿Qué herramientas de observabilidad usarás?",
+          "help": "Métricas, traces y logs son los tres pilares de observabilidad.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Micrometer + Prometheus (Métricas)",
+              "description": "Exposición de métricas en formato Prometheus",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Dependencia: micrometer-registry-prometheus", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Exponer /actuator/prometheus", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Métricas custom de negocio", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "OpenTelemetry (Tracing distribuido)",
+              "description": "Traces propagados entre servicios",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Dependencia: micrometer-tracing-bridge-otel", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Dependencia: opentelemetry-exporter-otlp", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Configurar sampling rate", "priority": "high", "tags": ["required"] },
+                { "phase": "14. Propagación de Contexto", "item": "Propagar trace context via headers", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Spring Boot Actuator (Health checks)",
+              "description": "Endpoints de salud y métricas base",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Dependencia: spring-boot-starter-actuator", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Configurar /health/liveness y /health/readiness", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Custom HealthIndicators", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Grafana Dashboards",
+              "description": "Visualización de métricas y logs",
+              "infers": [
+                { "phase": "15. Observabilidad", "item": "Dashboard de métricas JVM", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Dashboard de métricas de negocio", "priority": "high", "tags": ["required"] },
+                { "phase": "15. Observabilidad", "item": "Alertas para SLIs críticos", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resilience",
+      "name": "🛡️ Resiliencia",
+      "description": "Patrones para sistemas tolerantes a fallos",
+      "questions": [
+        {
+          "id": "Q021",
+          "title": "Patrones de Resiliencia",
+          "given": "el sistema depende de servicios externos",
+          "when": "esos servicios pueden fallar o estar lentos",
+          "then": "implementaremos patrones de resiliencia",
+          "description": "¿Qué patrones de resiliencia necesitas?",
+          "help": "Estos patrones protegen tu sistema de fallos en cascada.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Circuit Breaker",
+              "description": "Corta el circuito cuando un servicio falla repetidamente",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "Dependencia: resilience4j-spring-boot3", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "@CircuitBreaker en llamadas externas", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Configurar thresholds (failure rate, wait duration)", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Implementar fallback methods", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Retry con backoff exponencial",
+              "description": "Reintenta operaciones fallidas con delays crecientes",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "@Retry con maxAttempts y backoff", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Definir excepciones retryables", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Agregar jitter para evitar thundering herd", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Timeout",
+              "description": "Limita el tiempo de espera de operaciones",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "@TimeLimiter en operaciones lentas", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Timeouts en HTTP clients", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Timeouts en queries de BD", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Bulkhead (aislamiento)",
+              "description": "Limita concurrencia para evitar agotamiento de recursos",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "@Bulkhead con maxConcurrentCalls", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Thread pools separados por servicio externo", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Rate Limiter",
+              "description": "Limita la tasa de requests",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "@RateLimiter en endpoints públicos", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Rate limiting por cliente/IP", "priority": "high", "tags": ["required"] },
+                { "phase": "10. Manejo de Errores", "item": "Responder 429 Too Many Requests", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q022",
+          "title": "Graceful Shutdown",
+          "given": "el sistema recibe señal de terminación",
+          "when": "hay requests en proceso",
+          "then": "terminaremos limpiamente sin perder datos",
+          "description": "¿Necesitas graceful shutdown?",
+          "help": "Permite terminar requests en vuelo antes de apagar el servicio.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Sí, con timeout configurable",
+              "infers": [
+                { "phase": "20. Resiliencia", "item": "server.shutdown=graceful", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "spring.lifecycle.timeout-per-shutdown-phase=30s", "priority": "high", "tags": ["required"] },
+                { "phase": "20. Resiliencia", "item": "Dejar de recibir nuevos requests en readiness", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "No necesario",
+              "infers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "🧪 Testing",
+      "description": "Estrategia de pruebas automatizadas",
+      "questions": [
+        {
+          "id": "Q023",
+          "title": "Niveles de Testing",
+          "given": "necesitamos asegurar la calidad del código",
+          "when": "definimos la estrategia de testing",
+          "then": "implementaremos los tests apropiados",
+          "description": "¿Qué niveles de testing implementarás?",
+          "help": "Una buena estrategia combina tests unitarios, integración y E2E.",
+          "multiSelect": true,
+          "options": [
+            {
+              "key": "A",
+              "label": "Tests Unitarios (dominio y lógica)",
+              "description": "Tests rápidos sin dependencias externas",
+              "infers": [
+                { "phase": "22. Testing", "item": "Dependencia: JUnit 5 + Mockito", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Value Objects", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Aggregates y Entities", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Domain Services", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Cobertura mínima 80% en dominio", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Tests de Integración",
+              "description": "Tests con BD y dependencias reales",
+              "infers": [
+                { "phase": "22. Testing", "item": "Dependencia: Testcontainers", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de Repositories con BD real", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "@SpringBootTest para flujos completos", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "WireMock para servicios externos", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Tests de API (MockMvc/WebTestClient)",
+              "description": "Tests de controladores REST",
+              "infers": [
+                { "phase": "22. Testing", "item": "@WebMvcTest para controllers", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de request/response mapping", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests de validación de entrada", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Tests de Arquitectura (ArchUnit)",
+              "description": "Validar reglas arquitectónicas",
+              "infers": [
+                { "phase": "22. Testing", "item": "Dependencia: archunit-junit5", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Validar dependencias entre capas", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Validar convenciones de naming", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "E",
+              "label": "Tests de Contrato (Pact/Spring Cloud Contract)",
+              "description": "Consumer-driven contracts",
+              "infers": [
+                { "phase": "22. Testing", "item": "Dependencia: pact-jvm", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Definir contratos de API", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Verificar contratos en CI", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q024",
+          "title": "Tests BDD / Acceptance",
+          "given": "tenemos escenarios BDD definidos",
+          "when": "queremos automatizar criterios de aceptación",
+          "then": "usaremos herramientas de testing BDD",
+          "description": "¿Quieres tests de aceptación en formato BDD?",
+          "help": "Los tests BDD documentan el comportamiento esperado.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Cucumber (Gherkin)",
+              "description": "Escenarios en lenguaje natural",
+              "infers": [
+                { "phase": "22. Testing", "item": "Dependencia: cucumber-java + cucumber-spring", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Estructura: src/test/resources/features/*.feature", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Step definitions en Java", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Spock Framework",
+              "description": "Framework de testing expresivo en Groovy",
+              "infers": [
+                { "phase": "22. Testing", "item": "Dependencia: spock-spring", "priority": "high", "tags": ["required"] },
+                { "phase": "22. Testing", "item": "Tests con bloques given/when/then", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "JUnit 5 con nombres descriptivos",
+              "description": "Tests con @DisplayName descriptivos",
+              "infers": [
+                { "phase": "22. Testing", "item": "@DisplayName con formato BDD", "priority": "medium", "tags": ["recommended"] },
+                { "phase": "22. Testing", "item": "@Nested para agrupar escenarios", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "No necesario",
+              "infers": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deployment",
+      "name": "🚀 Deployment",
+      "description": "Containerización, CI/CD y despliegue",
+      "questions": [
+        {
+          "id": "Q025",
+          "title": "Containerización",
+          "given": "necesitamos desplegar la aplicación",
+          "when": "definimos la estrategia de containers",
+          "then": "crearemos los artefactos de deployment",
+          "description": "¿Cómo containerizarás la aplicación?",
+          "help": "Los containers facilitan despliegues consistentes.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Dockerfile multi-stage",
+              "description": "Build y runtime en stages separados",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Dockerfile con build stage (Maven/Gradle)", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Runtime con Eclipse Temurin JRE", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Non-root user", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Optimizar layers para cache", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "Spring Boot Buildpacks (Paketo)",
+              "description": "Generación automática de imagen OCI",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Configurar spring-boot-maven-plugin con image", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "./mvnw spring-boot:build-image", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Jib (Google)",
+              "description": "Build de imagen sin Docker daemon",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Plugin: jib-maven-plugin", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar registry destino", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "GraalVM Native Image",
+              "description": "Compilación AOT para startup instantáneo",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Dependencia: spring-boot-starter-parent con native profile", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar GraalVM buildtools", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Resolver reflection configuration", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q026",
+          "title": "Plataforma de Despliegue",
+          "given": "tenemos la imagen container",
+          "when": "seleccionamos dónde desplegar",
+          "then": "configuraremos la plataforma destino",
+          "description": "¿Dónde desplegarás la aplicación?",
+          "help": "Elige según tus necesidades de escala y complejidad.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "Kubernetes",
+              "description": "Orquestación completa de containers",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Manifests: Deployment, Service, ConfigMap", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar probes: liveness, readiness", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Resource limits (CPU, memory)", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "HorizontalPodAutoscaler", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "AWS (ECS/EKS/Lambda)",
+              "description": "Servicios gestionados de AWS",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Task Definition para ECS", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Configurar AWS credentials", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Azure (AKS/Container Apps)",
+              "description": "Servicios gestionados de Azure",
+              "infers": [
+                { "phase": "23. Containerización", "item": "Azure Container Registry", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Docker Compose (desarrollo/staging)",
+              "description": "Orquestación simple con Compose",
+              "infers": [
+                { "phase": "23. Containerización", "item": "docker-compose.yml con servicios", "priority": "high", "tags": ["required"] },
+                { "phase": "23. Containerización", "item": "Incluir BD y dependencias", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Q027",
+          "title": "Pipeline de CI/CD",
+          "given": "tenemos la plataforma de despliegue",
+          "when": "automatizamos build y deployment",
+          "then": "configuraremos el pipeline completo",
+          "description": "¿Qué herramienta de CI/CD usarás?",
+          "help": "El CI/CD automatiza testing y despliegue.",
+          "multiSelect": false,
+          "options": [
+            {
+              "key": "A",
+              "label": "GitHub Actions",
+              "description": "CI/CD integrado en GitHub",
+              "infers": [
+                { "phase": "24. CI/CD", "item": "Workflow: .github/workflows/ci.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Jobs: build, test, analyze, deploy", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Caching de dependencias Maven/Gradle", "priority": "medium", "tags": ["recommended"] }
+              ]
+            },
+            {
+              "key": "B",
+              "label": "GitLab CI",
+              "description": "CI/CD integrado en GitLab",
+              "infers": [
+                { "phase": "24. CI/CD", "item": "Pipeline: .gitlab-ci.yml", "priority": "high", "tags": ["required"] },
+                { "phase": "24. CI/CD", "item": "Stages: build, test, deploy", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "C",
+              "label": "Jenkins",
+              "description": "Servidor CI/CD self-hosted",
+              "infers": [
+                { "phase": "24. CI/CD", "item": "Jenkinsfile con pipeline declarativo", "priority": "high", "tags": ["required"] }
+              ]
+            },
+            {
+              "key": "D",
+              "label": "Azure DevOps",
+              "description": "CI/CD de Microsoft",
+              "infers": [
+                { "phase": "24. CI/CD", "item": "azure-pipelines.yml", "priority": "high", "tags": ["required"] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+
+  "rules": [
+    {
+      "id": "R001",
+      "description": "Microservicios requieren tracing distribuido",
+      "condition": { "Q001": ["B"] },
+      "infer": [
+        { "phase": "15. Observabilidad", "item": "OpenTelemetry obligatorio para tracing entre servicios", "priority": "high", "tags": ["required"] }
+      ]
+    },
+    {
+      "id": "R002",
+      "description": "Alta escala requiere cache distribuido",
+      "condition": { "Q002": ["C", "D"] },
+      "infer": [
+        { "phase": "16. Cache", "item": "Redis como cache distribuido obligatorio", "priority": "high", "tags": ["required"] }
+      ]
+    },
+    {
+      "id": "R003",
+      "description": "Finanzas requiere auditoría estricta",
+      "condition": { "Q003": ["B"] },
+      "infer": [
+        { "phase": "12. Auditoría", "item": "Audit trail inmutable para todas las transacciones", "priority": "high", "tags": ["required"] },
+        { "phase": "12. Auditoría", "item": "Retención de logs por requisitos regulatorios", "priority": "high", "tags": ["required"] }
+      ]
+    },
+    {
+      "id": "R004",
+      "description": "Salud requiere compliance HIPAA",
+      "condition": { "Q003": ["C"] },
+      "infer": [
+        { "phase": "19. Seguridad Aplicación", "item": "Encriptación de PHI en reposo y tránsito", "priority": "high", "tags": ["required"] },
+        { "phase": "12. Auditoría", "item": "Access logs para datos de pacientes", "priority": "high", "tags": ["required"] }
+      ]
+    },
+    {
+      "id": "R005",
+      "description": "CQRS completo con Event Sourcing opcional",
+      "condition": { "Q009": ["A"], "Q001": ["E"] },
+      "infer": [
+        { "phase": "3. Core DDD", "item": "Considerar Event Sourcing para el event store", "priority": "medium", "tags": ["recommended"] }
+      ]
+    },
+    {
+      "id": "R006",
+      "description": "Virtual Threads para mejor throughput",
+      "condition": { "Q002": ["B", "C", "D"] },
+      "infer": [
+        { "phase": "9. Virtual Threads", "item": "Habilitar Virtual Threads (Java 21)", "priority": "high", "tags": ["required"] },
+        { "phase": "9. Virtual Threads", "item": "Configurar Tomcat con Virtual Thread executor", "priority": "high", "tags": ["required"] }
+      ]
+    },
+    {
+      "id": "R007",
+      "description": "DDD Táctico requiere building blocks",
+      "condition": { "Q010": ["A"] },
+      "infer": [
+        { "phase": "3. Core DDD", "item": "Usar Java Records para Value Objects", "priority": "high", "tags": ["required"] },
+        { "phase": "3. Core DDD", "item": "Usar Sealed Classes para estados finitos", "priority": "medium", "tags": ["recommended"] }
+      ]
+    }
+  ],
+
+  "baseComponents": [
+    { "phase": "1. Patrón Arquitectónico", "item": "Estructura base de paquetes según arquitectura seleccionada", "priority": "high", "tags": ["required"] },
+    { "phase": "10. Manejo de Errores", "item": "ErrorResponse siguiendo RFC 7807 (Problem Details)", "priority": "high", "tags": ["required"] },
+    { "phase": "11. Manejo de Excepciones", "item": "@RestControllerAdvice para manejo global", "priority": "high", "tags": ["required"] },
+    { "phase": "11. Manejo de Excepciones", "item": "Jerarquía de excepciones de dominio", "priority": "high", "tags": ["required"] },
+    { "phase": "6. Validación", "item": "Bean Validation en DTOs de entrada", "priority": "high", "tags": ["required"] },
+    { "phase": "13. Bitácoras", "item": "Configuración de Logback con MDC", "priority": "high", "tags": ["required"] },
+    { "phase": "25. Documentación", "item": "README.md con instrucciones de setup", "priority": "high", "tags": ["required"] },
+    { "phase": "25. Documentación", "item": "ADRs para decisiones arquitectónicas", "priority": "medium", "tags": ["recommended"] }
+  ],
+
+  "phaseOrder": {
+    "1. Patrón Arquitectónico": 1,
+    "2. Persistencia": 2,
+    "3. Core DDD": 3,
+    "4. Commands CQRS": 4,
+    "5. Queries CQRS": 5,
+    "6. Validación": 6,
+    "7. Perfiles de Configuración": 7,
+    "8. Gestión de Secretos": 8,
+    "9. Virtual Threads": 9,
+    "10. Manejo de Errores": 10,
+    "11. Manejo de Excepciones": 11,
+    "12. Auditoría": 12,
+    "13. Bitácoras": 13,
+    "14. Propagación de Contexto": 14,
+    "15. Observabilidad": 15,
+    "16. Cache": 16,
+    "17. Autenticación": 17,
+    "18. Autorización": 18,
+    "19. Seguridad Aplicación": 19,
+    "20. Resiliencia": 20,
+    "21. Mensajería": 21,
+    "22. Testing": 22,
+    "23. Containerización": 23,
+    "24. CI/CD": 24,
+    "25. Documentación": 25
+  },
+
+  "codeTemplates": {
+    "domain": {
+      "entity": "package {{basePackage}}.domain.model;\n\nimport java.util.UUID;\nimport java.time.Instant;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Collections;\n\n/**\n * Aggregate Root: {{entityName}}\n * \n * Invariantes:\n * - [Definir invariantes del negocio]\n */\npublic class {{entityName}} {\n    \n    private final {{entityName}}Id id;\n    private String name;\n    private {{entityName}}Status status;\n    private final Instant createdAt;\n    private Instant updatedAt;\n    private Long version;\n    \n    private final List<DomainEvent> domainEvents = new ArrayList<>();\n    \n    // ==================== FACTORY ====================\n    \n    public static {{entityName}} create(String name) {\n        var entity = new {{entityName}}(\n            {{entityName}}Id.generate(),\n            name,\n            {{entityName}}Status.DRAFT,\n            Instant.now()\n        );\n        entity.registerEvent(new {{entityName}}CreatedEvent(entity.id, name));\n        return entity;\n    }\n    \n    // ==================== CONSTRUCTOR ====================\n    \n    private {{entityName}}({{entityName}}Id id, String name, {{entityName}}Status status, Instant createdAt) {\n        this.id = validateNotNull(id, \"id\");\n        this.name = validateNotBlank(name, \"name\");\n        this.status = validateNotNull(status, \"status\");\n        this.createdAt = createdAt;\n        this.updatedAt = createdAt;\n    }\n    \n    // ==================== DOMAIN BEHAVIOR ====================\n    \n    public void updateName(String newName) {\n        validateCanBeModified();\n        this.name = validateNotBlank(newName, \"name\");\n        this.updatedAt = Instant.now();\n        registerEvent(new {{entityName}}UpdatedEvent(this.id, newName));\n    }\n    \n    public void activate() {\n        if (this.status != {{entityName}}Status.DRAFT) {\n            throw new InvalidOperationException(\n                \"Cannot activate {{entityName}} in status: \" + this.status\n            );\n        }\n        this.status = {{entityName}}Status.ACTIVE;\n        this.updatedAt = Instant.now();\n        registerEvent(new {{entityName}}ActivatedEvent(this.id));\n    }\n    \n    public void deactivate() {\n        if (this.status != {{entityName}}Status.ACTIVE) {\n            throw new InvalidOperationException(\n                \"Cannot deactivate {{entityName}} in status: \" + this.status\n            );\n        }\n        this.status = {{entityName}}Status.INACTIVE;\n        this.updatedAt = Instant.now();\n        registerEvent(new {{entityName}}DeactivatedEvent(this.id));\n    }\n    \n    // ==================== VALIDATIONS ====================\n    \n    private void validateCanBeModified() {\n        if (this.status == {{entityName}}Status.INACTIVE) {\n            throw new InvalidOperationException(\n                \"Cannot modify inactive {{entityName}}\"\n            );\n        }\n    }\n    \n    private static <T> T validateNotNull(T value, String fieldName) {\n        if (value == null) {\n            throw new IllegalArgumentException(fieldName + \" cannot be null\");\n        }\n        return value;\n    }\n    \n    private static String validateNotBlank(String value, String fieldName) {\n        if (value == null || value.isBlank()) {\n            throw new IllegalArgumentException(fieldName + \" cannot be blank\");\n        }\n        return value;\n    }\n    \n    // ==================== EVENTS ====================\n    \n    protected void registerEvent(DomainEvent event) {\n        this.domainEvents.add(event);\n    }\n    \n    public List<DomainEvent> getDomainEvents() {\n        return Collections.unmodifiableList(domainEvents);\n    }\n    \n    public void clearDomainEvents() {\n        this.domainEvents.clear();\n    }\n    \n    // ==================== GETTERS ====================\n    \n    public {{entityName}}Id getId() { return id; }\n    public String getName() { return name; }\n    public {{entityName}}Status getStatus() { return status; }\n    public Instant getCreatedAt() { return createdAt; }\n    public Instant getUpdatedAt() { return updatedAt; }\n    public Long getVersion() { return version; }\n}",
+      
+      "valueObject": "package {{basePackage}}.domain.model;\n\nimport java.util.Objects;\nimport java.util.UUID;\n\n/**\n * Value Object: {{entityName}}Id\n * \n * Inmutable, identidad por valor.\n */\npublic record {{entityName}}Id(UUID value) {\n    \n    public {{entityName}}Id {\n        Objects.requireNonNull(value, \"{{entityName}}Id value cannot be null\");\n    }\n    \n    public static {{entityName}}Id generate() {\n        return new {{entityName}}Id(UUID.randomUUID());\n    }\n    \n    public static {{entityName}}Id from(String value) {\n        return new {{entityName}}Id(UUID.fromString(value));\n    }\n    \n    public static {{entityName}}Id from(UUID value) {\n        return new {{entityName}}Id(value);\n    }\n    \n    @Override\n    public String toString() {\n        return value.toString();\n    }\n}",
+      
+      "status": "package {{basePackage}}.domain.model;\n\n/**\n * Estados posibles para {{entityName}}\n */\npublic enum {{entityName}}Status {\n    DRAFT,\n    ACTIVE,\n    INACTIVE;\n    \n    public boolean canTransitionTo({{entityName}}Status target) {\n        return switch (this) {\n            case DRAFT -> target == ACTIVE;\n            case ACTIVE -> target == INACTIVE;\n            case INACTIVE -> false;\n        };\n    }\n}",
+      
+      "repository": "package {{basePackage}}.domain.ports;\n\nimport {{basePackage}}.domain.model.{{entityName}};\nimport {{basePackage}}.domain.model.{{entityName}}Id;\nimport java.util.Optional;\nimport java.util.List;\n\n/**\n * Repository Port para {{entityName}}\n * \n * Define el contrato para persistencia del Aggregate.\n * La implementación está en infrastructure.\n */\npublic interface {{entityName}}Repository {\n    \n    /**\n     * Guarda o actualiza un {{entityName}}\n     */\n    {{entityName}} save({{entityName}} entity);\n    \n    /**\n     * Busca por ID\n     */\n    Optional<{{entityName}}> findById({{entityName}}Id id);\n    \n    /**\n     * Verifica existencia\n     */\n    boolean existsById({{entityName}}Id id);\n    \n    /**\n     * Elimina por ID\n     */\n    void deleteById({{entityName}}Id id);\n    \n    /**\n     * Lista todos (usar con cuidado en producción)\n     */\n    List<{{entityName}}> findAll();\n}",
+      
+      "domainEvent": "package {{basePackage}}.domain.events;\n\nimport java.time.Instant;\nimport java.util.UUID;\n\n/**\n * Evento de dominio base\n */\npublic sealed interface DomainEvent permits\n    {{entityName}}CreatedEvent,\n    {{entityName}}UpdatedEvent,\n    {{entityName}}ActivatedEvent,\n    {{entityName}}DeactivatedEvent {\n    \n    UUID eventId();\n    Instant occurredOn();\n    String aggregateId();\n    String eventType();\n}",
+      
+      "domainEventImpl": "package {{basePackage}}.domain.events;\n\nimport {{basePackage}}.domain.model.{{entityName}}Id;\nimport java.time.Instant;\nimport java.util.UUID;\n\npublic record {{entityName}}CreatedEvent(\n    UUID eventId,\n    Instant occurredOn,\n    {{entityName}}Id aggregateId,\n    String name\n) implements DomainEvent {\n    \n    public {{entityName}}CreatedEvent({{entityName}}Id aggregateId, String name) {\n        this(UUID.randomUUID(), Instant.now(), aggregateId, name);\n    }\n    \n    @Override\n    public String aggregateId() {\n        return aggregateId.toString();\n    }\n    \n    @Override\n    public String eventType() {\n        return \"{{entityName}}Created\";\n    }\n}",
+      
+      "domainService": "package {{basePackage}}.domain.services;\n\nimport {{basePackage}}.domain.model.{{entityName}};\nimport {{basePackage}}.domain.ports.{{entityName}}Repository;\nimport org.springframework.stereotype.Service;\n\n/**\n * Domain Service para lógica que no pertenece a un Aggregate específico\n */\n@Service\npublic class {{entityName}}DomainService {\n    \n    private final {{entityName}}Repository repository;\n    \n    public {{entityName}}DomainService({{entityName}}Repository repository) {\n        this.repository = repository;\n    }\n    \n    /**\n     * Ejemplo de validación cross-aggregate\n     */\n    public boolean isNameUnique(String name) {\n        // Implementar lógica de validación\n        return true;\n    }\n}",
+      
+      "specification": "package {{basePackage}}.domain.specifications;\n\nimport {{basePackage}}.domain.model.{{entityName}};\nimport java.util.function.Predicate;\n\n/**\n * Specification Pattern para reglas de negocio reutilizables\n */\npublic interface {{entityName}}Specification extends Predicate<{{entityName}}> {\n    \n    default {{entityName}}Specification and({{entityName}}Specification other) {\n        return entity -> this.test(entity) && other.test(entity);\n    }\n    \n    default {{entityName}}Specification or({{entityName}}Specification other) {\n        return entity -> this.test(entity) || other.test(entity);\n    }\n    \n    default {{entityName}}Specification not() {\n        return entity -> !this.test(entity);\n    }\n}\n\n// Ejemplo de especificación concreta\nclass IsActive{{entityName}}Specification implements {{entityName}}Specification {\n    @Override\n    public boolean test({{entityName}} entity) {\n        return entity.getStatus() == {{entityName}}Status.ACTIVE;\n    }\n}"
+    },
+    
+    "application": {
+      "command": "package {{basePackage}}.application.commands;\n\nimport jakarta.validation.constraints.NotBlank;\nimport jakarta.validation.constraints.Size;\nimport java.util.UUID;\n\n/**\n * Command para crear {{entityName}}\n * \n * Inmutable (record), validado con Bean Validation\n */\npublic record Create{{entityName}}Command(\n    \n    @NotBlank(message = \"Name is required\")\n    @Size(min = 2, max = 100, message = \"Name must be between 2 and 100 characters\")\n    String name,\n    \n    UUID idempotencyKey\n    \n) implements Command<{{entityName}}Id> {\n    \n    public Create{{entityName}}Command {\n        if (idempotencyKey == null) {\n            idempotencyKey = UUID.randomUUID();\n        }\n    }\n    \n    public static Create{{entityName}}Command of(String name) {\n        return new Create{{entityName}}Command(name, null);\n    }\n}",
+      
+      "updateCommand": "package {{basePackage}}.application.commands;\n\nimport jakarta.validation.constraints.NotBlank;\nimport jakarta.validation.constraints.NotNull;\nimport jakarta.validation.constraints.Size;\nimport java.util.UUID;\n\n/**\n * Command para actualizar {{entityName}}\n */\npublic record Update{{entityName}}Command(\n    \n    @NotNull(message = \"ID is required\")\n    UUID id,\n    \n    @NotBlank(message = \"Name is required\")\n    @Size(min = 2, max = 100)\n    String name,\n    \n    @NotNull(message = \"Version is required for optimistic locking\")\n    Long expectedVersion\n    \n) implements Command<Void> {}",
+      
+      "handler": "package {{basePackage}}.application.handlers;\n\nimport {{basePackage}}.application.commands.Create{{entityName}}Command;\nimport {{basePackage}}.domain.model.{{entityName}};\nimport {{basePackage}}.domain.model.{{entityName}}Id;\nimport {{basePackage}}.domain.ports.{{entityName}}Repository;\nimport {{basePackage}}.domain.events.DomainEventPublisher;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\n\n/**\n * Handler para Create{{entityName}}Command\n */\n@Service\npublic class Create{{entityName}}Handler implements CommandHandler<Create{{entityName}}Command, {{entityName}}Id> {\n    \n    private static final Logger log = LoggerFactory.getLogger(Create{{entityName}}Handler.class);\n    \n    private final {{entityName}}Repository repository;\n    private final DomainEventPublisher eventPublisher;\n    \n    public Create{{entityName}}Handler(\n            {{entityName}}Repository repository,\n            DomainEventPublisher eventPublisher) {\n        this.repository = repository;\n        this.eventPublisher = eventPublisher;\n    }\n    \n    @Override\n    @Transactional\n    public {{entityName}}Id handle(Create{{entityName}}Command command) {\n        log.info(\"Creating {{entityName}} with name: {}\", command.name());\n        \n        // 1. Crear el aggregate\n        var entity = {{entityName}}.create(command.name());\n        \n        // 2. Persistir\n        var saved = repository.save(entity);\n        \n        // 3. Publicar eventos de dominio\n        eventPublisher.publishAll(saved.getDomainEvents());\n        saved.clearDomainEvents();\n        \n        log.info(\"{{entityName}} created with id: {}\", saved.getId());\n        \n        return saved.getId();\n    }\n}",
+      
+      "query": "package {{basePackage}}.application.queries;\n\nimport java.util.UUID;\n\n/**\n * Query para obtener {{entityName}} por ID\n */\npublic record Get{{entityName}}ByIdQuery(\n    UUID id\n) implements Query<{{entityName}}Response> {\n    \n    public static Get{{entityName}}ByIdQuery of(UUID id) {\n        return new Get{{entityName}}ByIdQuery(id);\n    }\n    \n    public static Get{{entityName}}ByIdQuery of(String id) {\n        return new Get{{entityName}}ByIdQuery(UUID.fromString(id));\n    }\n}",
+      
+      "queryHandler": "package {{basePackage}}.application.handlers;\n\nimport {{basePackage}}.application.queries.Get{{entityName}}ByIdQuery;\nimport {{basePackage}}.application.queries.{{entityName}}Response;\nimport {{basePackage}}.domain.model.{{entityName}}Id;\nimport {{basePackage}}.domain.ports.{{entityName}}Repository;\nimport {{basePackage}}.shared.exceptionhandling.EntityNotFoundException;\nimport org.springframework.stereotype.Service;\nimport org.springframework.transaction.annotation.Transactional;\n\n/**\n * Handler para Get{{entityName}}ByIdQuery\n */\n@Service\npublic class Get{{entityName}}ByIdHandler implements QueryHandler<Get{{entityName}}ByIdQuery, {{entityName}}Response> {\n    \n    private final {{entityName}}Repository repository;\n    \n    public Get{{entityName}}ByIdHandler({{entityName}}Repository repository) {\n        this.repository = repository;\n    }\n    \n    @Override\n    @Transactional(readOnly = true)\n    public {{entityName}}Response handle(Get{{entityName}}ByIdQuery query) {\n        var id = {{entityName}}Id.from(query.id());\n        \n        return repository.findById(id)\n            .map({{entityName}}Response::from)\n            .orElseThrow(() -> new EntityNotFoundException(\n                \"{{entityName}}\", \n                id.toString()\n            ));\n    }\n}",
+      
+      "response": "package {{basePackage}}.application.queries;\n\nimport {{basePackage}}.domain.model.{{entityName}};\nimport java.time.Instant;\nimport java.util.UUID;\n\n/**\n * DTO de respuesta para {{entityName}}\n */\npublic record {{entityName}}Response(\n    UUID id,\n    String name,\n    String status,\n    Instant createdAt,\n    Instant updatedAt,\n    Long version\n) {\n    \n    public static {{entityName}}Response from({{entityName}} entity) {\n        return new {{entityName}}Response(\n            entity.getId().value(),\n            entity.getName(),\n            entity.getStatus().name(),\n            entity.getCreatedAt(),\n            entity.getUpdatedAt(),\n            entity.getVersion()\n        );\n    }\n}",
+      
+      "listQuery": "package {{basePackage}}.application.queries;\n\nimport org.springframework.data.domain.Pageable;\n\n/**\n * Query para listar {{entityName}} con paginación\n */\npublic record List{{entityName}}Query(\n    String searchTerm,\n    String status,\n    Pageable pageable\n) implements Query<Page<{{entityName}}Response>> {\n    \n    public static List{{entityName}}Query of(Pageable pageable) {\n        return new List{{entityName}}Query(null, null, pageable);\n    }\n    \n    public static List{{entityName}}Query withSearch(String searchTerm, Pageable pageable) {\n        return new List{{entityName}}Query(searchTerm, null, pageable);\n    }\n}"
+    },
+    
+    "infrastructure": {
+      "jpaEntity": "package {{basePackage}}.infrastructure.persistence.entities;\n\nimport jakarta.persistence.*;\nimport java.time.Instant;\nimport java.util.UUID;\n\n/**\n * Entidad JPA para {{entityName}}\n * \n * Esta es la representación de persistencia, separada del modelo de dominio.\n */\n@Entity\n@Table(name = \"{{entityName.toLowerCase()}}s\")\npublic class {{entityName}}JpaEntity {\n    \n    @Id\n    @Column(name = \"id\", updatable = false, nullable = false)\n    private UUID id;\n    \n    @Column(name = \"name\", nullable = false, length = 100)\n    private String name;\n    \n    @Enumerated(EnumType.STRING)\n    @Column(name = \"status\", nullable = false, length = 20)\n    private String status;\n    \n    @Column(name = \"created_at\", nullable = false, updatable = false)\n    private Instant createdAt;\n    \n    @Column(name = \"updated_at\", nullable = false)\n    private Instant updatedAt;\n    \n    @Version\n    @Column(name = \"version\")\n    private Long version;\n    \n    // JPA requiere constructor por defecto\n    protected {{entityName}}JpaEntity() {}\n    \n    public {{entityName}}JpaEntity(\n            UUID id, \n            String name, \n            String status, \n            Instant createdAt, \n            Instant updatedAt) {\n        this.id = id;\n        this.name = name;\n        this.status = status;\n        this.createdAt = createdAt;\n        this.updatedAt = updatedAt;\n    }\n    \n    // Getters y Setters\n    public UUID getId() { return id; }\n    public void setId(UUID id) { this.id = id; }\n    \n    public String getName() { return name; }\n    public void setName(String name) { this.name = name; }\n    \n    public String getStatus() { return status; }\n    public void setStatus(String status) { this.status = status; }\n    \n    public Instant getCreatedAt() { return createdAt; }\n    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }\n    \n    public Instant getUpdatedAt() { return updatedAt; }\n    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }\n    \n    public Long getVersion() { return version; }\n    public void setVersion(Long version) { this.version = version; }\n}",
+      
+      "jpaRepository": "package {{basePackage}}.infrastructure.persistence.repositories;\n\nimport {{basePackage}}.infrastructure.persistence.entities.{{entityName}}JpaEntity;\nimport org.springframework.data.jpa.repository.JpaRepository;\nimport org.springframework.data.jpa.repository.JpaSpecificationExecutor;\nimport org.springframework.data.jpa.repository.Query;\nimport org.springframework.stereotype.Repository;\nimport java.util.List;\nimport java.util.UUID;\n\n/**\n * Spring Data JPA Repository\n */\n@Repository\npublic interface {{entityName}}JpaRepository extends \n        JpaRepository<{{entityName}}JpaEntity, UUID>,\n        JpaSpecificationExecutor<{{entityName}}JpaEntity> {\n    \n    List<{{entityName}}JpaEntity> findByStatus(String status);\n    \n    @Query(\"SELECT e FROM {{entityName}}JpaEntity e WHERE LOWER(e.name) LIKE LOWER(CONCAT('%', :term, '%'))\")\n    List<{{entityName}}JpaEntity> searchByName(String term);\n    \n    boolean existsByNameIgnoreCase(String name);\n}",
+      
+      "repositoryAdapter": "package {{basePackage}}.infrastructure.persistence.adapters;\n\nimport {{basePackage}}.domain.model.{{entityName}};\nimport {{basePackage}}.domain.model.{{entityName}}Id;\nimport {{basePackage}}.domain.model.{{entityName}}Status;\nimport {{basePackage}}.domain.ports.{{entityName}}Repository;\nimport {{basePackage}}.infrastructure.persistence.entities.{{entityName}}JpaEntity;\nimport {{basePackage}}.infrastructure.persistence.repositories.{{entityName}}JpaRepository;\nimport org.springframework.stereotype.Component;\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.stream.Collectors;\n\n/**\n * Adapter que implementa el puerto del dominio usando JPA\n */\n@Component\npublic class {{entityName}}RepositoryAdapter implements {{entityName}}Repository {\n    \n    private final {{entityName}}JpaRepository jpaRepository;\n    \n    public {{entityName}}RepositoryAdapter({{entityName}}JpaRepository jpaRepository) {\n        this.jpaRepository = jpaRepository;\n    }\n    \n    @Override\n    public {{entityName}} save({{entityName}} entity) {\n        var jpaEntity = toJpaEntity(entity);\n        var saved = jpaRepository.save(jpaEntity);\n        return toDomain(saved);\n    }\n    \n    @Override\n    public Optional<{{entityName}}> findById({{entityName}}Id id) {\n        return jpaRepository.findById(id.value())\n            .map(this::toDomain);\n    }\n    \n    @Override\n    public boolean existsById({{entityName}}Id id) {\n        return jpaRepository.existsById(id.value());\n    }\n    \n    @Override\n    public void deleteById({{entityName}}Id id) {\n        jpaRepository.deleteById(id.value());\n    }\n    \n    @Override\n    public List<{{entityName}}> findAll() {\n        return jpaRepository.findAll().stream()\n            .map(this::toDomain)\n            .collect(Collectors.toList());\n    }\n    \n    // ==================== MAPPERS ====================\n    \n    private {{entityName}}JpaEntity toJpaEntity({{entityName}} domain) {\n        return new {{entityName}}JpaEntity(\n            domain.getId().value(),\n            domain.getName(),\n            domain.getStatus().name(),\n            domain.getCreatedAt(),\n            domain.getUpdatedAt()\n        );\n    }\n    \n    private {{entityName}} toDomain({{entityName}}JpaEntity jpa) {\n        // Usar reflection o builder privado para reconstruir\n        // Esta es una simplificación - en producción usar un mapper apropiado\n        return {{entityName}}.reconstitute(\n            {{entityName}}Id.from(jpa.getId()),\n            jpa.getName(),\n            {{entityName}}Status.valueOf(jpa.getStatus()),\n            jpa.getCreatedAt(),\n            jpa.getUpdatedAt(),\n            jpa.getVersion()\n        );\n    }\n}",
+      
+      "controller": "package {{basePackage}}.infrastructure.adapters.web;\n\nimport {{basePackage}}.application.commands.Create{{entityName}}Command;\nimport {{basePackage}}.application.commands.Update{{entityName}}Command;\nimport {{basePackage}}.application.queries.Get{{entityName}}ByIdQuery;\nimport {{basePackage}}.application.queries.List{{entityName}}Query;\nimport {{basePackage}}.application.queries.{{entityName}}Response;\nimport {{basePackage}}.application.handlers.*;\nimport io.swagger.v3.oas.annotations.Operation;\nimport io.swagger.v3.oas.annotations.tags.Tag;\nimport jakarta.validation.Valid;\nimport org.springframework.data.domain.Page;\nimport org.springframework.data.domain.Pageable;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.annotation.*;\nimport java.net.URI;\nimport java.util.UUID;\n\n@RestController\n@RequestMapping(\"/api/v1/{{entityName.toLowerCase()}}s\")\n@Tag(name = \"{{entityName}}\", description = \"API para gestión de {{entityName}}\")\npublic class {{entityName}}Controller {\n    \n    private final Create{{entityName}}Handler createHandler;\n    private final Get{{entityName}}ByIdHandler getByIdHandler;\n    private final List{{entityName}}Handler listHandler;\n    \n    public {{entityName}}Controller(\n            Create{{entityName}}Handler createHandler,\n            Get{{entityName}}ByIdHandler getByIdHandler,\n            List{{entityName}}Handler listHandler) {\n        this.createHandler = createHandler;\n        this.getByIdHandler = getByIdHandler;\n        this.listHandler = listHandler;\n    }\n    \n    @PostMapping\n    @Operation(summary = \"Crear nuevo {{entityName}}\")\n    public ResponseEntity<{{entityName}}Response> create(\n            @Valid @RequestBody Create{{entityName}}Request request) {\n        \n        var command = new Create{{entityName}}Command(request.name(), null);\n        var id = createHandler.handle(command);\n        \n        var response = getByIdHandler.handle(Get{{entityName}}ByIdQuery.of(id.value()));\n        \n        return ResponseEntity\n            .created(URI.create(\"/api/v1/{{entityName.toLowerCase()}}s/\" + id))\n            .body(response);\n    }\n    \n    @GetMapping(\"/{id}\")\n    @Operation(summary = \"Obtener {{entityName}} por ID\")\n    public ResponseEntity<{{entityName}}Response> getById(@PathVariable UUID id) {\n        var query = Get{{entityName}}ByIdQuery.of(id);\n        var response = getByIdHandler.handle(query);\n        return ResponseEntity.ok(response);\n    }\n    \n    @GetMapping\n    @Operation(summary = \"Listar {{entityName}} con paginación\")\n    public ResponseEntity<Page<{{entityName}}Response>> list(\n            @RequestParam(required = false) String search,\n            Pageable pageable) {\n        \n        var query = List{{entityName}}Query.withSearch(search, pageable);\n        var response = listHandler.handle(query);\n        return ResponseEntity.ok(response);\n    }\n}\n\n// Request DTO\nrecord Create{{entityName}}Request(\n    @jakarta.validation.constraints.NotBlank String name\n) {}",
+      
+      "eventPublisher": "package {{basePackage}}.infrastructure.events;\n\nimport {{basePackage}}.domain.events.DomainEvent;\nimport {{basePackage}}.domain.events.DomainEventPublisher;\nimport org.springframework.context.ApplicationEventPublisher;\nimport org.springframework.stereotype.Component;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\nimport java.util.List;\n\n@Component\npublic class SpringDomainEventPublisher implements DomainEventPublisher {\n    \n    private static final Logger log = LoggerFactory.getLogger(SpringDomainEventPublisher.class);\n    \n    private final ApplicationEventPublisher eventPublisher;\n    \n    public SpringDomainEventPublisher(ApplicationEventPublisher eventPublisher) {\n        this.eventPublisher = eventPublisher;\n    }\n    \n    @Override\n    public void publish(DomainEvent event) {\n        log.debug(\"Publishing domain event: {}\", event.eventType());\n        eventPublisher.publishEvent(event);\n    }\n    \n    @Override\n    public void publishAll(List<DomainEvent> events) {\n        events.forEach(this::publish);\n    }\n}"
+    },
+    
+    "config": {
+      "mainClass": "package {{basePackage}};\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\nimport org.springframework.data.jpa.repository.config.EnableJpaAuditing;\n\n@SpringBootApplication\n@EnableJpaAuditing\npublic class Application {\n    \n    public static void main(String[] args) {\n        SpringApplication.run(Application.class, args);\n    }\n}",
+      
+      "securityConfig": "package {{basePackage}}.infrastructure.config;\n\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;\nimport org.springframework.security.config.annotation.web.builders.HttpSecurity;\nimport org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;\nimport org.springframework.security.config.http.SessionCreationPolicy;\nimport org.springframework.security.web.SecurityFilterChain;\n\n@Configuration\n@EnableWebSecurity\n@EnableMethodSecurity\npublic class SecurityConfig {\n    \n    @Bean\n    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n        return http\n            .csrf(csrf -> csrf.disable())\n            .sessionManagement(session -> \n                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/actuator/health/**\").permitAll()\n                .requestMatchers(\"/swagger-ui/**\", \"/v3/api-docs/**\").permitAll()\n                .anyRequest().authenticated())\n            .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))\n            .build();\n    }\n}",
+      
+      "cacheConfig": "package {{basePackage}}.infrastructure.config;\n\nimport com.github.benmanes.caffeine.cache.Caffeine;\nimport org.springframework.cache.CacheManager;\nimport org.springframework.cache.annotation.EnableCaching;\nimport org.springframework.cache.caffeine.CaffeineCacheManager;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport java.time.Duration;\n\n@Configuration\n@EnableCaching\npublic class CacheConfig {\n    \n    @Bean\n    public CacheManager cacheManager() {\n        CaffeineCacheManager cacheManager = new CaffeineCacheManager();\n        cacheManager.setCaffeine(Caffeine.newBuilder()\n            .maximumSize(10_000)\n            .expireAfterWrite(Duration.ofMinutes(30))\n            .recordStats());\n        return cacheManager;\n    }\n}",
+      
+      "virtualThreadsConfig": "package {{basePackage}}.infrastructure.config;\n\nimport org.springframework.boot.web.embedded.tomcat.TomcatProtocolHandlerCustomizer;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport org.springframework.core.task.AsyncTaskExecutor;\nimport org.springframework.core.task.support.TaskExecutorAdapter;\nimport java.util.concurrent.Executors;\n\n@Configuration\npublic class VirtualThreadsConfig {\n    \n    @Bean\n    public TomcatProtocolHandlerCustomizer<?> protocolHandlerVirtualThreadExecutorCustomizer() {\n        return protocolHandler -> {\n            protocolHandler.setExecutor(Executors.newVirtualThreadPerTaskExecutor());\n        };\n    }\n    \n    @Bean\n    public AsyncTaskExecutor applicationTaskExecutor() {\n        return new TaskExecutorAdapter(Executors.newVirtualThreadPerTaskExecutor());\n    }\n}",
+      
+      "resilienceConfig": "package {{basePackage}}.infrastructure.config;\n\nimport io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;\nimport io.github.resilience4j.timelimiter.TimeLimiterConfig;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\nimport java.time.Duration;\n\n@Configuration\npublic class ResilienceConfig {\n    \n    @Bean\n    public CircuitBreakerConfig circuitBreakerConfig() {\n        return CircuitBreakerConfig.custom()\n            .failureRateThreshold(50)\n            .waitDurationInOpenState(Duration.ofSeconds(30))\n            .slidingWindowSize(10)\n            .minimumNumberOfCalls(5)\n            .build();\n    }\n    \n    @Bean\n    public TimeLimiterConfig timeLimiterConfig() {\n        return TimeLimiterConfig.custom()\n            .timeoutDuration(Duration.ofSeconds(5))\n            .build();\n    }\n}",
+      
+      "observabilityConfig": "package {{basePackage}}.infrastructure.config;\n\nimport io.micrometer.core.instrument.MeterRegistry;\nimport io.micrometer.core.instrument.Timer;\nimport org.springframework.context.annotation.Bean;\nimport org.springframework.context.annotation.Configuration;\n\n@Configuration\npublic class ObservabilityConfig {\n    \n    @Bean\n    public Timer.Builder defaultTimerBuilder() {\n        return Timer.builder(\"app.requests\")\n            .description(\"Application request timer\")\n            .publishPercentiles(0.5, 0.95, 0.99);\n    }\n}"
+    },
+    
+    "shared": {
+      "errorResponse": "package {{basePackage}}.shared.errorhandling;\n\nimport com.fasterxml.jackson.annotation.JsonInclude;\nimport java.net.URI;\nimport java.time.Instant;\nimport java.util.List;\n\n/**\n * Error Response siguiendo RFC 7807 (Problem Details)\n */\n@JsonInclude(JsonInclude.Include.NON_NULL)\npublic record ErrorResponse(\n    URI type,\n    String title,\n    int status,\n    String detail,\n    URI instance,\n    String errorCode,\n    Instant timestamp,\n    String traceId,\n    List<FieldError> fieldErrors\n) {\n    \n    public static ErrorResponse of(int status, String title, String detail, String errorCode) {\n        return new ErrorResponse(\n            URI.create(\"about:blank\"),\n            title,\n            status,\n            detail,\n            null,\n            errorCode,\n            Instant.now(),\n            null,\n            null\n        );\n    }\n    \n    public static ErrorResponse validation(List<FieldError> errors) {\n        return new ErrorResponse(\n            URI.create(\"about:blank\"),\n            \"Validation Error\",\n            400,\n            \"One or more fields failed validation\",\n            null,\n            \"VALIDATION_ERROR\",\n            Instant.now(),\n            null,\n            errors\n        );\n    }\n    \n    public ErrorResponse withTraceId(String traceId) {\n        return new ErrorResponse(\n            type, title, status, detail, instance, \n            errorCode, timestamp, traceId, fieldErrors\n        );\n    }\n}\n\npublic record FieldError(\n    String field,\n    String message,\n    Object rejectedValue\n) {}",
+      
+      "globalExceptionHandler": "package {{basePackage}}.shared.exceptionhandling;\n\nimport {{basePackage}}.shared.errorhandling.ErrorResponse;\nimport {{basePackage}}.shared.errorhandling.FieldError;\nimport io.micrometer.tracing.Tracer;\nimport jakarta.validation.ConstraintViolationException;\nimport org.slf4j.Logger;\nimport org.slf4j.LoggerFactory;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.web.bind.MethodArgumentNotValidException;\nimport org.springframework.web.bind.annotation.ExceptionHandler;\nimport org.springframework.web.bind.annotation.RestControllerAdvice;\nimport org.springframework.web.context.request.WebRequest;\nimport java.util.stream.Collectors;\n\n@RestControllerAdvice\npublic class GlobalExceptionHandler {\n    \n    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);\n    \n    private final Tracer tracer;\n    \n    public GlobalExceptionHandler(Tracer tracer) {\n        this.tracer = tracer;\n    }\n    \n    @ExceptionHandler(EntityNotFoundException.class)\n    public ResponseEntity<ErrorResponse> handleNotFound(EntityNotFoundException ex) {\n        log.warn(\"Entity not found: {}\", ex.getMessage());\n        \n        var response = ErrorResponse.of(\n            404,\n            \"Not Found\",\n            ex.getMessage(),\n            \"ENTITY_NOT_FOUND\"\n        ).withTraceId(getTraceId());\n        \n        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);\n    }\n    \n    @ExceptionHandler(InvalidOperationException.class)\n    public ResponseEntity<ErrorResponse> handleInvalidOperation(InvalidOperationException ex) {\n        log.warn(\"Invalid operation: {}\", ex.getMessage());\n        \n        var response = ErrorResponse.of(\n            422,\n            \"Invalid Operation\",\n            ex.getMessage(),\n            \"INVALID_OPERATION\"\n        ).withTraceId(getTraceId());\n        \n        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(response);\n    }\n    \n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {\n        var errors = ex.getBindingResult().getFieldErrors().stream()\n            .map(e -> new FieldError(e.getField(), e.getDefaultMessage(), e.getRejectedValue()))\n            .collect(Collectors.toList());\n        \n        var response = ErrorResponse.validation(errors).withTraceId(getTraceId());\n        \n        return ResponseEntity.badRequest().body(response);\n    }\n    \n    @ExceptionHandler(Exception.class)\n    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {\n        log.error(\"Unexpected error\", ex);\n        \n        var response = ErrorResponse.of(\n            500,\n            \"Internal Server Error\",\n            \"An unexpected error occurred\",\n            \"INTERNAL_ERROR\"\n        ).withTraceId(getTraceId());\n        \n        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);\n    }\n    \n    private String getTraceId() {\n        var span = tracer.currentSpan();\n        return span != null ? span.context().traceId() : null;\n    }\n}",
+      
+      "domainException": "package {{basePackage}}.shared.exceptionhandling;\n\npublic abstract class DomainException extends RuntimeException {\n    \n    private final String errorCode;\n    \n    protected DomainException(String message, String errorCode) {\n        super(message);\n        this.errorCode = errorCode;\n    }\n    \n    protected DomainException(String message, String errorCode, Throwable cause) {\n        super(message, cause);\n        this.errorCode = errorCode;\n    }\n    \n    public String getErrorCode() {\n        return errorCode;\n    }\n}\n\npublic class EntityNotFoundException extends DomainException {\n    \n    public EntityNotFoundException(String entityType, String id) {\n        super(\n            String.format(\"%s with id '%s' not found\", entityType, id),\n            \"ENTITY_NOT_FOUND\"\n        );\n    }\n}\n\npublic class InvalidOperationException extends DomainException {\n    \n    public InvalidOperationException(String message) {\n        super(message, \"INVALID_OPERATION\");\n    }\n}\n\npublic class ConcurrencyException extends DomainException {\n    \n    public ConcurrencyException(String entityType, String id) {\n        super(\n            String.format(\"%s with id '%s' was modified by another user\", entityType, id),\n            \"CONCURRENCY_CONFLICT\"\n        );\n    }\n}"
+    },
+    
+    "tests": {
+      "unitTest": "package {{basePackage}}.domain.model;\n\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.Nested;\nimport org.junit.jupiter.api.Test;\nimport static org.assertj.core.api.Assertions.*;\n\n@DisplayName(\"{{entityName}} Aggregate\")\nclass {{entityName}}Test {\n    \n    @Nested\n    @DisplayName(\"GIVEN a new {{entityName}}\")\n    class Creation {\n        \n        @Test\n        @DisplayName(\"WHEN created with valid name THEN should be in DRAFT status\")\n        void shouldCreateInDraftStatus() {\n            // Given\n            var name = \"Test {{entityName}}\";\n            \n            // When\n            var entity = {{entityName}}.create(name);\n            \n            // Then\n            assertThat(entity.getId()).isNotNull();\n            assertThat(entity.getName()).isEqualTo(name);\n            assertThat(entity.getStatus()).isEqualTo({{entityName}}Status.DRAFT);\n            assertThat(entity.getDomainEvents())\n                .hasSize(1)\n                .first()\n                .isInstanceOf({{entityName}}CreatedEvent.class);\n        }\n        \n        @Test\n        @DisplayName(\"WHEN created with blank name THEN should throw exception\")\n        void shouldRejectBlankName() {\n            assertThatThrownBy(() -> {{entityName}}.create(\"\"))\n                .isInstanceOf(IllegalArgumentException.class)\n                .hasMessageContaining(\"name\");\n        }\n    }\n    \n    @Nested\n    @DisplayName(\"GIVEN an existing {{entityName}} in DRAFT status\")\n    class DraftStatus {\n        \n        @Test\n        @DisplayName(\"WHEN activated THEN should transition to ACTIVE\")\n        void shouldActivate() {\n            // Given\n            var entity = {{entityName}}.create(\"Test\");\n            entity.clearDomainEvents();\n            \n            // When\n            entity.activate();\n            \n            // Then\n            assertThat(entity.getStatus()).isEqualTo({{entityName}}Status.ACTIVE);\n            assertThat(entity.getDomainEvents())\n                .hasSize(1)\n                .first()\n                .isInstanceOf({{entityName}}ActivatedEvent.class);\n        }\n    }\n}",
+      
+      "integrationTest": "package {{basePackage}}.infrastructure.persistence;\n\nimport {{basePackage}}.domain.model.{{entityName}};\nimport {{basePackage}}.domain.ports.{{entityName}}Repository;\nimport org.junit.jupiter.api.DisplayName;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;\nimport org.springframework.context.annotation.Import;\nimport org.springframework.test.context.DynamicPropertyRegistry;\nimport org.springframework.test.context.DynamicPropertySource;\nimport org.testcontainers.containers.PostgreSQLContainer;\nimport org.testcontainers.junit.jupiter.Container;\nimport org.testcontainers.junit.jupiter.Testcontainers;\nimport static org.assertj.core.api.Assertions.*;\n\n@DataJpaTest\n@Testcontainers\n@Import({{entityName}}RepositoryAdapter.class)\n@DisplayName(\"{{entityName}} Repository Integration Tests\")\nclass {{entityName}}RepositoryIntegrationTest {\n    \n    @Container\n    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(\"postgres:15-alpine\");\n    \n    @DynamicPropertySource\n    static void configureProperties(DynamicPropertyRegistry registry) {\n        registry.add(\"spring.datasource.url\", postgres::getJdbcUrl);\n        registry.add(\"spring.datasource.username\", postgres::getUsername);\n        registry.add(\"spring.datasource.password\", postgres::getPassword);\n    }\n    \n    @Autowired\n    private {{entityName}}Repository repository;\n    \n    @Test\n    @DisplayName(\"Should save and retrieve {{entityName}}\")\n    void shouldSaveAndRetrieve() {\n        // Given\n        var entity = {{entityName}}.create(\"Test Entity\");\n        \n        // When\n        var saved = repository.save(entity);\n        var found = repository.findById(saved.getId());\n        \n        // Then\n        assertThat(found).isPresent();\n        assertThat(found.get().getName()).isEqualTo(\"Test Entity\");\n    }\n}",
+      
+      "archTest": "package {{basePackage}};\n\nimport com.tngtech.archunit.core.importer.ImportOption;\nimport com.tngtech.archunit.junit.AnalyzeClasses;\nimport com.tngtech.archunit.junit.ArchTest;\nimport com.tngtech.archunit.lang.ArchRule;\nimport static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.*;\nimport static com.tngtech.archunit.library.Architectures.layeredArchitecture;\n\n@AnalyzeClasses(\n    packages = \"{{basePackage}}\",\n    importOptions = ImportOption.DoNotIncludeTests.class\n)\nclass ArchitectureTest {\n    \n    @ArchTest\n    static final ArchRule layerDependencies = layeredArchitecture()\n        .consideringAllDependencies()\n        .layer(\"Domain\").definedBy(\"..domain..\")\n        .layer(\"Application\").definedBy(\"..application..\")\n        .layer(\"Infrastructure\").definedBy(\"..infrastructure..\")\n        .whereLayer(\"Infrastructure\").mayNotBeAccessedByAnyLayer()\n        .whereLayer(\"Application\").mayOnlyBeAccessedByLayers(\"Infrastructure\")\n        .whereLayer(\"Domain\").mayOnlyBeAccessedByLayers(\"Application\", \"Infrastructure\");\n    \n    @ArchTest\n    static final ArchRule domainShouldNotDependOnSpring = noClasses()\n        .that().resideInAPackage(\"..domain..\")\n        .should().dependOnClassesThat()\n        .resideInAPackage(\"org.springframework..\");\n    \n    @ArchTest\n    static final ArchRule commandsShouldBeRecords = classes()\n        .that().resideInAPackage(\"..application.commands..\")\n        .and().haveSimpleNameEndingWith(\"Command\")\n        .should().beRecords();\n    \n    @ArchTest\n    static final ArchRule repositoriesShouldBeInterfaces = classes()\n        .that().resideInAPackage(\"..domain.ports..\")\n        .and().haveSimpleNameEndingWith(\"Repository\")\n        .should().beInterfaces();\n}"
+    }
+  },
+
+  "templates": {
+    "pomXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 \n         https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n    <modelVersion>4.0.0</modelVersion>\n    \n    <parent>\n        <groupId>org.springframework.boot</groupId>\n        <artifactId>spring-boot-starter-parent</artifactId>\n        <version>3.3.0</version>\n        <relativePath/>\n    </parent>\n    \n    <groupId>{{basePackage}}</groupId>\n    <artifactId>{{projectName}}</artifactId>\n    <version>0.0.1-SNAPSHOT</version>\n    <name>{{projectName}}</name>\n    <description>Proyecto generado con Arquitecto BDD</description>\n    \n    <properties>\n        <java.version>{{javaVersion}}</java.version>\n    </properties>\n    \n    <dependencies>\n        <!-- Web -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-web</artifactId>\n        </dependency>\n        \n        <!-- Validation -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-validation</artifactId>\n        </dependency>\n        \n        <!-- Data JPA -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-data-jpa</artifactId>\n        </dependency>\n        \n        <!-- PostgreSQL -->\n        <dependency>\n            <groupId>org.postgresql</groupId>\n            <artifactId>postgresql</artifactId>\n            <scope>runtime</scope>\n        </dependency>\n        \n        <!-- Flyway -->\n        <dependency>\n            <groupId>org.flywaydb</groupId>\n            <artifactId>flyway-core</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>org.flywaydb</groupId>\n            <artifactId>flyway-database-postgresql</artifactId>\n        </dependency>\n        \n        <!-- Security -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-security</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>\n        </dependency>\n        \n        <!-- Actuator & Observability -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-actuator</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>io.micrometer</groupId>\n            <artifactId>micrometer-registry-prometheus</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>io.micrometer</groupId>\n            <artifactId>micrometer-tracing-bridge-otel</artifactId>\n        </dependency>\n        \n        <!-- Cache -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-cache</artifactId>\n        </dependency>\n        <dependency>\n            <groupId>com.github.ben-manes.caffeine</groupId>\n            <artifactId>caffeine</artifactId>\n        </dependency>\n        \n        <!-- Resilience -->\n        <dependency>\n            <groupId>io.github.resilience4j</groupId>\n            <artifactId>resilience4j-spring-boot3</artifactId>\n        </dependency>\n        \n        <!-- OpenAPI -->\n        <dependency>\n            <groupId>org.springdoc</groupId>\n            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>\n            <version>2.5.0</version>\n        </dependency>\n        \n        <!-- Logging -->\n        <dependency>\n            <groupId>net.logstash.logback</groupId>\n            <artifactId>logstash-logback-encoder</artifactId>\n            <version>7.4</version>\n        </dependency>\n        \n        <!-- Testing -->\n        <dependency>\n            <groupId>org.springframework.boot</groupId>\n            <artifactId>spring-boot-starter-test</artifactId>\n            <scope>test</scope>\n        </dependency>\n        <dependency>\n            <groupId>org.testcontainers</groupId>\n            <artifactId>junit-jupiter</artifactId>\n            <scope>test</scope>\n        </dependency>\n        <dependency>\n            <groupId>org.testcontainers</groupId>\n            <artifactId>postgresql</artifactId>\n            <scope>test</scope>\n        </dependency>\n        <dependency>\n            <groupId>com.tngtech.archunit</groupId>\n            <artifactId>archunit-junit5</artifactId>\n            <version>1.3.0</version>\n            <scope>test</scope>\n        </dependency>\n    </dependencies>\n    \n    <build>\n        <plugins>\n            <plugin>\n                <groupId>org.springframework.boot</groupId>\n                <artifactId>spring-boot-maven-plugin</artifactId>\n            </plugin>\n        </plugins>\n    </build>\n</project>",
+    
+    "applicationYaml": "spring:\n  application:\n    name: {{projectName}}\n  \n  datasource:\n    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/{{projectName}}}\n    username: ${DATABASE_USERNAME:postgres}\n    password: ${DATABASE_PASSWORD:postgres}\n    hikari:\n      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}\n      minimum-idle: ${HIKARI_MIN_IDLE:5}\n      connection-timeout: 30000\n      idle-timeout: 600000\n      max-lifetime: 1800000\n  \n  jpa:\n    hibernate:\n      ddl-auto: validate\n    open-in-view: false\n    properties:\n      hibernate:\n        format_sql: true\n        jdbc:\n          time_zone: UTC\n  \n  flyway:\n    enabled: true\n    locations: classpath:db/migration\n  \n  security:\n    oauth2:\n      resourceserver:\n        jwt:\n          issuer-uri: ${OAUTH2_ISSUER_URI:https://your-issuer.com}\n  \n  threads:\n    virtual:\n      enabled: true\n\nserver:\n  port: ${SERVER_PORT:8080}\n  shutdown: graceful\n  \n  compression:\n    enabled: true\n    mime-types: application/json,application/xml,text/html,text/plain\n\nmanagement:\n  endpoints:\n    web:\n      exposure:\n        include: health,info,prometheus,metrics\n  endpoint:\n    health:\n      show-details: when_authorized\n      probes:\n        enabled: true\n  metrics:\n    tags:\n      application: ${spring.application.name}\n\nspringdoc:\n  api-docs:\n    path: /v3/api-docs\n  swagger-ui:\n    path: /swagger-ui.html\n\nlogging:\n  level:\n    root: INFO\n    {{basePackage}}: DEBUG\n    org.springframework.security: WARN\n  pattern:\n    console: \"%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n\"",
+    
+    "dockerfile": "# ============================================\n# Multi-stage Dockerfile for {{projectName}}\n# ============================================\n\n# Stage 1: Build\nFROM eclipse-temurin:{{javaVersion}}-jdk-alpine AS builder\n\nWORKDIR /app\n\n# Copy Maven wrapper and pom.xml\nCOPY mvnw .\nCOPY .mvn .mvn\nCOPY pom.xml .\n\n# Download dependencies (cached layer)\nRUN ./mvnw dependency:go-offline -B\n\n# Copy source code\nCOPY src src\n\n# Build the application\nRUN ./mvnw package -DskipTests -B\n\n# Stage 2: Runtime\nFROM eclipse-temurin:{{javaVersion}}-jre-alpine\n\n# Security: run as non-root user\nRUN addgroup -S app && adduser -S app -G app\nUSER app\n\nWORKDIR /app\n\n# Copy the built JAR\nCOPY --from=builder /app/target/*.jar app.jar\n\n# JVM Configuration\nENV JAVA_OPTS=\"-XX:MaxRAMPercentage=75.0 -XX:+UseZGC -XX:+ZGenerational\"\n\n# Health check\nHEALTHCHECK --interval=30s --timeout=3s --start-period=30s --retries=3 \\\n  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1\n\n# Expose port\nEXPOSE 8080\n\n# Run the application\nENTRYPOINT [\"sh\", \"-c\", \"java $JAVA_OPTS -jar app.jar\"]",
+    
+    "dockerCompose": "version: '3.8'\n\nservices:\n  app:\n    build: .\n    ports:\n      - \"8080:8080\"\n    environment:\n      - SPRING_PROFILES_ACTIVE=local\n      - DATABASE_URL=jdbc:postgresql://db:5432/{{projectName}}\n      - DATABASE_USERNAME=postgres\n      - DATABASE_PASSWORD=postgres\n    depends_on:\n      db:\n        condition: service_healthy\n    healthcheck:\n      test: [\"CMD\", \"wget\", \"--spider\", \"-q\", \"http://localhost:8080/actuator/health\"]\n      interval: 30s\n      timeout: 10s\n      retries: 3\n      start_period: 40s\n\n  db:\n    image: postgres:15-alpine\n    ports:\n      - \"5432:5432\"\n    environment:\n      - POSTGRES_DB={{projectName}}\n      - POSTGRES_USER=postgres\n      - POSTGRES_PASSWORD=postgres\n    volumes:\n      - postgres_data:/var/lib/postgresql/data\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres\"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n\nvolumes:\n  postgres_data:",
+    
+    "readme": "# {{projectName}}\n\n> Proyecto generado con **Arquitecto BDD** - Sistema Experto para Java 21 + Spring Boot\n\n## 📋 Requisitos\n\n- Java {{javaVersion}}+\n- Maven 3.9+\n- Docker & Docker Compose\n- PostgreSQL 15+ (o usar Docker)\n\n## 🚀 Quick Start\n\n### Con Docker Compose (Recomendado)\n\n```bash\n# Levantar todo el stack\ndocker-compose up -d\n\n# Ver logs\ndocker-compose logs -f app\n```\n\n### Desarrollo Local\n\n```bash\n# 1. Levantar solo la BD\ndocker-compose up -d db\n\n# 2. Ejecutar la aplicación\n./mvnw spring-boot:run -Dspring-boot.run.profiles=local\n```\n\n## 📁 Estructura del Proyecto\n\n```\nsrc/main/java/{{basePackagePath}}/\n├── domain/                 # Núcleo de negocio (DDD)\n│   ├── model/              # Aggregates, Entities, Value Objects\n│   ├── events/             # Domain Events\n│   ├── ports/              # Interfaces de repositorios\n│   ├── services/           # Domain Services\n│   └── specifications/     # Business Rules\n├── application/            # Casos de uso (CQRS)\n│   ├── commands/           # Write operations\n│   ├── queries/            # Read operations\n│   └── handlers/           # Command & Query Handlers\n├── infrastructure/         # Implementaciones técnicas\n│   ├── persistence/        # JPA Entities & Repositories\n│   ├── adapters/           # Controllers, External Services\n│   ├── config/             # Spring Configuration\n│   └── events/             # Event Publishers\n└── shared/                 # Código compartido\n    ├── errorhandling/      # Error DTOs\n    └── exceptionhandling/  # Exception Handlers\n```\n\n## 🧪 Testing\n\n```bash\n# Ejecutar todos los tests\n./mvnw test\n\n# Solo tests unitarios\n./mvnw test -Dgroups=unit\n\n# Solo tests de integración\n./mvnw test -Dgroups=integration\n\n# Con cobertura\n./mvnw test jacoco:report\n```\n\n## 📊 Observabilidad\n\n| Endpoint | Descripción |\n|----------|-------------|\n| `/actuator/health` | Health check |\n| `/actuator/prometheus` | Métricas Prometheus |\n| `/swagger-ui.html` | Documentación API |\n| `/v3/api-docs` | OpenAPI spec |\n\n## 🔧 Configuración\n\n### Variables de Entorno\n\n| Variable | Descripción | Default |\n|----------|-------------|---------||\n| `DATABASE_URL` | URL de PostgreSQL | `jdbc:postgresql://localhost:5432/{{projectName}}` |\n| `DATABASE_USERNAME` | Usuario BD | `postgres` |\n| `DATABASE_PASSWORD` | Password BD | `postgres` |\n| `OAUTH2_ISSUER_URI` | OAuth2 Issuer | - |\n| `SERVER_PORT` | Puerto HTTP | `8080` |\n\n## 📝 ADRs (Architecture Decision Records)\n\nVer carpeta `/docs/adr/` para decisiones arquitectónicas documentadas.\n\n## 📄 Licencia\n\nMIT"
+  }
+}

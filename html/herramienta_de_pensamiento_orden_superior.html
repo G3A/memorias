@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramienta de Pensamiento de Orden Superior</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box; /* Importante para que el padding no aumente el ancho */
+            resize: vertical; /* Permite redimensionar verticalmente */
+        }
+        input[type="button"]{
+          padding: 5px;
+          margin: 5px;
+        }
+
+        .order-section {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-left: 3px solid #ccc;
+        }
+        .order-section:nth-child(2){
+          border-left-color: green;
+        }
+        .order-section:nth-child(3){
+          border-left-color: orange;
+        }
+        .order-section:nth-child(4){
+          border-left-color: red;
+        }
+
+        .demo-buttons {
+          margin-top: 20px;
+          margin-bottom: 20px;
+        }
+        .demo-buttons button {
+          margin-right: 10px;
+          padding: 10px 15px;
+          background-color: #007bff;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+        }
+        .demo-buttons button:hover {
+          background-color: #0056b3;
+        }
+        #demo-selection{
+          display: flex;
+          justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Herramienta de Pensamiento de Orden Superior</h1>
+
+        <p>Utiliza esta herramienta para analizar una situación o decisión, considerando las consecuencias de primer, segundo y tercer orden.</p>
+
+        <div id="demo-selection">
+          <div class="demo-buttons">
+              <button onclick="loadDemo('demo1')">Cargar Demo 1 (Comida Rápida)</button>
+              <button onclick="loadDemo('demo2')">Cargar Demo 2 (Redes Sociales)</button>
+          </div>
+        </div>
+
+
+        <label for="situation">Situación Inicial:</label>
+        <textarea id="situation" rows="3" placeholder="Describe la situación o decisión que estás analizando."></textarea>
+
+        <div class="order-section">
+            <h2>Primer Orden</h2>
+            <label for="first-order">Consecuencias Inmediatas:</label>
+            <textarea id="first-order" rows="4" placeholder="¿Qué sucede inmediatamente después de tomar esta decisión o de que ocurra esta situación?"></textarea>
+             <input type="button" value = "Preguntate ¿Y luego Que?" onclick="addYLuegoQue('first-order')">
+        </div>
+
+        <div class="order-section">
+            <h2>Segundo Orden</h2>
+            <label for="second-order">Consecuencias a Mediano Plazo:</label>
+            <textarea id="second-order" rows="4" placeholder="¿Qué consecuencias surgen a partir de las consecuencias inmediatas? Piensa en el mediano plazo."></textarea>
+            <input type="button" value = "Preguntate ¿Y luego Que?" onclick="addYLuegoQue('second-order')">
+        </div>
+
+        <div class="order-section">
+            <h2>Tercer Orden</h2>
+            <label for="third-order">Consecuencias a Largo Plazo:</label>
+            <textarea id="third-order" rows="4" placeholder="¿Cuáles son las consecuencias a largo plazo?  Considera efectos en sistemas más amplios, efectos dominó y consecuencias de las consecuencias de las consecuencias."></textarea>
+            <input type="button" value = "Preguntate ¿Y luego Que?" onclick="addYLuegoQue('third-order')">
+        </div>
+        <div class="order-section">
+          <h2>Notas Adicionales</h2>
+          <label for="additional-notes">Notas Adicionales y Reflexiones:</label>
+          <textarea id="additional-notes" rows="4" placeholder="Anota cualquier otra reflexión, pregunta o consideración que surja durante el análisis."></textarea>
+        </div>
+
+    </div>
+
+    <script>
+        function loadDemo(demoName) {
+            const situationInput = document.getElementById('situation');
+            const firstOrderInput = document.getElementById('first-order');
+            const secondOrderInput = document.getElementById('second-order');
+            const thirdOrderInput = document.getElementById('third-order');
+
+            if (demoName === 'demo1') {
+                situationInput.value = "Decidir comer una hamburguesa con papas fritas en un restaurante de comida rápida.";
+                firstOrderInput.value = "Satisfacción inmediata del hambre y el antojo. Disfrute del sabor.";
+                secondOrderInput.value = "Posible sentimiento de culpa por comer comida poco saludable.  Aumento temporal de energía seguido de una posible caída. Gasto de dinero.";
+                thirdOrderInput.value = "Si se convierte en un hábito frecuente: aumento de peso, problemas de salud (colesterol alto, riesgo de diabetes, etc.), impacto en la autoestima, gasto considerable de dinero a largo plazo, posible desarrollo de malos hábitos alimenticios que se transmitan a los hijos.";
+            } else if (demoName === 'demo2') {
+                situationInput.value = "Pasar varias horas al día en redes sociales.";
+                firstOrderInput.value = "Entretenimiento, conexión con amigos y familiares, sensación de estar al día con las noticias y tendencias.";
+                secondOrderInput.value = "Disminución del tiempo disponible para otras actividades (estudio, trabajo, ejercicio, hobbies).  Comparación social y posible impacto en la autoestima.  Exposición a desinformación y contenido negativo.  Posible desarrollo de dependencia o adicción.";
+                thirdOrderInput.value = "Deterioro de las relaciones interpersonales en la vida real.  Impacto negativo en el rendimiento académico o laboral.  Problemas de salud mental (ansiedad, depresión).  Distorsión de la percepción de la realidad.  Pérdida de oportunidades de desarrollo personal y profesional.";
+            }
+        }
+
+        function addYLuegoQue(textAreaId){
+          const textArea = document.getElementById(textAreaId);
+          textArea.value += "\n\n¿Y luego qué?";
+          textArea.scrollTop = textArea.scrollHeight;
+        }
+
+
+    </script>
+</body>
+</html>

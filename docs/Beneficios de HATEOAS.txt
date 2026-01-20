@@ -1,0 +1,18 @@
+Beneficios de HATEOAS
+
+
+1. Delegar la lógica de negocio al backend
+
+2. El sistema se acopla débilmente ya que las URL no requieren codificación rígida. En cambio, las URL se generan sobre la marcha en el lado del servidor y se
+  suministran al cliente a través de las respuestas JSON. 
+  
+3. Los clientes ahora pueden usar estas URL de la respuesta y asegurarse de que estas URL sean las últimas versiones. 
+
+4. Todo el servicio se puede detectar a partir del URI raíz, ya no se necesita documentación.
+
+5. El cliente se desacopla del servidor, que ahora puede cambiar la estructura del URI libremente. Esto elimina la necesidad de control de versiones de API.
+
+6. ¿Qué significa realmente HATEOAS? Significa estructurar su aplicación para que sea en principio como un sitio web, y que todas las operaciones que desee 
+   hacer se puedan descubrir sin tener que descargar algún esquema complejo. (Los sofisticados esquemas WSDL pueden cubrir todo, pero para cuando lo hacen, 
+   han excedido la capacidad de prácticamente todos los programadores para entender, ¡y mucho menos escribir! Puede ver HATEOAS como una reacción contra tal 
+   complejidad).

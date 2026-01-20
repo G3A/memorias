@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>New</title>
+</head>
+<body>
+<div id="new-request-form"  th:fragment="new-requests-form">
+    <h3>Create New Request</h3>
+    <form hx-post="/requests" hx-target="#task-container" hx-swap="outerHTML">
+        <label for="name">Request Name:</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="type">Request Type:</label>
+        <select id="type" name="type">
+            <option value="Vacation">Vacation</option>
+            <option value="Sick Leave">Sick Leave</option>
+        </select>
+
+        <button type="submit">Submit</button>
+    </form>
+</div>
+</body>
+</html>

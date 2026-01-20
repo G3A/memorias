@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramienta de Pensamiento Multinivel</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        h1 {
+            color: #446688;
+            text-align: center;
+        }
+
+        #container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #demo-selection {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #demo-selection button {
+            padding: 10px 15px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #5cb85c;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #demo-selection button:hover {
+            background-color: #449d44;
+        }
+
+        #input-area {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        #input-area label {
+            margin-bottom: 5px;
+        }
+
+        #input-area input,
+        #input-area textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            width: 98%;
+        }
+
+        #input-area .order-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        #buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        #buttons button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #0275d8;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #buttons button:hover {
+            background-color: #025aa5;
+        }
+
+        #output-area {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            min-height: 100px;
+            background-color: #f9f9f9;
+        }
+
+        #entries-list {
+            list-style: none;
+            padding: 0;
+            width: 100%;
+        }
+
+        #entries-list li {
+            background-color: #f0f8ff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #entries-list .delete-button {
+            background-color: #d9534f;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #entries-list .delete-button:hover {
+            background-color: #c9302c;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #entries-list .show-details-button {
+            background-color: #5bc0de;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-right: 5px;
+        }
+
+        #entries-list .show-details-button:hover {
+            background-color: #31b0d5;
+        }
+
+        .details p {
+            margin: 5px 0;
+        }
+
+        .details strong {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Herramienta de Pensamiento Multinivel</h1>
+
+    <div id="container">
+        <div id="demo-selection">
+            <button onclick="loadDemo(1)">Demo 1: Decisión de Compra</button>
+            <button onclick="loadDemo(2)">Demo 2: Planificación Estratégica</button>
+        </div>
+
+        <div id="input-area">
+            <label for="title">Título:</label>
+            <input type="text" id="title" placeholder="Título del análisis">
+
+            <label for="description">Descripción:</label>
+            <textarea id="description" placeholder="Describe la situación o problema"></textarea>
+
+            <label class="order-label">Primer Orden (Observación y Descripción):</label>
+            <label for="firstOrder">¿Qué está sucediendo? (Hechos, datos)</label>
+            <textarea id="firstOrder" placeholder="Describe los hechos observables"></textarea>
+
+            <label class="order-label">Segundo Orden (Análisis y Explicación):</label>
+            <label for="secondOrder">¿Por qué está sucediendo? (Causas, relaciones, patrones)</label>
+            <textarea id="secondOrder" placeholder="Analiza las causas y conexiones"></textarea>
+
+            <label class="order-label">Tercer Orden (Evaluación y Predicción):</label>
+            <label for="thirdOrder">¿Qué implicaciones tiene? ¿Qué podría pasar? (Consecuencias, soluciones, escenarios futuros)</label>
+            <textarea id="thirdOrder" placeholder="Evalúa las implicaciones y posibles futuros"></textarea>
+        </div>
+
+        <div id="buttons">
+            <button onclick="saveEntry()">Guardar</button>
+            <button onclick="clearInputs()">Limpiar</button>
+        </div>
+
+        <h2>Entradas Guardadas:</h2>
+        <ul id="entries-list"></ul>
+
+        <div id="output-area" class="hidden"></div>
+    </div>
+
+    <script>
+        let db;
+        const request = indexedDB.open("HOTSDB_Multilevel", 1);
+
+        request.onerror = function(event) {
+            console.error("Error al abrir la base de datos:", event);
+        };
+
+        request.onsuccess = function(event) {
+            db = event.target.result;
+            displayEntries();
+        };
+
+        request.onupgradeneeded = function(event) {
+            db = event.target.result;
+            const objectStore = db.createObjectStore("entries", { keyPath: "id", autoIncrement: true });
+            objectStore.createIndex("title", "title", { unique: false });
+            objectStore.createIndex("description", "description", { unique: false });
+            objectStore.createIndex("firstOrder", "firstOrder", { unique: false });
+            objectStore.createIndex("secondOrder", "secondOrder", { unique: false });
+            objectStore.createIndex("thirdOrder", "thirdOrder", { unique: false });
+        };
+
+        function saveEntry() {
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const firstOrder = document.getElementById('firstOrder').value;
+            const secondOrder = document.getElementById('secondOrder').value;
+            const thirdOrder = document.getElementById('thirdOrder').value;
+
+            if (!title || !description) {
+                alert("Por favor, completa al menos el título y la descripción.");
+                return;
+            }
+
+            const transaction = db.transaction(["entries"], "readwrite");
+            const objectStore = transaction.objectStore("entries");
+            const entry = { title, description, firstOrder, secondOrder, thirdOrder };
+            const request = objectStore.add(entry);
+
+            request.onsuccess = function() {
+                clearInputs();
+                displayEntries();
+            };
+
+            request.onerror = function(event) {
+                console.error("Error al guardar la entrada:", event);
+            };
+        }
+
+        function displayEntries() {
+            const list = document.getElementById('entries-list');
+            list.innerHTML = '';
+
+            const transaction = db.transaction(["entries"], "readonly");
+            const objectStore = transaction.objectStore("entries");
+
+            objectStore.openCursor().onsuccess = function(event) {
+                const cursor = event.target.result;
+                if (cursor) {
+                    const listItem = document.createElement('li');
+                    listItem.innerHTML = `
+                        <strong>${cursor.value.title}</strong>: ${cursor.value.description}
+                        <button class="show-details-button" data-id="${cursor.value.id}">Mostrar Detalles</button>
+                        <button class="delete-button" data-id="${cursor.value.id}">Eliminar</button>
+                        <div class="details hidden" id="details-${cursor.value.id}">
+                            <p><strong>Primer Orden:</strong> ${cursor.value.firstOrder}</p>
+                            <p><strong>Segundo Orden:</strong> ${cursor.value.secondOrder}</p>
+                            <p><strong>Tercer Orden:</strong> ${cursor.value.thirdOrder}</p>
+                        </div>
+                    `;
+                    list.appendChild(listItem);
+
+                    listItem.querySelector('.delete-button').addEventListener('click', function(event) {
+                        event.stopPropagation();
+                        const id = parseInt(event.target.getAttribute('data-id'));
+                        deleteEntry(id);
+                    });
+
+                    listItem.querySelector('.show-details-button').addEventListener('click', function(event) {
+                        event.stopPropagation();
+                        const id = parseInt(event.target.getAttribute('data-id'));
+                        const detailsDiv = document.getElementById(`details-${id}`);
+                        detailsDiv.classList.toggle('hidden');
+                    });
+
+                    cursor.continue();
+                }
+            };
+        }
+
+        function deleteEntry(id) {
+            const transaction = db.transaction(["entries"], "readwrite");
+            const objectStore = transaction.objectStore("entries");
+            const request = objectStore.delete(id);
+
+            request.onsuccess = function() {
+                displayEntries();
+            };
+
+            request.onerror = function(event) {
+                console.error("Error al eliminar la entrada:", event);
+            };
+        }
+
+        function clearInputs() {
+            document.getElementById('title').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('firstOrder').value = '';
+            document.getElementById('secondOrder').value = '';
+            document.getElementById('thirdOrder').value = '';
+        }
+
+        function loadDemo(demoNumber) {
+            clearInputs();
+            if (demoNumber === 1) {
+                document.getElementById('title').value = 'Decisión de Compra: Nueva Lavadora';
+                document.getElementById('description').value = 'Necesito comprar una nueva lavadora. La anterior se averió y la reparación es costosa.';
+                document.getElementById('firstOrder').value = 'Lavadora vieja rota. Opciones: Lavadora A (barata, menos funciones), Lavadora B (precio medio, buenas funciones, eficiencia energética), Lavadora C (cara, muchas funciones, conectividad inteligente).';
+                document.getElementById('secondOrder').value = 'La lavadora vieja se rompió por desgaste. Necesito una que dure, sea eficiente y tenga capacidad suficiente para mi familia. El precio es un factor, pero la durabilidad y eficiencia son más importantes a largo plazo.';
+                document.getElementById('thirdOrder').value = 'Si compro la barata, podría ahorrar dinero a corto plazo, pero podría romperse antes y consumir más energía. La opción C es la más atractiva, pero podría estar pagando por funciones que no necesito. La opción B parece la mejor en términos de equilibrio entre precio, funciones y eficiencia.';
+            } else if (demoNumber === 2) {
+                document.getElementById('title').value = 'Planificación Estratégica: Expansión de Negocio';
+                document.getElementById('description').value = 'Evaluación de opciones para expandir el negocio a nuevos mercados.';
+                document.getElementById('firstOrder').value = 'Facturación estable en mercado actual. Oportunidades detectadas en mercados vecinos. Competidores ya establecidos en algunas zonas.';
+                document.getElementById('secondOrder').value = 'El mercado actual está saturado. La expansión permitiría diversificar riesgos. Se necesita inversión en investigación de mercados y adaptación de productos.';
+                document.getElementById('thirdOrder').value = 'Una expansión gradual minimizaría riesgos financieros. Alianzas estratégicas podrían reducir costos iniciales. Un fracaso podría afectar la estabilidad financiera actual.';
+            }
+        }
+    </script>
+</body>
+</html>

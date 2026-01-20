@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Analizador de Opciones con Pensamientos de Orden - Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+    }
+    fieldset {
+      margin-bottom: 15px;
+      padding: 15px;
+      background-color: #fff;
+      border: 1px solid #ccc;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 96%;
+      padding: 5px;
+      margin-top: 3px;
+    }
+    button {
+      margin: 10px 5px;
+      padding: 10px 15px;
+      font-size: 1rem;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #e6ffe6;
+      border: 1px solid #66cc66;
+    }
+    #demoSelectorContainer {
+      background-color: #fff;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Analizador de Opciones</h1>
+  <p>Agrega las opciones y asigna una puntuación (por ejemplo, del 0 al 10) a cada uno de sus pensamientos de primer, segundo y tercer orden. El sistema utiliza los siguientes pesos:</p>
+  <ul>
+    <li>Pensamiento de primer orden: peso 1</li>
+    <li>Pensamiento de segundo orden: peso 2</li>
+    <li>Pensamiento de tercer orden: peso 3</li>
+  </ul>
+
+  <!-- Contenedor para seleccionar un demo -->
+  <div id="demoSelectorContainer">
+    <label for="demoSelector"><strong>Selecciona un demo:</strong></label>
+    <select id="demoSelector">
+      <option value="">-- Selecciona una Demo --</option>
+      <option value="demo1">Demo 1: Una sola opción</option>
+      <option value="demo2">Demo 2: Dos opciones comparativas</option>
+      <option value="demo3">Demo 3: Tres opciones comparativas</option>
+    </select>
+  </div>
+
+  <div id="optionsContainer">
+    <!-- Aquí se agregarán dinámicamente las opciones -->
+  </div>
+
+  <button id="addOptionBtn">Agregar Opción</button>
+  <button id="analyzeBtn">Analizar y Elegir Mejor Opción</button>
+
+  <div id="result"></div>
+
+  <script>
+    // Contador para asignar IDs únicos a las opciones
+    let optionCount = 0;
+
+    // Función para crear y agregar una nueva opción (vacía o con valores predefinidos)
+    function addOption(name = "", firstOrder = "", secondOrder = "", thirdOrder = "") {
+      optionCount++;
+      const container = document.getElementById("optionsContainer");
+
+      // Crear un contenedor <fieldset> para agrupar los datos de la opción
+      const fieldset = document.createElement("fieldset");
+      fieldset.className = "option";
+      fieldset.id = "option-" + optionCount;
+
+      fieldset.innerHTML = `
+        <legend><strong>Opción ${optionCount}</strong></legend>
+        <label for="name-${optionCount}">Nombre o descripción de la opción:</label>
+        <input type="text" id="name-${optionCount}" placeholder="Ej. Opción A" value="${name}" required />
+
+        <label for="firstOrder-${optionCount}">Pensamiento de primer orden (calificación):</label>
+        <input type="number" id="firstOrder-${optionCount}" placeholder="Ej. 7" min="0" value="${firstOrder}" required />
+
+        <label for="secondOrder-${optionCount}">Pensamiento de segundo orden (calificación):</label>
+        <input type="number" id="secondOrder-${optionCount}" placeholder="Ej. 5" min="0" value="${secondOrder}" required />
+
+        <label for="thirdOrder-${optionCount}">Pensamiento de tercer orden (calificación):</label>
+        <input type="number" id="thirdOrder-${optionCount}" placeholder="Ej. 9" min="0" value="${thirdOrder}" required />
+      `;
+
+      container.appendChild(fieldset);
+    }
+
+    // Función para analizar todas las opciones y elegir la mejor
+    function analyzeOptions() {
+      const options = document.querySelectorAll(".option");
+      if (options.length === 0) {
+        alert("Agrega al menos una opción antes de analizar.");
+        return;
+      }
+
+      let bestOption = null;
+      let bestScore = -Infinity;
+      const weights = {
+        first: 1,    // peso para pensamiento de primer orden
+        second: 2,   // peso para pensamiento de segundo orden
+        third: 3     // peso para pensamiento de tercer orden
+      };
+
+      // Recorrer cada opción y calcular la puntuación
+      options.forEach((optionDiv, index) => {
+        const idSuffix = optionDiv.id.split("-")[1];
+        const name = document.getElementById("name-" + idSuffix).value.trim();
+        const firstOrder = parseFloat(document.getElementById("firstOrder-" + idSuffix).value);
+        const secondOrder = parseFloat(document.getElementById("secondOrder-" + idSuffix).value);
+        const thirdOrder = parseFloat(document.getElementById("thirdOrder-" + idSuffix).value);
+
+        // Validación básica de campos
+        if (name === "" || isNaN(firstOrder) || isNaN(secondOrder) || isNaN(thirdOrder)) {
+          alert("Por favor, completa todos los campos en la opción " + (index + 1) + ".");
+          return;
+        }
+
+        // Calcular la puntuación total utilizando los pesos
+        const totalScore = firstOrder * weights.first + secondOrder * weights.second + thirdOrder * weights.third;
+        
+        // Guardar la opción que tenga mayor puntuación
+        if (totalScore > bestScore) {
+          bestScore = totalScore;
+          bestOption = {
+            name: name,
+            firstOrder: firstOrder,
+            secondOrder: secondOrder,
+            thirdOrder: thirdOrder,
+            totalScore: totalScore
+          };
+        }
+      });
+
+      // Mostrar el resultado
+      const resultDiv = document.getElementById("result");
+      if (bestOption) {
+        resultDiv.innerHTML = `
+          <h2>La mejor opción es: ${bestOption.name}</h2>
+          <p><strong>Puntuación de primer orden:</strong> ${bestOption.firstOrder}</p>
+          <p><strong>Puntuación de segundo orden:</strong> ${bestOption.secondOrder}</p>
+          <p><strong>Puntuación de tercer orden:</strong> ${bestOption.thirdOrder}</p>
+          <p><strong>Puntuación Total (ponderada):</strong> ${bestOption.totalScore}</p>
+        `;
+      } else {
+        resultDiv.innerHTML = `<p>No se pudo determinar la mejor opción.</p>`;
+      }
+    }
+
+    // Función para limpiar todas las opciones existentes
+    function clearOptions() {
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+      optionCount = 0;
+    }
+
+    // Función para cargar los datos de demo según la opción seleccionada
+    function loadDemo(demo) {
+      clearOptions();
+      switch (demo) {
+        case "demo1":
+          // Demo 1: Una sola opción con valores predeterminados
+          addOption("Opción A", 7, 5, 9);
+          break;
+        case "demo2":
+          // Demo 2: Dos opciones comparativas
+          addOption("Opción X", 8, 7, 4);
+          addOption("Opción Y", 7, 8, 5);
+          break;
+        case "demo3":
+          // Demo 3: Tres opciones comparativas
+          addOption("Opción Uno", 6, 7, 8);
+          addOption("Opción Dos", 8, 6, 7);
+          addOption("Opción Tres", 7, 8, 9);
+          break;
+        default:
+          break;
+      }
+      // Limpiar el resultado previo
+      document.getElementById("result").innerHTML = "";
+    }
+
+    // Asignar eventos a los botones y al selector de demos
+    document.getElementById("addOptionBtn").addEventListener("click", () => {
+      addOption();
+      // Limpiar valor del selector para diferenciar demo de entrada manual
+      document.getElementById("demoSelector").value = "";
+    });
+    document.getElementById("analyzeBtn").addEventListener("click", analyzeOptions);
+
+    document.getElementById("demoSelector").addEventListener("change", (event) => {
+      const demoValue = event.target.value;
+      if (demoValue) {
+        loadDemo(demoValue);
+      }
+    });
+
+    // Al iniciar la aplicación, se carga un demo por defecto (opcional) o se agrega una opción vacía
+    addOption();
+  </script>
+</body>
+</html>

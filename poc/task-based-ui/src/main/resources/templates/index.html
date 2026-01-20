@@ -1,0 +1,25 @@
+<!-- src/main/resources/templates/index.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>HTMX Demo</title>
+    <script src="https://unpkg.com/htmx.org@1.9.6"></script>
+</head>
+<body>
+<h1>HTMX + Thymeleaf Demo</h1>
+
+<input type="text"
+       name="name"
+       placeholder="Enter your name"
+       hx-post="/xhtmx-demo/saludo"
+       hx-trigger="keyup changed delay:500ms"
+       hx-target="#greeting">
+<!-- Añadir un botón que también active el saludo -->
+<button hx-post="/xhtmx-demo/saludo"
+        hx-target="#greeting"
+        hx-include="[name='name']">
+    Saludar
+</button>
+<div id="greeting"></div>
+</body>
+</html>
